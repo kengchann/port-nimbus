@@ -352,6 +352,7 @@ section.next h2{font:700 24px/1.1 "Chakra Petch",sans-serif;margin:8px 0 12px}
   <div class="stats">
     <div class="lvl"><b id="lvname">Deckhand</b><div class="xpbar"><i id="xpfill"></i></div><small id="xptext">0 XP</small></div>
     <span class="pill" id="streak" title="Days in a row with at least one finished mission"><svg class="flame" viewBox="0 0 12 16"><path d="M6 0C7 4 11 6 11 10.5A5 5 0 0 1 1 10.5C1 8 3 7 3.5 4.5 4.6 6 5 7 5 8 6.5 6.5 6.5 3 6 0Z" fill="#ff7a59"/></svg><span id="streakn">0-day streak</span></span>
+    <button class="pill" id="acct" type="button" hidden>Sign in</button>
     <button class="pill" id="focus" type="button" title="Start a 15-minute focus sprint">Focus 15:00</button>
     <button class="pill" id="sound" type="button" aria-pressed="true">Sound on</button>
   </div>
@@ -2577,7 +2578,9 @@ function tick(){
 function startTimer(min, kind){ timerKind = kind; endAt = Date.now() + min * 60000; clearInterval(timer); timer = setInterval(tick, 1000); $('focus').classList.add('on'); tick(); }
 
 /* ---------- saving ---------- */
-let db = null, dbDoc = null, dbReady = false, saveT = null, writing = false, again = false, lastJson = '';
+let db = null, dbDoc = null, dbReady = false, saveT = null, writing = false, again = false, lastJson = '', syncName = 'your Claude account';
+const note = t => { $('savenote').textContent = t; };
+const syncedNote = () => 'Progress saves to ' + syncName + ', so it follows you to any device.';
 function snapshotState(){ return Object.assign({}, S, {fs, cwd, at:Date.now()}); }
 function save(){
   S.at = Date.now();
@@ -2589,8 +2592,9 @@ async function pushDb(){
   const json = JSON.stringify(Object.assign(snapshotState(), {at:S.at}));
   if (json === lastJson) return;
   writing = true;
-  try { await dbDoc.set({json}); lastJson = json; $('savenote').textContent = 'Progress saves to your Claude account, so it follows you to any device.'; }
-  catch (e) { $('savenote').textContent = 'Progress saves in this browser (account sync unavailable right now).'; }
+  const doc = dbDoc;
+  try { await doc.set({json}); if (doc === dbDoc){ lastJson = json; note(syncedNote()); } }
+  catch (e) { if (doc === dbDoc) note('Progress saves in this browser (account sync unavailable right now).'); }
   writing = false;
   if (again){ again = false; pushDb(); }
 }
@@ -2607,19 +2611,89 @@ async function connectDb(){
     if (!dbns || !user) return;
     const uid = await user.id(); if (!uid) return;
     db = dbns; dbDoc = db.doc('data/users/' + uid + '/nimbus');
-    const to = setTimeout(() => { $('savenote').textContent = 'Progress saves in this browser (account sync is slow to answer).'; }, 10000);
-    const snap = await dbDoc.get();
-    clearTimeout(to);
-    if (snap.exists){
-      let remote = null; try { remote = JSON.parse(snap.data().json); } catch (e) {}
-      if (remote && (remote.at || 0) > (S.at || 0)){ adopt(remote); renderAll(); print('Progress loaded from your account.', 's'); }
-    }
-    if (snap.metadata && snap.metadata.fromCache && !snap.exists) return; // don't write blind
-    dbReady = true;
-    $('savenote').textContent = 'Progress saves to your Claude account, so it follows you to any device.';
-    save();
+    await syncFromDoc();
   } catch (e) {}
 }
+async function syncFromDoc(){
+  // The save with more XP wins (a new device never wipes real progress); same XP, the newer one.
+  const doc = dbDoc;
+  const to = setTimeout(() => note('Progress saves in this browser (account sync is slow to answer).'), 10000);
+  const snap = await doc.get();
+  clearTimeout(to);
+  if (doc !== dbDoc) return;
+  if (snap.exists){
+    let remote = null; try { remote = JSON.parse(snap.data().json); } catch (e) {}
+    const rx = remote ? remote.xp || 0 : -1, lx = S.xp || 0;
+    if (remote && remote.done && (rx > lx || (rx === lx && (remote.at || 0) > (S.at || 0)))){ adopt(remote); renderAll(); print('Progress loaded from ' + syncName + '.', 's'); }
+  }
+  if (snap.metadata && snap.metadata.fromCache && !snap.exists) return; // don't write blind
+  dbReady = true; lastJson = '';
+  note(syncedNote());
+  save();
+}
+
+/* ---------- Google sign-in (the GitHub Pages copy; the Claude copy uses the Claude account above) ---------- */
+const FB = {"apiKey":"AIzaSyDfddGlrG1Wa0IVmz9QOpH-6yNB1XrbsPo","authDomain":"port-nimbus.firebaseapp.com","projectId":"port-nimbus","storageBucket":"port-nimbus.firebasestorage.app","messagingSenderId":"605552367265","appId":"1:605552367265:web:2637bb95491ebb8bd202e0"}, FBV = '11.0.2';
+let fb = null;
+function renderAcct(){
+  const b = $('acct'); if (!fb) return;
+  b.hidden = false;
+  if (fb.user){ const n = (fb.user.displayName || fb.user.email || 'you').split(' ')[0]; b.textContent = n + ' · sign out'; b.title = 'Signed in as ' + (fb.user.email || n); }
+  else { b.textContent = 'Sign in'; b.title = 'Sign in with Google to keep your progress on every device'; }
+}
+async function connectFirebase(){
+  if (!FB || window.claude?.use) return;
+  let L;
+  try {
+    const base = 'https://www.gstatic.com/firebasejs/' + FBV + '/';
+    const [app, auth, store] = await Promise.all(['firebase-app.js', 'firebase-auth.js', 'firebase-firestore.js'].map(f => import(base + f)));
+    L = {app, auth, store};
+  } catch (e) { return; }
+  const app = L.app.initializeApp(FB);
+  fb = {L, auth:L.auth.getAuth(app), db:L.store.getFirestore(app), user:null};
+  renderAcct();
+  note('Progress saves in this browser. Sign in with Google (top of the page) to keep it on every device.');
+  L.auth.onAuthStateChanged(fb.auth, async u => {
+    fb.user = u; renderAcct();
+    if (!u){ dbDoc = null; dbReady = false; lastJson = ''; return; }
+    const ref = L.store.doc(fb.db, 'users', u.uid);
+    syncName = 'your Google account (' + (u.email || 'signed in') + ')';
+    dbDoc = {
+      get: async () => { const d = await L.store.getDoc(ref); return {exists:d.exists(), data:() => d.data(), metadata:d.metadata}; },
+      set: v => L.store.setDoc(ref, v)
+    };
+    try { await syncFromDoc(); } catch (e) { note('Signed in, but your saved progress could not be reached. It still saves in this browser.'); }
+  });
+}
+function signInError(e){
+  const c = (e && e.code) || '';
+  if (c === 'auth/popup-closed-by-user' || c === 'auth/cancelled-popup-request') return;
+  print(c === 'auth/unauthorized-domain' ? 'Sign-in is not allowed on this web address yet. (Firebase: add it under Authentication > Settings > Authorized domains.)'
+    : c === 'auth/network-request-failed' ? 'Sign-in failed: no connection to Google. Try again in a moment.'
+    : 'Sign-in did not work' + (c ? ' (' + c + ')' : '') + '. Your progress still saves in this browser.', 'e');
+}
+$('acct').addEventListener('click', async () => {
+  if (!fb) return;
+  const A = fb.L.auth;
+  if (!fb.user){
+    const prov = new A.GoogleAuthProvider();
+    prov.setCustomParameters({prompt:'select_account'});
+    try { await A.signInWithPopup(fb.auth, prov); }
+    catch (e) {
+      // No redirect fallback: browsers now block the cross-site storage it needs, so it fails without a word.
+      if (e && e.code === 'auth/popup-blocked') print('Your browser blocked the Google sign-in window. Allow pop-ups for this site, then tap Sign in again.', 'e');
+      else signInError(e);
+    }
+    return;
+  }
+  if (!confirm('Sign out of ' + (fb.user.email || 'your account') + '? Your progress stays safe in your account.')) return;
+  if (dbReady){ clearTimeout(saveT); await pushDb(); }
+  const wipe = confirm('Also remove your progress from this browser? Choose OK on a shared or borrowed device.');
+  dbDoc = null; dbReady = false;
+  await A.signOut(fb.auth);
+  if (wipe){ try { localStorage.removeItem(KEY); } catch (e) {} location.reload(); return; }
+  note('Signed out. Progress saves in this browser. Sign in again to sync it.');
+});
 
 /* ---------- input ---------- */
 const input = $('cmd'); let hIdx = -1;
@@ -3212,6 +3286,7 @@ function start(d){
   }
   window.claude?.hot?.snapshot?.(() => ({state: snapshotState(), lines: out.innerHTML.length < 200000 ? out.innerHTML : ''}));
   connectDb();
+  connectFirebase();
   if (matchMedia('(min-width: 861px)').matches) input.focus({preventScroll:true});
   if (!S.seen[S.cur]) openLesson(S.cur);
 }
