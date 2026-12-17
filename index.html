@@ -1,0 +1,1852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<title>Port Nimbus</title>
+<meta name="claude:search" content="Port Nimbus is a story-driven Linux learning game with a simulated terminal. You play a rookie on a harbor night watch and finish short missions by typing real shell commands like ls, cd, grep, find and chmod, earning XP, levels and streaks. Each mission has a short animated beginner lesson with a quiz, explaining folders, permissions, logs, networking, ports, scanning and intruders in simple words. It works on phones with Mission and Terminal tabs and an extra-keys bar. It looks like a night harbor scene with a lighthouse, lanterns for each mission and a console. Similar to a capture-the-flag wargame or a gamified cyber range.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1f24;--deep:#071418;--panel:#102c33;--line:#1f4650;--ink:#e9f1ee;--dim:#a9c0bd;--coral:#ff7a59;--mint:#8be3b0;--cream:#f6e9c9;--term:#06110f;--tink:#d6f5e3}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--coral);outline-offset:2px}
+code,kbd{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.92em;background:#0a2126;border:1px solid var(--line);border-radius:5px;padding:0 5px;overflow-wrap:anywhere}
+a{color:var(--mint)}
+.band{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+
+header.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding-block:12px;background:var(--deep);border-bottom:1px solid var(--line)}
+header.top h1{font:700 clamp(26px,3.4vw,36px)/1.05 "Chakra Petch",sans-serif;margin:0;letter-spacing:.01em}
+header.top h1 span{color:var(--coral)}
+.stats{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-left:auto}
+.lvl{display:grid;gap:4px;min-width:170px}
+.lvl b{font:600 14px/1.2 "IBM Plex Sans";}
+.lvl small{color:var(--dim);font-size:13px}
+.xpbar{height:8px;background:#0e3038;border-radius:8px;overflow:hidden}
+.xpbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--mint),#c9f7d9);border-radius:8px;transition:width .6s}
+.pill{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--panel);font-size:14px;font-weight:600;white-space:nowrap}
+.pill.on{border-color:var(--coral);color:var(--coral)}
+.flame{width:12px;height:16px}
+
+.harbor{position:relative;height:clamp(170px,24vw,250px);overflow:hidden;background:#0b1f24}
+.harbor svg.scene{position:absolute;inset:0;width:100%;height:100%}
+.pier{position:absolute;left:0;right:0;bottom:22%;display:flex;gap:2px;padding-inline:max(4vw,12px);justify-content:space-between;max-width:1240px;margin:auto}
+.lan{flex:1;max-width:84px;min-height:64px;display:grid;justify-items:center;align-content:end;gap:2px;background:none;border:0;padding:0;border-radius:10px}
+.lan svg{width:26px;height:40px;overflow:visible}
+.lan .glass{fill:#2a4a52;stroke:#6f949b;stroke-width:1.2;transition:fill .3s}
+.lan .halo{fill:var(--cream);opacity:0;transition:opacity .4s}
+.lan.lit .glass{fill:var(--cream)}
+.lan.lit .halo{opacity:.25}
+.lan.cur .glass{fill:var(--coral)}
+.lan.cur .halo{fill:var(--coral);opacity:.35}
+.lan.cur svg{animation:bob 2.4s ease-in-out infinite}
+.lan.boss .frame{stroke:var(--coral)}
+.lan span{font:600 13px/1 "IBM Plex Mono";color:var(--dim);background:#071418cc;border-radius:6px;padding:2px 5px}
+.lan.cur span{color:var(--ink);background:var(--coral)}
+.lan.locked{opacity:.8;cursor:not-allowed}
+.lan:hover:not(.locked) span{color:var(--ink)}
+@keyframes bob{50%{transform:translateY(-3px)}}
+.beam{animation:sweep 6s ease-in-out infinite;transform-origin:1092px 92px}
+@keyframes sweep{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(8deg)}}
+
+main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:18px;max-width:1240px;margin:0 auto;padding-block:18px}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+.brief{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 18px 16px;display:grid;gap:12px;align-content:start}
+.chap{color:var(--coral);font-weight:600;font-size:14px;margin:0}
+.brief h2{font:700 clamp(28px,3vw,38px)/1.05 "Chakra Petch",sans-serif;margin:0}
+.brief h2 em{font-style:normal;font-size:.5em;vertical-align:middle;background:var(--coral);color:#1a0b06;padding:3px 8px;border-radius:6px;margin-left:8px}
+.story{margin:0;color:var(--ink);max-width:62ch}
+h3{font:600 15px/1.3 "IBM Plex Sans";margin:4px 0 0;color:var(--dim)}
+ul.obj{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+ul.obj li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;align-items:start;padding:10px 12px;border-radius:10px;background:#0c252b;border:1px solid var(--line)}
+ul.obj li i{width:22px;height:22px;border-radius:50%;border:2px solid var(--dim);display:grid;place-items:center;font-style:normal;font-size:14px;margin-top:1px}
+ul.obj li.met{border-color:#2f6b55;background:#0f2f2a}
+ul.obj li.met i{background:var(--mint);border-color:var(--mint);color:#06231a}
+ul.obj li.met i::before{content:"✓";font-weight:700}
+ul.obj li.met span{color:var(--dim);text-decoration:line-through;text-decoration-color:#4f8d76}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:36px;padding:2px 10px;border-radius:8px;border:1px solid var(--line);background:#0a2126;font:14px "IBM Plex Mono",monospace}
+.chips button:hover{border-color:var(--mint)}
+.hintbox{display:grid;gap:6px}
+.hintbox p{margin:0;padding:10px 12px;border-left:3px solid var(--coral);background:#2a1d1a;border-radius:0 8px 8px 0;font-size:15px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:#0c252b;font-weight:600;font-size:15px}
+.btn:hover{border-color:var(--dim)}
+.btn.main{background:var(--coral);border-color:var(--coral);color:#1a0b06}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.debrief{margin:0;padding:12px;border-radius:10px;background:#0f2f2a;border:1px solid #2f6b55;font-size:15px}
+.debrief b{color:var(--mint)}
+.lab{margin:0;color:var(--dim);font-size:14px}
+
+.term{display:flex;flex-direction:column;background:#0d1a1c;border:1px solid #29444a;border-radius:14px;overflow:hidden;box-shadow:0 18px 40px #0007,inset 0 1px 0 #ffffff10;height:clamp(420px,66vh,640px)}
+.tbar{display:flex;align-items:center;gap:8px;padding:9px 12px;background:#132629;border-bottom:1px solid #29444a;font:13px "IBM Plex Mono",monospace;color:var(--dim)}
+.tbar i{width:11px;height:11px;border-radius:50%;background:#2f4a4f}
+.tbar i:first-child{background:var(--coral)}
+.tbar b{margin-left:6px;font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#out{flex:1;overflow-y:auto;padding:12px 14px 4px;font:15px/1.5 "IBM Plex Mono",ui-monospace,monospace;color:var(--tink);background:var(--term);white-space:pre-wrap;overflow-wrap:anywhere;cursor:text}
+#out .p{color:var(--mint)}
+#out .p b{color:#7fb7ff;font-weight:400}
+#out .e{color:#ff9d86}
+#out .s{color:var(--cream)}
+#out .ok{color:var(--mint);font-weight:600}
+#out .d{color:#7fb7ff;font-weight:600}
+#out .x{color:var(--mint);font-weight:600}
+.inrow{display:flex;align-items:center;gap:8px;padding:8px 14px 12px;background:var(--term);font:15px "IBM Plex Mono",monospace}
+.inrow label{color:var(--mint);white-space:nowrap}
+.inrow label b{color:#7fb7ff;font-weight:400}
+#cmd{flex:1;min-width:60px;background:transparent;border:0;color:var(--tink);font:16px "IBM Plex Mono",monospace;padding:8px 0;caret-color:var(--coral)}
+#cmd:focus{outline:none}
+.inrow:focus-within{box-shadow:inset 0 2px 0 #ff7a5944}
+
+section.next{max-width:1240px;margin:0 auto;padding-block:8px 40px}
+section.next h2{font:700 24px/1.1 "Chakra Petch",sans-serif;margin:8px 0 12px}
+.path{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:10px}
+.path > *{padding:14px;border-radius:12px;background:#0c252b;border:1px dashed var(--line)}
+.path button{text-align:left;font:inherit;color:inherit;border-style:solid}
+.path button:hover:not(:disabled){border-color:var(--mint)}
+.path button:disabled{opacity:.6;cursor:not-allowed}
+.path .now{border:1px solid var(--coral);background:#10292d}
+.chapname{position:absolute;left:max(4vw,12px);top:10px;margin:0;font:600 14px "IBM Plex Sans",sans-serif;color:var(--cream);background:#071418cc;padding:4px 10px;border-radius:8px}
+/* doors */
+.doors{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;width:100%;padding-bottom:30px}
+.door{position:relative;width:78px;height:124px;border-radius:10px 10px 3px 3px;background:linear-gradient(90deg,#4a3324,#5e4230);box-shadow:inset 0 0 0 3px #2b1d14,0 10px 18px #0007;display:grid;justify-items:center;align-content:start;padding-top:10px;transition:background .4s,transform .3s,box-shadow .3s}
+.door b{font:700 15px "IBM Plex Mono",monospace;background:#f6e9c9;color:#2b1d06;border-radius:5px;padding:1px 6px}
+.door i{position:absolute;right:10px;top:66px;width:9px;height:9px;border-radius:50%;background:#e7c98a}
+.door .dl{position:absolute;bottom:-26px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:13px;color:var(--dim);opacity:0;transition:opacity .4s}
+.door.open{background:linear-gradient(#fff6dc,#f6e9c9);box-shadow:inset 0 0 0 3px #e7c98a,0 0 26px #f6e9c988}
+.door.open .dl{opacity:1;color:var(--cream)}
+.door.knock{transform:translateY(-5px) rotate(-2deg);box-shadow:inset 0 0 0 3px var(--mint),0 10px 18px #0007}
+.door.bad{background:linear-gradient(#ff9b80,#ff7a59);box-shadow:inset 0 0 0 3px #c4462c,0 0 30px #ff7a5999}
+.door.bad .dl{color:var(--coral);font-weight:700}
+@media(max-width:560px){.door{width:58px;height:100px}.door i{top:52px}.doors{gap:10px}.stage .stamp{top:auto;bottom:10px;font-size:14px}.stage:has(.stamp){padding-bottom:52px}}
+.path b{display:block;font:600 17px/1.3 "Chakra Petch",sans-serif}
+.path p{margin:4px 0 0;color:var(--dim);font-size:14px}
+.save{color:var(--dim);font-size:13px;margin:14px 0 0}
+
+#toasts{position:fixed;right:16px;bottom:16px;display:grid;gap:8px;z-index:20;max-width:min(360px,calc(100vw - 32px))}
+.toast{padding:12px 14px;border-radius:10px;background:#123a33;border:1px solid var(--mint);box-shadow:0 10px 30px #0008;font-weight:600;animation:pop .25s ease-out}
+.toast.warm{background:#3a1f17;border-color:var(--coral)}
+@keyframes pop{from{transform:translateY(10px);opacity:0}}
+#done{position:fixed;inset:0;background:#030b0dcc;display:none;place-items:center;z-index:30;padding:16px}
+#done.show{display:grid}
+#done .card{width:min(460px,100%);background:var(--panel);border:1px solid var(--coral);border-radius:18px;padding:24px;display:grid;gap:12px;text-align:center;box-shadow:0 30px 80px #000a}
+#done .big{font:700 52px/1 "Chakra Petch",sans-serif;color:var(--coral)}
+#done h2{font:700 28px/1.1 "Chakra Petch",sans-serif;margin:0}
+#done p{margin:0;color:var(--dim)}
+#done .row{justify-content:center}
+/* lessons */
+.lessons{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:10px;margin-bottom:22px}
+.lessons button{display:grid;gap:4px;text-align:left;min-height:72px;padding:12px 14px;border-radius:12px;background:#0c252b;border:1px solid var(--line)}
+.lessons button:hover:not(:disabled){border-color:var(--mint)}
+.lessons button:disabled{opacity:.5;cursor:not-allowed}
+.lessons b{font:600 16px/1.25 "Chakra Petch",sans-serif}
+.lessons small{color:var(--dim);font-size:13px}
+.lessons .got small{color:var(--mint)}
+#lesson{position:fixed;inset:0;z-index:40;background:#030b0dee;display:none;place-items:center;padding:10px}
+#lesson.show{display:grid}
+.lcard{width:min(920px,100%);max-height:100%;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 30px 80px #000c}
+.lhead{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:14px 16px}
+.lhead h2{font:700 clamp(22px,3vw,30px)/1.1 "Chakra Petch",sans-serif;margin:0;flex:1 1 220px}
+.lhead p{margin:0;color:var(--coral);font-weight:600;font-size:14px;flex-basis:100%;order:-1}
+.dots{display:flex;gap:6px}
+.dots i{width:10px;height:10px;border-radius:50%;background:#2a4a52}
+.dots i.on{background:var(--coral)}
+.dots i.past{background:var(--mint)}
+.x{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#0c252b;font-size:22px;line-height:1}
+.stage{position:relative;min-height:clamp(250px,44vh,380px);background:radial-gradient(circle at 50% 120%,#173c43,#071a1e 70%);border-block:1px solid var(--line);overflow:hidden;display:grid;place-items:center;padding:56px 14px 18px}
+.say{font-size:clamp(18px,2.3vw,21px);line-height:1.5;margin:0;padding:16px 18px 6px;max-width:68ch}
+.try{margin:0;padding:4px 18px;color:var(--dim);font-size:15px}
+.lfoot{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px 16px;justify-content:flex-end}
+.lfoot .btn.main{min-width:140px}
+.stamp{position:absolute;top:12px;right:12px;padding:6px 12px;border-radius:8px;font-weight:700;font-size:15px;background:var(--coral);color:#1a0b06;animation:stamp .35s ease-out}
+.stamp.good{background:var(--mint);color:#06231a}
+@keyframes stamp{from{transform:scale(1.6) rotate(-8deg);opacity:0}}
+.pillcmd{position:absolute;top:12px;left:12px;font:14px "IBM Plex Mono",monospace;background:#06110f;border:1px solid var(--line);color:var(--tink);padding:5px 10px;border-radius:8px}
+.pop{animation:popin .45s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes popin{from{transform:scale(0);opacity:0}}
+.fade{animation:fadein .4s ease-out both}
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}}
+/* term */
+.tm{width:min(580px,100%);background:var(--term);border:1px solid #29444a;border-radius:12px;padding:14px 16px;font:16px/1.6 "IBM Plex Mono",monospace;color:var(--tink);box-shadow:0 12px 30px #0008}
+.tm div{white-space:pre-wrap;overflow-wrap:anywhere;min-height:1.6em}
+.tm .pr{color:var(--mint)}
+.tm .te{color:#ff9d86}
+.tm .cur{display:inline-block;width:9px;height:1.1em;background:var(--coral);vertical-align:text-bottom;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+/* tree */
+.tree{width:min(520px,100%);display:grid;gap:3px;font:16px "IBM Plex Mono",monospace}
+.tr{display:flex;align-items:center;gap:8px;padding:4px 8px;border-radius:8px;border:1px solid transparent;transition:background .3s,opacity .4s,transform .4s}
+.tr svg{width:22px;height:18px;flex:none}
+.tr .you{margin-left:auto;font:600 13px "IBM Plex Sans";background:var(--coral);color:#1a0b06;border-radius:6px;padding:1px 8px}
+.tr.here{background:#ff7a5926;border-color:var(--coral)}
+.tr.hid{opacity:0;transform:translateX(-12px)}
+.tr.shown{opacity:1;transform:none;background:#f6e9c926;border-color:var(--cream)}
+.tr.scan{background:#8be3b033;border-color:var(--mint)}
+.tr.seen{opacity:.55}
+.tr.found{background:#ff7a5940;border-color:var(--coral);opacity:1}
+/* files */
+.files{position:relative;width:100%;min-height:240px;display:flex;justify-content:space-around;align-items:center;gap:12px}
+.fold{position:relative;width:min(170px,38%);aspect-ratio:1.35;background:linear-gradient(#e7c98a,#c9a560);border-radius:4px 10px 10px 10px;display:grid;place-items:end center;padding-bottom:8px;box-shadow:0 10px 20px #0006}
+.fold::before{content:"";position:absolute;top:-12px;left:0;width:42%;height:14px;background:#c9a560;border-radius:8px 8px 0 0}
+.fold b{position:absolute;bottom:-32px;left:50%;transform:translateX(-50%);white-space:nowrap;font:600 15px "IBM Plex Mono",monospace;color:#2b1d06;background:#e7c98a;padding:1px 10px;border-radius:6px}
+.paper{position:absolute;width:74px;height:92px;background:#fbf8ef;border-radius:4px;box-shadow:0 6px 14px #0007;display:grid;align-content:start;gap:6px;padding:12px 9px 0;transition:transform 1s cubic-bezier(.5,0,.3,1),opacity .6s;z-index:2}
+.paper i{height:3px;background:#c9d3d1;border-radius:2px}
+.paper b{position:absolute;top:-24px;left:50%;transform:translateX(-50%);font:600 13px "IBM Plex Mono",monospace;color:var(--ink);white-space:nowrap}
+.paper.shred{transform-origin:top;opacity:0}
+.shredder{width:min(150px,36%);height:70px;background:linear-gradient(#5b6d70,#38474a);border-radius:10px;display:grid;place-items:center;color:var(--ink);font-weight:600;font-size:14px;box-shadow:0 10px 20px #0006;position:relative}
+.shredder::after{content:"";position:absolute;bottom:-16px;left:12%;right:12%;height:16px;background:repeating-linear-gradient(90deg,#fbf8ef 0 5px,transparent 5px 10px);opacity:0;transition:opacity .4s}
+.shredder.ate::after{opacity:1}
+/* page */
+.pg{width:min(440px,100%);display:grid;gap:14px}
+.note{background:#fbf8ef;color:#1d2a2c;border-radius:8px;padding:16px 18px 18px 40px;min-height:170px;background-image:repeating-linear-gradient(#fbf8ef 0 31px,#cfe0e4 31px 32px);background-position:0 12px;position:relative;font:17px/32px "IBM Plex Mono",monospace;box-shadow:0 12px 30px #0008}
+.note::before{content:"";position:absolute;left:28px;top:0;bottom:0;width:2px;background:#ff7a5999}
+.note h4{margin:0;font:600 14px/32px "IBM Plex Sans";color:#5d6b6d}
+.note div{transition:opacity .6s}
+.note .wipe{text-decoration:line-through;text-decoration-color:var(--coral);opacity:.15}
+.note .new{background:#8be3b066;border-radius:4px;padding:0 4px}
+/* pipe */
+.pp{width:100%;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px}
+.pc{width:min(250px,100%);display:grid;gap:6px;align-content:start;min-height:60px;padding:10px;border-radius:12px;background:#0a2126;border:1px dashed var(--line)}
+.pc h5{margin:0 0 2px;font:600 13px "IBM Plex Sans";color:var(--dim)}
+.lc{font:13px "IBM Plex Mono",monospace;background:#fbf8ef;color:#1d2a2c;border-radius:6px;padding:4px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity .4s,transform .4s,background .3s}
+.lc.pass{background:#bff1d4}
+.lc.drop{opacity:.25;transform:translateY(5px);text-decoration:line-through}
+.gate{display:grid;justify-items:center;gap:4px;font:600 14px "IBM Plex Mono",monospace;color:var(--cream)}
+.gate svg{width:46px;height:22px}
+.count{font:700 64px/1 "Chakra Petch",sans-serif;color:var(--coral);text-align:center}
+/* perm */
+.pm{width:min(560px,100%);display:grid;gap:8px}
+.prow{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,1fr)) 46px;gap:6px;align-items:center}
+.prow > span{font-weight:600;font-size:15px}
+.prow em{font:700 26px "Chakra Petch",sans-serif;color:var(--coral);text-align:center;font-style:normal}
+.cell{min-height:58px;border-radius:10px;border:1px solid var(--line);background:#0a2126;display:grid;justify-items:center;align-content:center;gap:2px;font-size:13px;color:var(--dim);transition:background .3s,border-color .3s,transform .2s}
+.cell svg{width:22px;height:22px}
+.cell.on{background:#173f36;border-color:var(--mint);color:var(--ink)}
+.cell.flash{transform:scale(1.12)}
+.cell sup{font:700 12px "IBM Plex Mono";color:var(--cream)}
+.phead{font-size:13px;color:var(--dim);text-align:center}
+.pres{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;padding:10px 12px;border-radius:10px;background:var(--term);font:16px "IBM Plex Mono",monospace}
+.pres b{font:700 30px "Chakra Petch",sans-serif;color:var(--mint)}
+/* users */
+.us{width:min(560px,100%);display:grid;gap:6px}
+.ur{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:8px 12px;border-radius:10px;background:#0a2126;border:1px solid var(--line);transition:background .3s,border-color .3s}
+.ur b{font:600 16px "IBM Plex Mono",monospace}
+.ur span{font:600 14px "IBM Plex Sans";padding:1px 8px;border-radius:6px;background:#1f4650}
+.ur code{grid-column:1/-1;font-size:13px;background:none;border:0;padding:0;color:var(--dim)}
+.ur.scan{border-color:var(--mint)}
+.ur.boss span{background:var(--cream);color:#2b1d06}
+.ur.bad{background:#3a1f17;border-color:var(--coral)}
+.ur.bad span{background:var(--coral);color:#1a0b06}
+/* list */
+.ls{width:min(560px,100%);display:grid;gap:10px}
+.li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:center;padding:10px 14px;border-radius:12px;background:#0a2126;border:1px solid var(--line);font-size:17px}
+.li i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 17px "IBM Plex Sans";font-style:normal}
+.li.ok i{background:var(--mint);color:#06231a}
+.li.warn i{background:var(--coral);color:#1a0b06}
+/* concept art */
+.art{width:min(560px,100%);height:auto;overflow:visible}
+.art .st{opacity:0;transition:opacity .5s,transform .5s}
+.art .st.in{opacity:1}
+.art .blink{animation:blink 1.1s steps(1) infinite}
+/* quiz */
+.quiz{width:min(620px,100%);display:grid;gap:10px}
+.quiz h3{font:700 clamp(20px,2.6vw,26px)/1.25 "Chakra Petch",sans-serif;color:var(--ink);margin:0 0 6px}
+.quiz button{min-height:52px;text-align:left;padding:10px 16px;border-radius:12px;border:1px solid var(--line);background:#0a2126;font-size:16px;overflow-wrap:anywhere}
+.quiz button:hover{border-color:var(--dim)}
+.quiz button.right{background:#173f36;border-color:var(--mint)}
+.quiz button.wrong{background:#3a1f17;border-color:var(--coral);animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.quiz p{margin:4px 0 0;font-size:17px}
+@media(max-width:560px){.prow{grid-template-columns:minmax(0,1fr) repeat(3,minmax(0,1fr)) 34px}.prow > span{font-size:13px}.cell{min-height:52px}}
+/* phone */
+.tabbar,.keys,.tgoals,.gototerm{display:none}
+.keys{gap:6px;overflow-x:auto;padding:6px 10px;background:var(--term);border-top:1px solid #1d3236;scrollbar-width:none}
+.keys::-webkit-scrollbar{display:none}
+.keys button{flex:none;min-width:44px;min-height:42px;padding:0 10px;border-radius:8px;border:1px solid #29444a;background:#132629;color:var(--tink);font:15px "IBM Plex Mono",monospace}
+.keys button.word{font-family:"IBM Plex Sans",sans-serif;font-weight:600}
+.keys button:active{background:var(--coral);color:#1a0b06}
+.tgoals{padding:8px 12px;background:#0c252b;border-bottom:1px solid #29444a;font-size:14px;line-height:1.4}
+.tgoals p{margin:0}
+.tgoals p+p{margin-top:3px}
+.tgoals .ok{color:var(--mint);text-decoration:line-through;text-decoration-color:#4f8d76}
+@media(pointer:coarse){.keys{display:flex}}
+@media(max-width:700px){
+  header.top{padding-block:10px}
+  header.top h1{font-size:26px}
+  .stats{margin-left:0;width:100%;gap:8px}
+  .lvl{min-width:0;flex:1 1 100%}
+  .pill{min-height:40px;padding:0 12px;font-size:13px}
+  .harbor{height:150px}
+  main{padding-block:12px 88px;gap:12px}
+  main[data-view=mission] .term{display:none}
+  main[data-view=term] .brief{display:none}
+  .term{height:calc(100dvh - 92px);min-height:340px;border-radius:12px}
+  .tbar{display:none}
+  .tgoals{display:block}
+  .keys{display:flex}
+  .gototerm{display:block;width:100%}
+  .brief{padding:16px 14px}
+  .row .btn{flex:1 1 auto}
+  #out{font-size:14px;padding:10px 12px 4px}
+  .inrow{padding:6px 12px 10px;font-size:14px}
+  .tabbar{display:grid;grid-template-columns:1fr 1fr;gap:8px;position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--deep);border-top:1px solid var(--line);padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px))}
+  .tabbar button{min-height:50px;border-radius:12px;border:1px solid var(--line);background:#0c252b;font-weight:600;font-size:16px}
+  .tabbar button[aria-selected=true]{background:var(--coral);border-color:var(--coral);color:#1a0b06}
+  body.typing .tabbar{display:none}
+  body.typing main{padding-bottom:12px}
+  body.typing .term{height:calc(100dvh - 24px)}
+  #toasts{top:12px;bottom:auto;right:12px;left:12px;max-width:none}
+  section.next{padding-bottom:100px}
+  .lcard{border-radius:14px}
+  .stage{min-height:300px;padding:52px 10px 14px}
+  .say{font-size:18px;padding:14px 14px 4px}
+  .lfoot{padding:10px 12px 14px}
+  .lfoot .btn{flex:1 1 auto}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top band">
+  <h1>Port <span>Nimbus</span></h1>
+  <div class="stats">
+    <div class="lvl"><b id="lvname">Deckhand</b><div class="xpbar"><i id="xpfill"></i></div><small id="xptext">0 XP</small></div>
+    <span class="pill" id="streak" title="Days in a row with at least one finished mission"><svg class="flame" viewBox="0 0 12 16"><path d="M6 0C7 4 11 6 11 10.5A5 5 0 0 1 1 10.5C1 8 3 7 3.5 4.5 4.6 6 5 7 5 8 6.5 6.5 6.5 3 6 0Z" fill="#ff7a59"/></svg><span id="streakn">0-day streak</span></span>
+    <button class="pill" id="focus" type="button" title="Start a 15-minute focus sprint">Focus 15:00</button>
+    <button class="pill" id="sound" type="button" aria-pressed="true">Sound on</button>
+  </div>
+</header>
+
+<div class="harbor" aria-label="Harbor map. Each lantern is a mission.">
+  <svg class="scene" viewBox="0 0 1200 250" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#071418"/><stop offset="1" stop-color="#1c4048"/></linearGradient>
+      <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#123238"/><stop offset="1" stop-color="#061113"/></linearGradient>
+      <linearGradient id="beamg" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#f6e9c9" stop-opacity=".55"/><stop offset="1" stop-color="#f6e9c9" stop-opacity="0"/></linearGradient>
+      <linearGradient id="tower" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e9e2d2"/><stop offset="1" stop-color="#a9a597"/></linearGradient>
+    </defs>
+    <rect width="1200" height="250" fill="url(#sky)"/>
+    <g fill="#f6e9c9" opacity=".7"><circle cx="90" cy="30" r="1.4"/><circle cx="210" cy="62" r="1"/><circle cx="330" cy="22" r="1.6"/><circle cx="470" cy="48" r="1"/><circle cx="600" cy="18" r="1.3"/><circle cx="720" cy="58" r="1"/><circle cx="820" cy="28" r="1.5"/><circle cx="1180" cy="40" r="1.1"/><circle cx="540" cy="80" r=".9"/><circle cx="150" cy="96" r=".9"/></g>
+    <circle cx="960" cy="52" r="22" fill="#f3ead2"/><circle cx="953" cy="47" r="5" fill="#ddd2b6"/><circle cx="968" cy="60" r="3" fill="#ddd2b6"/>
+    <path d="M0 150 C120 120 220 132 330 140 S560 112 700 136 S920 120 1200 140 V190 H0Z" fill="#1f454d"/>
+    <g fill="#143037">
+      <rect x="40" y="128" width="90" height="52"/><rect x="140" y="112" width="60" height="68"/><rect x="210" y="136" width="120" height="44"/>
+      <rect x="520" y="120" width="80" height="60"/><rect x="610" y="134" width="110" height="46"/><rect x="740" y="118" width="70" height="62"/>
+      <path d="M380 180 V70 h8 V180Z M384 74 L520 74 L520 80 L384 82Z M500 80 v34" stroke="#143037" stroke-width="3"/>
+      <path d="M840 180 V84 h7 V180Z M843 88 L960 88 L960 93 L843 95Z M940 93 v30" stroke="#143037" stroke-width="3"/>
+    </g>
+    <g fill="#f6e9c9" opacity=".8"><rect x="52" y="140" width="6" height="5"/><rect x="100" y="152" width="6" height="5"/><rect x="154" y="124" width="6" height="5"/><rect x="176" y="146" width="6" height="5"/><rect x="540" y="132" width="6" height="5"/><rect x="760" y="130" width="6" height="5"/><rect x="650" y="146" width="6" height="5"/></g>
+    <g fill="#ff7a59" opacity=".85"><rect x="248" y="148" width="6" height="5"/><rect x="580" y="150" width="6" height="5"/><rect x="786" y="152" width="6" height="5"/></g>
+    <g><rect x="420" y="162" width="60" height="16" fill="#ff7a59"/><rect x="420" y="146" width="60" height="16" fill="#2f6b78"/><rect x="484" y="162" width="60" height="16" fill="#3e8a8f"/><rect x="420" y="162" width="60" height="3" fill="#ffffff22"/></g>
+    <polygon class="beam" points="1092,86 1092,98 560,150 560,40" fill="url(#beamg)"/>
+    <path d="M1074 182 L1080 100 H1104 L1110 182Z" fill="url(#tower)"/>
+    <path d="M1077 150 H1107 L1108 164 H1076Z M1079 118 H1105 L1106 132 H1078Z" fill="#ff7a59"/>
+    <rect x="1078" y="96" width="28" height="6" fill="#2b3a3c"/>
+    <rect x="1082" y="80" width="20" height="16" fill="#f6e9c9"/>
+    <path d="M1078 80 L1092 66 L1106 80Z" fill="#2b3a3c"/>
+    <circle cx="1092" cy="88" r="16" fill="#f6e9c9" opacity=".25"/>
+    <rect x="0" y="180" width="1200" height="70" fill="url(#sea)"/>
+    <g stroke="#f6e9c9" stroke-opacity=".18" stroke-width="2" stroke-linecap="round"><path d="M1080 196 h24 M1070 208 h40 M1085 222 h16 M950 200 h20 M940 214 h36"/><path d="M60 204 h30 M300 214 h40 M640 206 h28 M760 226 h34"/></g>
+    <rect x="-20" y="184" width="1240" height="9" fill="#3b2e28"/><rect x="-20" y="184" width="1240" height="2" fill="#6b5446"/>
+    <g fill="#2a201c"><rect x="60" y="193" width="6" height="40"/><rect x="260" y="193" width="6" height="40"/><rect x="460" y="193" width="6" height="40"/><rect x="660" y="193" width="6" height="40"/><rect x="860" y="193" width="6" height="40"/><rect x="1040" y="193" width="6" height="40"/></g>
+  </svg>
+  <nav class="pier" id="pier" aria-label="Missions"></nav>
+  <p class="chapname" id="chapname"></p>
+</div>
+
+<main class="band" data-view="mission">
+  <section class="brief" id="brief" aria-live="polite">
+    <p class="chap" id="chap">Chapter 1 · The Docks</p>
+    <h2 id="mtitle">First shift</h2>
+    <p class="story" id="story">Loading mission…</p>
+    <h3>Your goals</h3>
+    <ul class="obj" id="obj"></ul>
+    <h3>Commands to try (tap to see how they work)</h3>
+    <div class="chips" id="chips"></div>
+    <div class="hintbox" id="hints"></div>
+    <p class="debrief" id="debrief" hidden></p>
+    <div class="row">
+      <button class="btn main" id="lessonbtn" type="button">Watch the lesson</button>
+      <button class="btn" id="hintbtn" type="button">Show a hint</button>
+      <button class="btn" id="prev" type="button">Previous</button>
+      <button class="btn" id="next" type="button">Next mission</button>
+      <button class="btn" id="reset" type="button" title="Put this mission's files back the way they started">Reset mission</button>
+    </div>
+    <button class="btn main gototerm" id="gototerm" type="button">Open the terminal</button>
+    <p class="lab" id="lab">Same mission on a real Linux box: in the Docker lab, type <code>quest go 1</code>.</p>
+  </section>
+
+  <section class="term" aria-label="Terminal">
+    <div class="tbar"><i></i><i></i><i></i><b>rookie@lighthouse: night watch console</b></div>
+    <div class="tgoals" id="tgoals"></div>
+    <div id="out" role="log" aria-live="polite"></div>
+    <div class="keys" id="keys" aria-label="Extra keys">
+      <button type="button" data-k="TAB" class="word">Tab</button>
+      <button type="button" data-k="UP" aria-label="Previous command">↑</button>
+      <button type="button" data-k="|">|</button>
+      <button type="button" data-k=" > ">&gt;</button>
+      <button type="button" data-k=" >> ">&gt;&gt;</button>
+      <button type="button" data-k="~/">~/</button>
+      <button type="button" data-k="/">/</button>
+      <button type="button" data-k="-">-</button>
+      <button type="button" data-k=".">.</button>
+      <button type="button" data-k="*">*</button>
+      <button type="button" data-k='"'>"</button>
+      <button type="button" data-k="sudo " class="word">sudo</button>
+      <button type="button" data-k="RUN:hint" class="word">hint</button>
+      <button type="button" data-k="RUN:ls -la" class="word">ls -la</button>
+    </div>
+    <form class="inrow" id="form" autocomplete="off">
+      <label for="cmd" id="prompt">rookie@lighthouse:<b>~</b>$</label>
+      <input id="cmd" name="cmd" type="text" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" enterkeyhint="send" aria-label="Type a command">
+    </form>
+  </section>
+</main>
+
+<section class="next band">
+  <h2>Lessons</h2>
+  <div class="lessons" id="lessons"></div>
+  <h2>Your path to cloud security</h2>
+  <div class="path" id="path"></div>
+  <p class="save" id="savenote">Progress saves in this browser.</p>
+</section>
+
+<div id="lesson" role="dialog" aria-modal="true" aria-labelledby="ltitle">
+  <div class="lcard">
+    <div class="lhead">
+      <p id="lkicker">Lesson 1</p>
+      <h2 id="ltitle">Lesson</h2>
+      <div class="dots" id="ldots"></div>
+      <button class="x" id="lclose" type="button" aria-label="Close lesson">×</button>
+    </div>
+    <div class="stage" id="stage"></div>
+    <p class="say" id="lsay"></p>
+    <p class="try" id="ltry"></p>
+    <div class="lfoot">
+      <button class="btn" id="lback" type="button">Back</button>
+      <button class="btn" id="lreplay" type="button">Replay</button>
+      <button class="btn main" id="lnext" type="button">Next</button>
+    </div>
+  </div>
+</div>
+
+<nav class="tabbar" id="tabbar" aria-label="Views">
+  <button type="button" data-view="mission" aria-selected="true">Mission</button>
+  <button type="button" data-view="term" aria-selected="false">Terminal</button>
+</nav>
+<div id="toasts" aria-live="polite"></div>
+<div id="done" role="dialog" aria-modal="true" aria-labelledby="donet">
+  <div class="card">
+    <div class="big" id="donexp">+50 XP</div>
+    <h2 id="donet">Mission complete</h2>
+    <p id="donemsg"></p>
+    <div class="row">
+      <button class="btn main" id="donenext" type="button">Next mission</button>
+      <button class="btn" id="donebreak" type="button">Take a 2-minute break</button>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+const DATA = {"version":1,"chapters":[{"id":"docks","title":"The Docks","about":"Move around a Linux system: files, folders, reading and writing."},{"id":"lighthouse","title":"The Lighthouse","about":"Defend a Linux box: logs, finding things, permissions, intruders."},{"id":"tower","title":"The Signal Tower","about":"Networking: addresses, names, ports, scanning, and silencing a backdoor."}],"upcoming":[{"title":"The Script Forge","about":"Bash and Python automation."},{"title":"The Cloud Fleet","about":"AWS basics: IAM, S3, EC2, VPC (LocalStack or free tier)."},{"title":"The Storm","about":"Cloud security: IAM misconfigs, public buckets, CloudTrail, incident response."}],"missions":[{"id":1,"chapter":"docks","title":"First shift","xp":50,"story":"Your first night on the Port Nimbus Night Watch. The harbor master left you a note somewhere in your home folder. Find it, read it, and report the code inside.","learn":["pwd","ls","cat","submit"],"setup":[{"file":"~/welcome.txt","content":"Welcome to the Night Watch, rookie.\nEvery watch post has a secret code. Yours is:\n\n    NIMBUS{h3ll0_harb0r}\n\nReport it with:  submit NIMBUS{h3ll0_harb0r}\n"}],"objectives":[{"text":"Report the code from the note","type":"answer","value":"NIMBUS{h3ll0_harb0r}"}],"hints":["Type `pwd` to see which folder you are in. `~` means your home folder.","Type `ls` to list the files here.","Read a file with `cat welcome.txt`, then `submit` the code."],"debrief":"pwd, ls and cat are the first three commands of every investigation. Attackers and defenders both start by looking around."},{"id":2,"chapter":"docks","title":"Hidden cargo","xp":60,"story":"A crate in the cargo folder doesn't match the manifest. Smugglers like to hide things in plain sight. Find the stowaway file and report its code.","learn":["cd","ls -a"],"setup":[{"dir":"~/cargo"},{"file":"~/cargo/manifest.txt","content":"Crate 14: rope\nCrate 15: lanterns\nCrate 16: ???\nNothing to see here. Look closer.\n"},{"file":"~/cargo/crate14.txt","content":"rope, 40 meters\n"},{"file":"~/cargo/.stowaway","content":"You found me. Code: NIMBUS{d0t_f1les_h1de}\n"}],"objectives":[{"text":"Report the stowaway's code","type":"answer","value":"NIMBUS{d0t_f1les_h1de}"}],"hints":["Move into the folder with `cd cargo`.","Files whose names start with a dot are hidden. `ls -a` shows all files.","`cat .stowaway`, then submit the code. `cd ..` goes back up one folder."],"debrief":"Malware often hides in dot-files and dot-folders like ~/.cache or /tmp/.x. Always use ls -a when hunting."},{"id":3,"chapter":"docks","title":"Build your kit","xp":60,"story":"Every watchkeeper keeps a kit. Make a folder called kit in your home folder, and an empty log file inside it called log.txt.","learn":["mkdir","touch"],"setup":[],"objectives":[{"text":"Create the folder ~/kit","type":"exists","path":"~/kit","kind":"dir"},{"text":"Create the file ~/kit/log.txt","type":"exists","path":"~/kit/log.txt","kind":"file"}],"hints":["`cd ~` takes you home from anywhere.","`mkdir kit` makes a folder.","`touch kit/log.txt` makes an empty file."],"debrief":"Investigators keep notes as they work. Real incident responders log every command and finding with a timestamp."},{"id":4,"chapter":"docks","title":"Log your watch","xp":70,"story":"The harbor master wants proof you're awake. Write the words on duty into ~/kit/log.txt. Then add a second line saying all clear.","learn":["echo",">",">>"],"setup":[{"dir":"~/kit"},{"file":"~/kit/log.txt","content":"","keep":true}],"objectives":[{"text":"Write \"on duty\" into ~/kit/log.txt","type":"contains","path":"~/kit/log.txt","match":"on duty"},{"text":"Add \"all clear\" as another line","type":"contains","path":"~/kit/log.txt","match":"all clear"}],"hints":["`echo \"on duty\"` prints text to the screen.","`>` sends output into a file, replacing what was there: `echo \"on duty\" > ~/kit/log.txt`","`>>` adds to the end instead: `echo \"all clear\" >> ~/kit/log.txt`. Check with `cat ~/kit/log.txt`."],"debrief":"> overwrites, >> appends. Mixing them up is how people wipe log files by accident. Attackers do it on purpose to cover tracks."},{"id":5,"chapter":"docks","title":"Sort the crates","xp":80,"story":"A shipment landed in /srv/dock/inbound. Copy the report into your kit, and throw the junk file overboard.","learn":["cp","mv","rm"],"setup":[{"dir":"/srv/dock","owner":"rookie"},{"dir":"/srv/dock/inbound","owner":"rookie"},{"file":"/srv/dock/inbound/report.txt","owner":"rookie","content":"Shipment 0457\nFrom: Eastern Relay\nContents: 12 crates, sealed\nStatus: cleared\n"},{"file":"/srv/dock/inbound/junk.tmp","owner":"rookie","content":"zzzzzzzzzzzzzzzz\n"},{"dir":"~/kit"}],"objectives":[{"text":"Copy report.txt into ~/kit","type":"exists","path":"~/kit/report.txt","kind":"file"},{"text":"Delete junk.tmp","type":"absent","path":"/srv/dock/inbound/junk.tmp"}],"hints":["Look first: `ls /srv/dock/inbound`","`cp source destination` copies: `cp /srv/dock/inbound/report.txt ~/kit/`","`rm file` deletes for good. There is no recycle bin in Linux: `rm /srv/dock/inbound/junk.tmp`"],"debrief":"Responders copy evidence before touching it. Never work on the original: copy first, then analyse the copy."},{"id":6,"chapter":"lighthouse","title":"Who knocked?","xp":100,"story":"Someone tried to get into the lighthouse last night. The login log is /var/log/nimbus-auth.log. How many failed password attempts were there, and which IP address tried the most?","learn":["grep","grep -c","|","wc -l"],"setup":[{"file":"/var/log/nimbus-auth.log","mode":"644","content":"Dec 17 01:58:12 lighthouse sshd[702]: Accepted publickey for keeper from 192.0.2.10 port 40122\nDec 17 02:11:04 lighthouse sshd[811]: Failed password for admin from 203.0.113.45 port 51122\nDec 17 02:11:07 lighthouse sshd[812]: Failed password for admin from 203.0.113.45 port 51130\nDec 17 02:11:09 lighthouse sshd[813]: Failed password for root from 203.0.113.45 port 51139\nDec 17 02:11:12 lighthouse sshd[814]: Failed password for root from 203.0.113.45 port 51144\nDec 17 02:12:40 lighthouse sshd[820]: Failed password for keeper from 198.51.100.7 port 60211\nDec 17 02:13:01 lighthouse CRON[825]: (root) CMD (run-parts /etc/cron.hourly)\nDec 17 02:14:22 lighthouse sshd[830]: Failed password for test from 203.0.113.45 port 51201\nDec 17 02:14:25 lighthouse sshd[831]: Failed password for guest from 203.0.113.45 port 51207\nDec 17 02:15:50 lighthouse sshd[840]: Failed password for keeper from 198.51.100.7 port 60290\nDec 17 02:16:33 lighthouse sshd[845]: Failed password for oracle from 203.0.113.45 port 51260\nDec 17 02:20:02 lighthouse sshd[850]: Connection closed by 198.51.100.7 port 60301\nDec 17 02:31:47 lighthouse sshd[861]: Failed password for keeper from 198.51.100.7 port 60388\nDec 17 03:02:10 lighthouse sshd[870]: Accepted publickey for keeper from 192.0.2.10 port 40501\n"}],"objectives":[{"text":"Report the number of failed password attempts","type":"answer","value":"10"},{"text":"Report the IP address with the most failures","type":"answer","value":"203.0.113.45"}],"hints":["`grep \"Failed password\" /var/log/nimbus-auth.log` shows only matching lines.","`grep -c` counts matches instead of printing them. Or pipe into wc: `grep \"Failed\" file | wc -l`","Count by IP: `grep \"Failed\" /var/log/nimbus-auth.log | grep -c 203.0.113.45`"],"debrief":"This is brute-force detection, a core SOC skill. Real logs live in /var/log/auth.log (Ubuntu) or /var/log/secure (RHEL). Tools like fail2ban block IPs that do this."},{"id":7,"chapter":"lighthouse","title":"Lost keys","xp":100,"story":"The lighthouse key file is buried somewhere deep inside /srv/vault. Too many folders to search by hand. Find the file ending in .key and report the code inside.","learn":["find","-name","-type"],"setup":[{"dir":"/srv/vault"},{"dir":"/srv/vault/archive"},{"dir":"/srv/vault/archive/2024"},{"dir":"/srv/vault/archive/2025"},{"dir":"/srv/vault/archive/2025/q3"},{"dir":"/srv/vault/archive/2025/q3/misc"},{"dir":"/srv/vault/tools"},{"file":"/srv/vault/archive/2024/notes.txt","content":"nothing here\n"},{"file":"/srv/vault/archive/2025/q3/inventory.csv","content":"item,count\nrope,4\nlamp,9\n"},{"file":"/srv/vault/tools/readme.md","content":"# tools\nKeys are never stored here.\n"},{"file":"/srv/vault/archive/2025/q3/misc/lighthouse.key","content":"LIGHTHOUSE MASTER KEY\nNIMBUS{f0und_w1th_f1nd}\n"}],"objectives":[{"text":"Report the code inside the .key file","type":"answer","value":"NIMBUS{f0und_w1th_f1nd}"}],"hints":["`find /srv/vault` lists everything under a folder, however deep.","Filter by name with a wildcard: `find /srv/vault -name \"*.key\"`","`cat` the path that find printed, then submit."],"debrief":"Attackers run find / -name \"*.key\" or \"*.pem\" to hunt for private keys. Defenders run it first to find keys left lying around."},{"id":8,"chapter":"lighthouse","title":"Lock the key","xp":110,"story":"Your SSH private key at ~/.ssh/id_rsa can be read by anyone on the system. SSH will refuse to use a key that open. Lock it so only you can read and write it.","learn":["ls -l","chmod","rwx"],"setup":[{"dir":"~/.ssh","mode":"700"},{"file":"~/.ssh/id_rsa","mode":"644","content":"-----BEGIN OPENSSH PRIVATE KEY-----\n(training key, not a real key)\n-----END OPENSSH PRIVATE KEY-----\n"},{"file":"~/.ssh/id_rsa.pub","mode":"644","content":"ssh-ed25519 AAAAtrainingkey rookie@lighthouse\n"}],"objectives":[{"text":"Set ~/.ssh/id_rsa to mode 600 (rw-------)","type":"mode","path":"~/.ssh/id_rsa","mode":"600"}],"hints":["`ls -l ~/.ssh` shows permissions like -rw-r--r--: owner, group, others.","Numbers: read=4, write=2, execute=1. Owner rw = 6, group none = 0, others none = 0.","`chmod 600 ~/.ssh/id_rsa`, then check with `ls -l ~/.ssh`."],"debrief":"Wrong permissions on keys and config files are one of the most common findings in security audits, on Linux and in cloud storage alike."},{"id":9,"chapter":"lighthouse","title":"Wake the beacon","xp":120,"story":"The beacon script ~/beacon.sh won't run. Linux won't run a file as a program unless it is marked executable. Fix it, run it, and report the code it prints.","learn":["chmod +x","./script"],"setup":[{"file":"~/beacon.sh","mode":"644","content":"#!/bin/bash\n# Port Nimbus beacon\necho \"Beacon is lit. The harbor is safe tonight.\"\necho \"Code: NIMBUS{x_marks_the_run}\"\n"}],"objectives":[{"text":"Make ~/beacon.sh executable","type":"exec","path":"~/beacon.sh"},{"text":"Run it and report its code","type":"answer","value":"NIMBUS{x_marks_the_run}"}],"hints":["Try `./beacon.sh` from your home folder. Read the error.","`chmod +x beacon.sh` adds the execute permission. `ls -l` should now show an x.","Run it with `./beacon.sh`, then submit the code."],"debrief":"chmod +x on a file downloaded from the internet is a classic step in an attack. Checking what a script does before running it is a classic defence: cat it first."},{"id":10,"chapter":"lighthouse","title":"Intruder in the lighthouse","xp":200,"boss":true,"story":"Boss mission. The brute-force attacker got in. They left three things: a secret account with root powers, a crypto-miner in a hidden folder under /tmp, and a password file anyone can read. Find the account, kill the miner, lock the passwords.","learn":["/etc/passwd","sudo","rm","chmod"],"setup":[{"append":"/etc/passwd","line":"svc-backup:x:0:0:backup service:/root:/bin/bash"},{"chmod":"/etc/shadow","mode":"666"},{"dir":"/tmp/.cache","owner":"root","mode":"755"},{"file":"/tmp/.cache/miner.sh","owner":"root","mode":"755","content":"#!/bin/bash\n# definitely not a crypto miner\necho \"mining... sending coins to attacker wallet\"\n"}],"objectives":[{"text":"Report the secret account that has root's user ID (0)","type":"answer","value":"svc-backup"},{"text":"Delete /tmp/.cache/miner.sh","type":"absent","path":"/tmp/.cache/miner.sh"},{"text":"Set /etc/shadow back to mode 640","type":"mode","path":"/etc/shadow","mode":"640"}],"hints":["`cat /etc/passwd`. Each line is name:x:UID:GID:... The third field is the user ID. Only root should have 0.","`ls -la /tmp` shows hidden folders. The miner belongs to root, so deleting it needs `sudo rm ...`.","`ls -l /etc/shadow` shows -rw-rw-rw-. Fix it with `sudo chmod 640 /etc/shadow`."],"debrief":"A UID-0 backdoor account, a miner in /tmp and loosened file permissions are real, common signs of compromise. You just did a mini incident response. In real life you would also lock the account, find how they got in and rotate every password."},{"id":11,"chapter":"tower","title":"Your own address","xp":100,"story":"The Signal Tower talks to ships by address. Before you can talk to anyone, learn your own. Every Linux machine has a special address that always means \"me\".","learn":["ip addr","hostname -I","/etc/hosts"],"setup":[],"objectives":[{"text":"Report the name of the loopback interface (the one that means \"me\")","type":"answer","value":"lo"},{"text":"Report the IP address that localhost points to","type":"answer","value":"127.0.0.1"}],"hints":["`ip addr` lists the network interfaces. One of them has a very short name.","`cat /etc/hosts` shows names and the addresses they point to. Find localhost.","The loopback interface is `lo`. Submit `lo`, then submit the address next to localhost."],"debrief":"127.0.0.1 (localhost) always means this same machine. A service that listens only on 127.0.0.1 cannot be reached from outside: a common, simple safety setting on servers."},{"id":12,"chapter":"tower","title":"Name to number","xp":110,"story":"Ships ask for places by name, but computers only understand numbers. The harbor keeps a private phone book in /etc/hosts. Find the vault's address, then add the new tower to the book.","learn":["/etc/hosts","getent hosts","tee","sudo tee -a"],"setup":[{"append":"/etc/hosts","line":"10.13.37.10 vault.nimbus.local"},{"append":"/etc/hosts","line":"10.13.37.20 beacon.nimbus.local"}],"objectives":[{"text":"Report the address of vault.nimbus.local","type":"answer","value":"10.13.37.10"},{"text":"Add tower.nimbus.local at 10.13.37.30 to /etc/hosts","type":"matches","path":"/etc/hosts","pattern":"^\\s*10\\.13\\.37\\.30\\s+(\\S+\\s+)*tower\\.nimbus\\.local\\b"}],"hints":["`cat /etc/hosts` or `getent hosts vault.nimbus.local`","Only root can change /etc/hosts. `sudo echo ... >> /etc/hosts` fails: the >> is done by YOUR shell, not by sudo. Try it and see.","tee writes what it receives into a file, and sudo can run tee: `echo \"10.13.37.30 tower.nimbus.local\" | sudo tee -a /etc/hosts`"],"debrief":"Attackers edit /etc/hosts to send people to a fake site that uses the real name, like a fake bank. Checking /etc/hosts is a normal step when investigating a hacked machine."},{"id":13,"chapter":"tower","title":"Who's listening?","xp":120,"story":"Programs wait for visitors behind numbered doors called ports. The tower runs a web service behind one of them. Find the listening ports, then fetch the message the web service is guarding.","learn":["ss -tln","curl","port"],"setup":[{"dir":"/srv/tower-web"},{"file":"/srv/tower-web/index.html","content":"\u003ch1>Signal Tower\u003c/h1>\n\u003cp>All ships: the message is in message.txt\u003c/p>\n"},{"file":"/srv/tower-web/message.txt","content":"Tower message: NIMBUS{p0rt_8080_0p3n}\n"},{"service":{"port":8080,"kind":"http","dir":"/srv/tower-web","user":"www-data"}},{"service":{"port":2222,"kind":"banner","banner":"SSH-2.0-NimbusGate_1.0","user":"root"}}],"objectives":[{"text":"Report the port number of the web service","type":"answer","value":"8080"},{"text":"Fetch message.txt from the web service and report its code","type":"answer","value":"NIMBUS{p0rt_8080_0p3n}"}],"hints":["`ss -tln` lists listening TCP ports: t = TCP, l = listening, n = show numbers.","Web services often use port 80, 443 or 8080. Try `curl localhost:8080`","`curl localhost:8080/message.txt`"],"debrief":"Every open port is a door someone could knock on. Security teams list open ports regularly and close any that should not be there. That is called reducing the attack surface."},{"id":14,"chapter":"tower","title":"Scan the harbor","xp":130,"story":"Someone reported a strange signal coming from the tower. Scan your own machine with nmap. One open port does not belong. Find it, connect to it, and report what it says.","learn":["nmap","nmap -p-","nc"],"setup":[{"dir":"/var/tmp/.sys","owner":"root","mode":"755"},{"file":"/var/tmp/.sys/updater.py","owner":"root","mode":"755","content":"#!/usr/bin/env python3\n# system updater (definitely not a backdoor)\nimport socket\ns = socket.socket()\ns.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)\ns.bind((\"127.0.0.1\", 31337))\ns.listen(5)\nwhile True:\n    c, _ = s.accept()\n    c.sendall(b\"harbor-c2 ready. agent id NIMBUS{unw3lc0me_l1st3ner}\\n\")\n    c.close()\n"},{"service":{"port":31337,"kind":"script","script":"/var/tmp/.sys/updater.py","user":"root","watchdog":true}}],"objectives":[{"text":"Report the port that does not belong","type":"answer","value":"31337"},{"text":"Connect to it and report the code it sends","type":"answer","value":"NIMBUS{unw3lc0me_l1st3ner}"}],"hints":["`nmap localhost` knocks on the 1000 most common ports. `nmap -p- localhost` checks all 65535.","Ports 2222 and 8080 are ours from the last mission. Which open port is new?","`nc localhost 31337` connects and prints what the service says. nc then waits for you to type: press Ctrl+C to leave."],"debrief":"Scanning someone else's computer without permission can be illegal. Scan only machines you own or have written permission to test. Defenders scan their own systems to find surprises like this one."},{"id":15,"chapter":"tower","title":"Silence the signal","xp":250,"boss":true,"story":"Boss mission. The strange listener is a backdoor: it lets an attacker control the tower. Find the program behind it, delete that program, and stop it for good. Careful: something keeps bringing it back.","learn":["ps aux","sudo ss -tlnp","kill","persistence"],"setup":[{"dir":"/var/tmp/.sys","owner":"root","mode":"755"},{"file":"/var/tmp/.sys/updater.py","owner":"root","mode":"755","content":"#!/usr/bin/env python3\n# system updater (definitely not a backdoor)\nimport socket\ns = socket.socket()\ns.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)\ns.bind((\"127.0.0.1\", 31337))\ns.listen(5)\nwhile True:\n    c, _ = s.accept()\n    c.sendall(b\"harbor-c2 ready. agent id NIMBUS{unw3lc0me_l1st3ner}\\n\")\n    c.close()\n","keep":true},{"service":{"port":31337,"kind":"script","script":"/var/tmp/.sys/updater.py","user":"root","watchdog":true}}],"objectives":[{"text":"Report the full path of the backdoor program","type":"answer","value":"/var/tmp/.sys/updater.py"},{"text":"Delete the backdoor program file","type":"absent","path":"/var/tmp/.sys/updater.py"},{"text":"Make sure nothing listens on port 31337","type":"port_closed","port":31337}],"hints":["`sudo ss -tlnp` shows which program owns each port (sudo lets you see other users' programs). `ps aux | grep python` works too.","If you kill it first, it comes back: a watchdog restarts it while the file exists. That is called persistence. Delete the file first: `sudo rm /var/tmp/.sys/updater.py`","Then stop the running copy: `sudo kill \u003cPID>`, using the PID number from ps. Check with `ss -tln`."],"debrief":"Malware keeps itself alive with a watchdog, a scheduled job or a startup service: that is persistence. Real responders remove the persistence first, then stop the process, then hunt for how the attacker got in."}],"lessons":{"1":{"title":"Talking to a computer","scenes":[{"say":"A computer is like a huge library. Linux is the librarian: it keeps every file on the right shelf and runs every program. Most cloud servers on the internet run Linux.","see":{"type":"concept","art":"os"}},{"say":"Servers have no mouse and no screen with icons. Instead you type commands in a terminal. It's like texting the computer, and it texts back.","see":{"type":"term","lines":[["$","whoami"],["o","rookie"],["$","hostname"],["o","lighthouse"]]},"try":"whoami"},{"say":"pwd means \"Where am I?\". Files live in folders inside folders, like a tree. pwd tells you which branch you're standing on.","see":{"type":"tree","nodes":["/","/etc","/home","/home/rookie","/home/rookie/welcome.txt","/tmp"],"walk":["/","/home","/home/rookie"]},"try":"pwd"},{"say":"ls means \"What's here?\". cat means \"Read it to me\". Those two, plus pwd, are how every investigation starts.","see":{"type":"term","lines":[["$","ls"],["o","welcome.txt"],["$","cat welcome.txt"],["o","Welcome to the Night Watch, rookie."]]},"try":"cat welcome.txt"}],"quiz":{"q":"You want to see what's written inside notes.txt. Which command?","options":["ls notes.txt","cat notes.txt","pwd notes.txt"],"answer":1,"why":"cat prints what's inside a file. ls only lists names, pwd only shows where you are."}},"2":{"title":"Folders, paths and secret files","scenes":[{"say":"Folders sit inside folders, like boxes inside boxes. The biggest box, holding everything, is called / (say it \"root\"). A path is the list of boxes you open to reach something: /home/rookie/cargo.","see":{"type":"tree","nodes":["/","/etc","/home","/home/rookie","/home/rookie/cargo","/home/rookie/cargo/manifest.txt","/srv","/tmp"]}},{"say":"cd means \"walk into this folder\". cd .. means \"step back out one folder\". The squiggle ~ is a shortcut for your home folder.","see":{"type":"tree","nodes":["/","/home","/home/rookie","/home/rookie/cargo","/home/rookie/cargo/manifest.txt"],"walk":["/home/rookie","/home/rookie/cargo","/home/rookie"],"cmds":["cd ~","cd cargo","cd .."]},"try":"cd cargo"},{"say":"A file whose name starts with a dot is hidden. Plain ls skips it. ls -a shows ALL files, even the hiding ones.","see":{"type":"tree","nodes":["/home/rookie/cargo","/home/rookie/cargo/crate14.txt","/home/rookie/cargo/manifest.txt","/home/rookie/cargo/.stowaway"],"reveal":true},"try":"ls -a"},{"say":"Watch the difference. Hackers love hiding files with a dot, so security people always use ls -a.","see":{"type":"term","lines":[["$","ls"],["o","crate14.txt  manifest.txt"],["$","ls -a"],["o",".  ..  .stowaway  crate14.txt  manifest.txt"]]}}],"quiz":{"q":"Which file will plain ls NOT show?","options":["notes.txt",".secret","report.log"],"answer":1,"why":"Names starting with a dot are hidden. You need ls -a to see them."}},"3":{"title":"Making folders and files","scenes":[{"say":"mkdir means \"make directory\". Directory is the grown-up word for folder. It makes a new empty box.","see":{"type":"files","action":"mkdir","from":"home","file":"kit"},"try":"mkdir kit"},{"say":"touch makes a new empty file, like putting a blank page into the box.","see":{"type":"files","action":"touch","from":"kit","file":"log.txt"},"try":"touch kit/log.txt"},{"say":"Then use ls to check your work. Checking is a good habit: computers do exactly what you type, not what you meant.","see":{"type":"term","lines":[["$","mkdir kit"],["$","touch kit/log.txt"],["$","ls kit"],["o","log.txt"]]}}],"quiz":{"q":"You need a new folder called photos. Which command?","options":["touch photos","mkdir photos","cat photos"],"answer":1,"why":"mkdir makes folders. touch makes empty files."}},"4":{"title":"Writing into files","scenes":[{"say":"echo is a parrot. Whatever you tell it, it says back on the screen.","see":{"type":"term","lines":[["$","echo hello harbor"],["o","hello harbor"]]},"try":"echo hello"},{"say":"The arrow > grabs what echo says and pours it into a file. Careful: > empties the file first! Everything that was there is gone.","see":{"type":"page","mode":">","before":["old note 1","old note 2"],"add":"on duty","file":"log.txt"}},{"say":"Two arrows >> are gentler. They add your words to the end, and the old words stay.","see":{"type":"page","mode":">>","before":["on duty"],"add":"all clear","file":"log.txt"}},{"say":"Remember it like this: one arrow wipes, two arrows add. A hacker trying to hide can use > to wipe a log file clean.","see":{"type":"list","items":[["ok","echo \"hi\" > file   wipes, then writes"],["ok","echo \"hi\" >> file  adds to the end"],["warn","Mixing them up can erase a log by accident"]]}}],"quiz":{"q":"Your log has 5 lines. You want a 6th line and keep the first 5.","options":[">",">>","echo only"],"answer":1,"why":">> appends. > would wipe the 5 lines first."}},"5":{"title":"Copy, move and delete","scenes":[{"say":"cp is a photocopier. The original stays where it was, and a copy appears in the new place.","see":{"type":"files","action":"copy","from":"inbound","to":"kit","file":"report.txt"},"try":"cp report.txt ~/kit/"},{"say":"mv is a moving truck. The file leaves its old home and arrives in the new one. mv can also rename a file.","see":{"type":"files","action":"move","from":"inbound","to":"kit","file":"report.txt"},"try":"mv old.txt new.txt"},{"say":"rm is a shredder. There is NO recycle bin in Linux. Once it's gone, it's gone. Read your command twice before pressing Enter.","see":{"type":"files","action":"delete","from":"inbound","file":"junk.tmp"},"try":"rm junk.tmp"},{"say":"Detectives never touch the original evidence. They copy it first and study the copy. Cyber investigators do the same.","see":{"type":"list","items":[["ok","cp: copy evidence to a safe place"],["ok","Study the copy, not the original"],["warn","rm on evidence = evidence lost forever"]]}}],"quiz":{"q":"You find a file a hacker left behind. What do you do first?","options":["rm it right away","cp it somewhere safe","rename it with mv"],"answer":1,"why":"Keep a copy as evidence first. Then you can clean up."}},"6":{"title":"Logs, grep and pipes","scenes":[{"say":"A log is a diary the computer writes by itself. Every time someone tries to log in, it writes a line: the time, the name they tried, and their address.","see":{"type":"concept","art":"log"}},{"say":"An IP address is like a house address for a computer, for example 203.0.113.45. It tells you where the knocking came from.","see":{"type":"list","items":[["ok","192.0.2.10   Accepted  (a friend with a key)"],["warn","203.0.113.45 Failed    (wrong password)"],["warn","203.0.113.45 Failed    (wrong again!)"]]}},{"say":"grep is a highlighter. It reads the whole file and keeps only the lines with your word in them.","see":{"type":"pipe","input":["02:11 Failed admin 203.0.113.45","02:13 CRON hourly job","02:12 Failed keeper 198.51.100.7","01:58 Accepted keeper 192.0.2.10","02:14 Failed test 203.0.113.45"],"stages":[{"label":"grep Failed","keep":"Failed"}]},"try":"grep Failed /var/log/nimbus-auth.log"},{"say":"The pipe | is a conveyor belt. What one command makes rides into the next one. wc -l counts lines at the end of the belt.","see":{"type":"pipe","input":["02:11 Failed admin 203.0.113.45","02:13 CRON hourly job","02:12 Failed keeper 198.51.100.7","01:58 Accepted keeper 192.0.2.10","02:14 Failed test 203.0.113.45"],"stages":[{"label":"grep Failed","keep":"Failed"},{"label":"wc -l","count":true}]},"try":"grep Failed file | wc -l"},{"say":"Lots of wrong passwords from one address, very fast, is not a person who forgot. It's a robot guessing passwords. This is called a brute-force attack.","see":{"type":"list","items":[["warn","Many Failed lines"],["warn","Same IP address"],["warn","Seconds apart"],["ok","= brute-force attack: block that IP"]]}}],"quiz":{"q":"200 failed logins from one IP in one minute most likely means…","options":["Someone forgot their password","A robot is guessing passwords","The server is broken"],"answer":1,"why":"No human types 200 passwords a minute. That's an automated brute-force attack."}},"7":{"title":"Finding lost things","scenes":[{"say":"find is a metal detector. It walks through a folder, every folder inside it, and every folder inside those, looking for what you asked.","see":{"type":"tree","nodes":["/srv/vault","/srv/vault/archive","/srv/vault/archive/2024","/srv/vault/archive/2024/notes.txt","/srv/vault/archive/2025","/srv/vault/archive/2025/q3","/srv/vault/archive/2025/q3/inventory.csv","/srv/vault/archive/2025/q3/misc","/srv/vault/archive/2025/q3/misc/lighthouse.key","/srv/vault/tools","/srv/vault/tools/readme.md"],"scan":true,"found":"/srv/vault/archive/2025/q3/misc/lighthouse.key"},"try":"find /srv/vault -name \"*.key\""},{"say":"The star * is a wildcard. It means \"anything at all\". So *.key means \"any name that ends with .key\".","see":{"type":"list","items":[["ok","*.key   matches lighthouse.key, door.key"],["ok","*.txt   matches notes.txt, log.txt"],["warn","*.key does NOT match key.txt"]]}},{"say":"find prints the full path. Copy it, and cat it to read the file.","see":{"type":"term","lines":[["$","find /srv/vault -name \"*.key\""],["o","/srv/vault/archive/2025/q3/misc/lighthouse.key"]]}},{"say":"Attackers hunt for key files to steal. Defenders run the same search first, and lock or remove keys left lying around.","see":{"type":"concept","art":"key"}}],"quiz":{"q":"Which names does *.txt match?","options":["Only a file named txt","Any name ending in .txt","Every file"],"answer":1,"why":"* means anything, then .txt must be at the end."}},"8":{"title":"Permissions: who can do what","scenes":[{"say":"Every file has a lock with three groups of people: You (the owner), your group (your team), and everyone else.","see":{"type":"perm","start":"000"}},{"say":"Each group can have three powers: read (look at it), write (change it), and run (x, start it like a program).","see":{"type":"perm","start":"000","target":"644"}},{"say":"Powers are numbers. Read is 4, write is 2, run is 1. Add them up! Read + write = 6. So 600 means: you read and write, nobody else gets anything.","see":{"type":"perm","start":"644","target":"600"},"try":"chmod 600 ~/.ssh/id_rsa"},{"say":"Your turn. Tap the boxes to give and take powers. Try to make 640: you read and write, your group reads, everyone else gets nothing.","see":{"type":"perm","start":"644","goal":"640","interactive":true}}],"quiz":{"q":"chmod 600 secret.txt means…","options":["Everyone can read it","Only the owner can read and write it","Nobody can open it"],"answer":1,"why":"6 = read + write for the owner. 0 and 0 = nothing for group and everyone else."}},"9":{"title":"Scripts: recipes for the computer","scenes":[{"say":"A script is a recipe: a list of commands written in a file. The computer follows the steps from top to bottom, like a robot chef.","see":{"type":"concept","art":"robot"}},{"say":"But Linux won't run a file unless it has the run power (x). chmod +x gives it.","see":{"type":"perm","start":"644","target":"755"},"try":"chmod +x beacon.sh"},{"say":"./ means \"the file right here in this folder\". Watch: without x it is refused, with x it runs.","see":{"type":"term","lines":[["$","./beacon.sh"],["e","bash: ./beacon.sh: Permission denied"],["$","chmod +x beacon.sh"],["$","./beacon.sh"],["o","Beacon is lit. The harbor is safe tonight."]]}},{"say":"Bad people trick others into running scripts. Before you run any script from the internet, read it first with cat.","see":{"type":"list","items":[["ok","cat script.sh   read the recipe first"],["ok","Understand every line"],["warn","Never run unknown scripts with sudo"]]}}],"quiz":{"q":"Before running a script you downloaded, you should…","options":["Run it fast with sudo","Read it with cat first","chmod 777 it"],"answer":1,"why":"Reading it first shows you what it will do. A script can delete or steal things."}},"10":{"title":"Root, sudo and spotting intruders","scenes":[{"say":"root is the boss account. It has a master key that opens every door. Its user number (ID) is 0.","see":{"type":"concept","art":"key"}},{"say":"sudo means \"let me borrow the master key for just this one command\". Use it carefully: with the master key, mistakes are big.","see":{"type":"term","lines":[["$","rm /tmp/.cache/miner.sh"],["e","rm: cannot remove '/tmp/.cache/miner.sh': Permission denied"],["$","sudo rm /tmp/.cache/miner.sh"],["o",""]]},"try":"sudo rm file"},{"say":"The file /etc/passwd lists every account and its ID. Only root should be number 0. Another 0 means someone made a secret boss account. That's an intruder!","see":{"type":"users","list":[["root",0],["daemon",1],["rookie",1000],["keeper",1001],["svc-backup",0]],"spot":"svc-backup"},"try":"cat /etc/passwd"},{"say":"Three signs of a break-in: strange accounts, programs hiding in /tmp, and locks made looser (permissions). Find them, fix them, then find how they got in.","see":{"type":"list","items":[["warn","A second account with ID 0"],["warn","A hidden program in /tmp/.cache"],["warn","/etc/shadow readable by everyone"],["ok","Fix: remove, lock, then investigate"]]}}],"quiz":{"q":"Which /etc/passwd line is suspicious?","options":["root:x:0:0:root:/root:/bin/bash","rookie:x:1000:1000::/home/rookie:/bin/bash","helper:x:0:0::/root:/bin/bash"],"answer":2,"why":"helper has ID 0, the boss ID. Only root should have it."}},"11":{"title":"Addresses: how computers find each other","scenes":[{"say":"Every house on a street has an address so the mail carrier can find it. Every computer on a network has an address too, called an IP address. It looks like four numbers with dots: 172.17.0.2","see":{"type":"concept","art":"street"}},{"say":"There is one magic address: 127.0.0.1, nicknamed localhost. It always means \"me, this same computer\". A letter sent there never leaves the house.","see":{"type":"concept","art":"loop"}},{"say":"ip addr shows your network cards, called interfaces. lo is the loopback one (localhost). eth0 is the one connected to the street.","see":{"type":"term","lines":[["$","ip addr"],["o","1: lo: \u003cLOOPBACK,UP>"],["o","    inet 127.0.0.1/8 scope host lo"],["o","2: eth0: \u003cBROADCAST,UP>"],["o","    inet 172.17.0.2/16 scope global eth0"]]},"try":"ip addr"},{"say":"Short version: hostname -I prints just your street address.","see":{"type":"term","lines":[["$","hostname -I"],["o","172.17.0.2"]]},"try":"hostname -I"}],"quiz":{"q":"You send a message to 127.0.0.1. Where does it go?","options":["To the internet","Back to your own computer","To the router"],"answer":1,"why":"127.0.0.1 (localhost) always means \"this computer\". It never leaves the machine."}},"12":{"title":"Names and numbers: the phone book","scenes":[{"say":"People remember names like vault.nimbus.local. Computers need numbers. So the computer looks the name up, like finding a friend in a phone book.","see":{"type":"lookup","name":"vault.nimbus.local","book":[["127.0.0.1","localhost"],["10.13.37.10","vault.nimbus.local"],["10.13.37.20","beacon.nimbus.local"]]}},{"say":"The first phone book a Linux computer checks is the file /etc/hosts. If the name is not there, it asks a DNS server: a giant phone book for the whole internet.","see":{"type":"list","items":[["ok","1. Look in /etc/hosts (your own little book)"],["ok","2. Ask DNS (the internet's big book)"],["ok","3. Use the number it finds"]]}},{"say":"Changing /etc/hosts needs root. But sudo echo \"...\" >> /etc/hosts fails! The >> belongs to YOUR shell, which is not root. sudo only powered up echo.","see":{"type":"term","lines":[["$","sudo echo \"10.13.37.30 tower.nimbus.local\" >> /etc/hosts"],["e","bash: /etc/hosts: Permission denied"]]}},{"say":"tee is a T-shaped pipe: it takes text in and writes it to a file. Put sudo on tee, and the writing is done as root. -a means add to the end.","see":{"type":"term","lines":[["$","echo \"10.13.37.30 tower.nimbus.local\" | sudo tee -a /etc/hosts"],["o","10.13.37.30 tower.nimbus.local"]]},"try":"echo \"...\" | sudo tee -a /etc/hosts"},{"say":"A hacker who changes your phone book can send you to a fake website that uses the real name. That is why investigators always check /etc/hosts.","see":{"type":"lookup","name":"bank.example","book":[["127.0.0.1","localhost"],["203.0.113.66","bank.example"]],"evil":true}}],"quiz":{"q":"Why does sudo echo \"x\" >> /etc/hosts fail?","options":["echo is broken","The >> is done by your normal shell, not by root","/etc/hosts does not exist"],"answer":1,"why":"sudo only powers up the echo command. The >> redirect is done by your own shell first, which is not root. Use sudo tee -a instead."}},"13":{"title":"Ports: doors with numbers","scenes":[{"say":"If an IP address is a building, ports are its doors. Each door has a number from 1 to 65535. A program waits behind a door for visitors.","see":{"type":"doors","doors":[[22,"ssh"],[80,"web"],[443,"secure web"],[3306,"database"]],"open":[]}},{"say":"Some doors are famous: 22 is SSH (remote login), 80 is web, 443 is secure web (https). 8080 is a popular extra web door.","see":{"type":"doors","doors":[[22,"ssh"],[80,"web"],[443,"https"],[8080,"web (extra)"]],"open":[22,80,443,8080]}},{"say":"ss -tln lists the doors that are open and waiting on your computer. t = TCP, l = listening, n = show numbers.","see":{"type":"term","lines":[["$","ss -tln"],["o","State   Local Address:Port"],["o","LISTEN  127.0.0.1:2222"],["o","LISTEN  127.0.0.1:8080"]]},"try":"ss -tln"},{"say":"curl knocks on a web door and shows what comes back. localhost:8080 means \"this computer, door 8080\".","see":{"type":"term","lines":[["$","curl localhost:8080"],["o","\u003ch1>Signal Tower\u003c/h1>"],["o","\u003cp>All ships: the message is in message.txt\u003c/p>"]]},"try":"curl localhost:8080/message.txt"}],"quiz":{"q":"What does localhost:8080 mean?","options":["Website number 8080 on the internet","Door 8080 on this same computer","8080 computers"],"answer":1,"why":"localhost is this computer, and 8080 is the port (door) number."}},"14":{"title":"Scanning: knocking on every door","scenes":[{"say":"nmap is a door-knocker. It knocks on many doors very fast and writes down which ones open.","see":{"type":"doors","doors":[[22,""],[80,""],[2222,"ssh?"],[8080,"web"],[31337,"???"]],"open":[2222,8080,31337],"scan":true,"spot":31337},"try":"nmap localhost"},{"say":"Normally nmap knocks on the 1000 most common doors. nmap -p- knocks on all 65535, so nothing can hide on a weird number.","see":{"type":"term","lines":[["$","nmap -p- localhost"],["o","PORT      STATE SERVICE"],["o","2222/tcp  open  EtherNetIP-1"],["o","8080/tcp  open  http-proxy"],["o","31337/tcp open  Elite"]]}},{"say":"nc (netcat) opens a door and lets you hear what the program behind it says. Many programs say hello with a little banner. nc then waits for you to talk back: press Ctrl+C to hang up.","see":{"type":"term","lines":[["$","nc localhost 2222"],["o","SSH-2.0-NimbusGate_1.0"]]},"try":"nc localhost 31337"},{"say":"Important rule: knocking on doors of computers you do not own, without permission, can be against the law. Practice only on your own machines and labs like this one.","see":{"type":"list","items":[["ok","Your own computer or lab"],["ok","Written permission from the owner"],["warn","Anyone else's computer = not allowed"]]}}],"quiz":{"q":"Is it OK to nmap your school's or a company's server for practice?","options":["Yes, scanning is harmless","Only with written permission from the owner","Yes, if you do it at night"],"answer":1,"why":"Scanning other people's systems without permission can be illegal. Get written permission, or practice in your own lab."}},"15":{"title":"Processes and persistence","scenes":[{"say":"Every running program is a process with an ID number, called a PID. ps aux lists them all: who runs it, its PID, and the command.","see":{"type":"term","lines":[["$","ps aux | grep python"],["o","www-data 1201 python3 -m http.server 8080"],["o","root     1377 python3 /var/tmp/.sys/updater.py"]]},"try":"ps aux"},{"say":"sudo ss -tlnp shows which process is behind each open door. Now you know which program the strange signal comes from.","see":{"type":"term","lines":[["$","sudo ss -tlnp"],["o","LISTEN 127.0.0.1:31337 users:((\"python3\",pid=1377))"]]},"try":"sudo ss -tlnp"},{"say":"kill PID stops a process. But some bad programs have a guard dog (a watchdog) that starts them again. Staying alive like that is called persistence.","see":{"type":"concept","art":"watchdog"}},{"say":"So the order matters: first remove what brings it back (the file), then stop the running copy, then check the door is closed.","see":{"type":"list","items":[["ok","1. sudo rm the program file"],["ok","2. sudo kill the PID"],["ok","3. ss -tln: the door is gone"],["warn","Kill first = it comes back"]]}}],"quiz":{"q":"You kill a bad process and it comes back 1 second later. Why?","options":["kill is broken","Something restarts it (persistence)","The computer is too fast"],"answer":1,"why":"A watchdog, scheduled job or startup service brings it back. Remove that first, then kill the process."}}}};
+const MS = DATA.missions;
+const HOME = '/home/rookie';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LEVELS = [[0,'Deckhand'],[150,'Watchkeeper'],[400,'Lamplighter'],[700,'Harbor guard'],[950,'Lighthouse keeper'],[1300,'Signal keeper'],[1650,'Harbor captain']];
+const KEY = 'port-nimbus-v1';
+
+/* ---------- filesystem ---------- */
+const D = (o='root', m='755') => ({t:'d', o, m, ch:{}});
+const F = (c='', o='root', m='644') => ({t:'f', o, m, c});
+const BASE_HOSTS = '127.0.0.1\tlocalhost\n::1\tlocalhost ip6-localhost ip6-loopback\n172.17.0.2\tlighthouse\n';
+function ensureBase(){
+  // Older saved games predate chapter 3: add the files it needs without touching anything else.
+  const b = baseFS(), at = (root, p) => p.split('/').filter(Boolean).reduce((n, x) => n && n.ch && n.ch[x], root);
+  for (const p of ['/var/tmp', '/etc/hosts', '/etc/resolv.conf']) if (!get(p) && get(parentOf(p))) get(parentOf(p)).ch[baseName(p)] = at(b, p);
+}
+function baseFS(){
+  const r = D();
+  const put = (p, n) => { const parts = p.split('/').filter(Boolean); let cur = r; parts.slice(0,-1).forEach(x => cur = cur.ch[x]); cur.ch[parts[parts.length-1]] = n; };
+  ['/bin','/etc','/home','/root','/tmp','/var','/var/log','/var/tmp','/srv','/usr','/usr/bin','/opt'].forEach(p => put(p, D('root', p==='/root'?'700':p==='/tmp'||p==='/var/tmp'?'777':'755')));
+  put('/etc/hosts', F(BASE_HOSTS));
+  put('/etc/resolv.conf', F('nameserver 192.168.65.7\n'));
+  put('/home/rookie', D('rookie','755'));
+  put('/etc/hostname', F('lighthouse\n'));
+  put('/etc/passwd', F('root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nbin:x:2:2:bin:/bin:/usr/sbin/nologin\nsys:x:3:3:sys:/dev:/usr/sbin/nologin\nsshd:x:105:65534::/run/sshd:/usr/sbin/nologin\nrookie:x:1000:1000:Night Watch Rookie:/home/rookie:/bin/bash\nkeeper:x:1001:1001:Lighthouse Keeper:/home/keeper:/bin/bash\n'));
+  put('/etc/shadow', F('root:$y$j9T$training$notarealhash:19700:0:99999:7:::\nrookie:$y$j9T$training$notarealhash:19700:0:99999:7:::\nkeeper:$y$j9T$training$notarealhash:19700:0:99999:7:::\n','root','640'));
+  put('/etc/os-release', F('NAME="Ubuntu"\nVERSION="24.04 LTS (Nimbus training sim)"\n'));
+  put('/home/rookie/.bashrc', F('# ~/.bashrc\nexport PS1="\\u@\\h:\\w\\$ "\n','rookie'));
+  put('/root/secret.txt', F('Only root can read this.\n','root','600'));
+  return r;
+}
+let fs = baseFS(), cwd = HOME;
+
+function norm(p, base=cwd){
+  if (p === '~' || p.startsWith('~/')) p = HOME + p.slice(1);
+  const parts = (p.startsWith('/') ? p : base + '/' + p).split('/');
+  const out = [];
+  for (const x of parts){ if (!x || x === '.') continue; if (x === '..') out.pop(); else out.push(x); }
+  return '/' + out.join('/');
+}
+function get(p){ let n = fs; for (const x of p.split('/').filter(Boolean)){ if (!n || n.t !== 'd') return null; n = n.ch[x]; } return n || null; }
+const parentOf = p => p.slice(0, p.lastIndexOf('/')) || '/';
+const baseName = p => p.slice(p.lastIndexOf('/') + 1);
+const pretty = p => p === HOME ? '~' : p.startsWith(HOME + '/') ? '~' + p.slice(HOME.length) : p;
+function can(n, bit, ctx){ if (ctx.sudo) return true; const d = n.o === 'rookie' ? n.m[0] : n.m[2]; return (parseInt(d, 10) & bit) !== 0; }
+function ownerFor(p){ return p === HOME || p.startsWith(HOME + '/') ? 'rookie' : 'root'; }
+function mkdirp(p, owner, mode){
+  let cur = fs, path = '';
+  for (const x of p.split('/').filter(Boolean)){
+    path += '/' + x;
+    if (!cur.ch[x]) cur.ch[x] = D(owner || ownerFor(path), '755');
+    cur = cur.ch[x];
+  }
+  if (owner) cur.o = owner;
+  if (mode) cur.m = mode;
+  return cur;
+}
+
+/* ---------- mission setup and checks ---------- */
+const xp = p => p.replace(/^~(?=\/|$)/, HOME);
+function applySetup(m, force){
+  for (const op of m.setup){
+    if (op.dir) mkdirp(xp(op.dir), op.owner, op.mode);
+    else if (op.file){
+      const p = xp(op.file), ex = get(p);
+      if (ex && op.keep && !force) continue;
+      const dir = mkdirp(parentOf(p));
+      dir.ch[baseName(p)] = F(op.content, op.owner || ownerFor(p), op.mode || '644');
+    } else if (op.append){
+      const n = get(op.append);
+      if (n && !n.c.split('\n').includes(op.line)) n.c = (n.c.endsWith('\n') || !n.c ? n.c : n.c + '\n') + op.line + '\n';
+    } else if (op.chmod){ const n = get(xp(op.chmod)); if (n) n.m = op.mode; }
+    else if (op.service){ if (force) S.procs = S.procs.filter(p => p.port !== op.service.port); startSvc(op.service); }
+  }
+}
+function checkObj(o){
+  const n = o.path ? get(xp(o.path)) : null;
+  switch (o.type){
+    case 'exists': return !!n && n.t === (o.kind === 'dir' ? 'd' : 'f');
+    case 'absent': return !n;
+    case 'contains': return !!n && n.t === 'f' && n.c.toLowerCase().includes(o.match.toLowerCase());
+    case 'mode': return !!n && n.m === o.mode;
+    case 'exec': return !!n && n.t === 'f' && (parseInt(n.m[0], 10) & 1) === 1;
+    case 'matches': return !!n && n.t === 'f' && new RegExp(o.pattern, 'mi').test(n.c);
+    case 'port_closed': return !svcAt(o.port);
+  }
+  return false;
+}
+
+/* ---------- state ---------- */
+let S = {xp:0, done:{}, met:{}, cur:1, days:[], hint:{}, setup:{}, sound:true, hist:[], at:0, seen:{}, learned:{}, quiz:{}, procs:[], pid:1200};
+const mission = id => MS.find(m => m.id === id);
+const unlocked = id => id === 1 || !!S.done[id-1] || !!S.done[id];
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
+function streak(){
+  const set = new Set(S.days); let n = 0; const d = new Date();
+  if (!set.has(today())) d.setDate(d.getDate() - 1);
+  for (;;){ const k = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); if (!set.has(k)) break; n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+
+/* ---------- sound ---------- */
+let ac = null;
+function tone(notes){
+  if (!S.sound) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    notes.forEach(([f, t, len], i) => {
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'triangle'; o.frequency.value = f;
+      const s = ac.currentTime + t;
+      g.gain.setValueAtTime(0.0001, s); g.gain.exponentialRampToValueAtTime(0.18, s + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, s + len);
+      o.connect(g).connect(ac.destination); o.start(s); o.stop(s + len + 0.05);
+    });
+  } catch (e) {}
+}
+const chime = () => tone([[660,0,.18],[990,.09,.25]]);
+const fanfare = () => tone([[523,0,.2],[659,.12,.2],[784,.24,.2],[1047,.36,.45]]);
+const buzz = () => tone([[180,0,.15]]);
+
+/* ---------- terminal output ---------- */
+const out = $('out');
+function print(text, cls){
+  if (text == null || text === '') return;
+  const div = document.createElement('div');
+  if (cls) div.className = cls;
+  // markers: \x01 dir, \x03 exec, \x02 end
+  div.innerHTML = esc(text).replace(/\x01([^\x02]*)\x02/g, '<span class="d">$1</span>').replace(/\x03([^\x02]*)\x02/g, '<span class="x">$1</span>');
+  out.appendChild(div);
+  while (out.children.length > 400) out.firstChild.remove();
+  out.scrollTop = out.scrollHeight;
+}
+const strip = s => s.replace(/[\x01\x02\x03]/g, '');
+function echoPrompt(line){
+  const div = document.createElement('div'); div.className = 'p';
+  div.innerHTML = 'rookie@lighthouse:<b>' + esc(pretty(cwd)) + '</b>$ <span style="color:var(--tink)">' + esc(line) + '</span>';
+  out.appendChild(div);
+}
+function setPrompt(){ $('prompt').innerHTML = 'rookie@lighthouse:<b>' + esc(pretty(cwd)) + '</b>$'; }
+
+/* ---------- services and names ---------- */
+const SVCNAME = {22:'ssh', 80:'http', 443:'https', 2222:'EtherNetIP-1', 8080:'http-proxy', 31337:'Elite'};
+const svcAt = port => S.procs.find(p => p.port === port);
+function startSvc(sv){
+  if (svcAt(sv.port)) return;
+  S.pid = (S.pid || 1200) + 3 + Math.floor(Math.random() * 40);
+  let cmd, banner = sv.banner || '';
+  if (sv.kind === 'http') cmd = 'python3 -m http.server ' + sv.port + ' --bind 127.0.0.1 --directory ' + sv.dir;
+  else if (sv.kind === 'banner') cmd = 'python3 /opt/quest/svc.py banner ' + sv.port;
+  else { cmd = 'python3 ' + sv.script; const f = get(sv.script), m = f && f.c.match(/sendall\(b"([^"]*)"/); banner = m ? m[1].replace(/\\n/g, '\n') : ''; }
+  S.procs.push({pid:S.pid, user:sv.user || 'root', cmd, port:sv.port, kind:sv.kind, dir:sv.dir, banner});
+}
+function watchdog(){
+  // Services of missions already set up come back when stopped, like the real lab. A script service only while its file exists.
+  for (const m of MS){
+    if (!S.setup[m.id]) continue;
+    for (const op of m.setup){
+      const sv = op.service;
+      if (!sv || svcAt(sv.port) || (sv.kind === 'script' && !get(sv.script))) continue;
+      startSvc(sv);
+    }
+  }
+}
+function resolve(h){
+  h = String(h).toLowerCase();
+  if (h === 'localhost' || /^127\./.test(h) || h === '0.0.0.0') return {ip:'127.0.0.1', local:true};
+  if (h === 'lighthouse' || h === '172.17.0.2') return {ip:'172.17.0.2', local:true};
+  if (/^\d+\.\d+\.\d+\.\d+$/.test(h)) return {ip:h, local:false};
+  const hosts = get('/etc/hosts');
+  if (hosts) for (const l of hosts.c.split('\n')){
+    const p = l.trim().split(/\s+/);
+    if (p[0] && !p[0].startsWith('#') && p.slice(1).map(x => x.toLowerCase()).includes(h)) return {ip:p[0], local:/^127\./.test(p[0]) || p[0] === '172.17.0.2'};
+  }
+  return null;
+}
+const IPADDR = '1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN group default qlen 1000\n    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00\n    inet 127.0.0.1/8 scope host lo\n       valid_lft forever preferred_lft forever\n2: eth0@if7: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP group default\n    link/ether 02:42:ac:11:00:02 brd ff:ff:ff:ff:ff:ff link-netnsid 0\n    inet 172.17.0.2/16 brd 172.17.255.255 scope global eth0\n       valid_lft forever preferred_lft forever\n';
+
+/* ---------- shell parsing ---------- */
+function tokenize(line){
+  const toks = []; let cur = '', q = null, has = false;
+  const push = () => { if (has) toks.push({v:cur}); cur = ''; has = false; };
+  for (let i = 0; i < line.length; i++){
+    const c = line[i];
+    if (q){ if (c === q) q = null; else cur += c; continue; }
+    if (c === '"' || c === "'"){ q = c; has = true; continue; }
+    if (c === '\\' && i + 1 < line.length){ cur += line[++i]; has = true; continue; }
+    if (c === ' ' || c === '\t'){ push(); continue; }
+    if (c === '|' && line[i+1] === '|'){ push(); toks.push({op:'||'}); i++; continue; }
+    if (c === '|'){ push(); toks.push({op:'|'}); continue; }
+    if (c === '&' && line[i+1] === '&'){ push(); toks.push({op:'&&'}); i++; continue; }
+    if (c === ';'){ push(); toks.push({op:';'}); continue; }
+    if (c === '>' && line[i+1] === '>'){ push(); toks.push({op:'>>'}); i++; continue; }
+    if (c === '>'){ push(); toks.push({op:'>'}); continue; }
+    if (c === '2' && line[i+1] === '>' && !has){ i++; if (line[i+1] === '&' && line[i+2] === '1'){ i += 2; } else { toks.push({op:'2>'}); } continue; }
+    cur += c; has = true;
+  }
+  if (q) return {err:'bash: unexpected end of line: missing closing quote ' + q};
+  push();
+  return toks;
+}
+function globExpand(arg){
+  if (!/[*?]/.test(arg)) return [arg];
+  const abs = norm(arg), dir = parentOf(abs), pat = baseName(abs);
+  const n = get(dir); if (!n || n.t !== 'd') return [arg];
+  const re = globRe(pat);
+  const prefix = arg.includes('/') ? arg.slice(0, arg.lastIndexOf('/') + 1) : '';
+  const hits = Object.keys(n.ch).filter(k => (pat.startsWith('.') || !k.startsWith('.')) && re.test(k)).sort().map(k => prefix + k);
+  return hits.length ? hits : [arg];
+}
+function globRe(pat, flags=''){ return new RegExp('^' + pat.replace(/[.+^${}()|\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.') + '$', flags); }
+
+let depth = 0;
+function run(line, ctx={sudo:false}){
+  const toks = tokenize(line);
+  if (toks.err) return {out:'', err:toks.err, code:2};
+  let res = {out:'', err:'', code:0}, all = {out:'', err:''}, seg = [], lastOp = ';';
+  const flush = () => {
+    if (!seg.length) return;
+    if (lastOp === '&&' && res.code !== 0) { seg = []; return; }
+    if (lastOp === '||' && res.code === 0) { seg = []; return; }
+    res = pipeline(seg, ctx); all.out += res.out; all.err += res.err; seg = [];
+  };
+  for (const t of toks){
+    if (t.op === '&&' || t.op === ';' || t.op === '||'){ flush(); lastOp = t.op; }
+    else seg.push(t);
+  }
+  flush();
+  return {out:all.out, err:all.err, code:res.code};
+}
+function pipeline(toks, ctx){
+  const cmds = [[]];
+  for (const t of toks){ if (t.op === '|') cmds.push([]); else cmds[cmds.length-1].push(t); }
+  let stdin = '', err = '', code = 0, finalOut = '';
+  for (let i = 0; i < cmds.length; i++){
+    const c = cmds[i]; let args = [], redir = null, errNull = false;
+    for (let j = 0; j < c.length; j++){
+      if (c[j].op === '>' || c[j].op === '>>'){ const f = c[j+1]; if (!f || f.op) return {out:'', err:'bash: syntax error near unexpected token `newline\'\n', code:2}; redir = {op:c[j].op, path:f.v}; j++; }
+      else if (c[j].op === '2>'){ j++; errNull = true; }
+      else args.push(...globExpand(c[j].v));
+    }
+    if (!args.length){ if (redir) args = [':']; else continue; }
+    const r = exec(args, stdin, ctx);
+    if (!errNull) err += r.err || '';
+    code = r.code || 0;
+    let o = r.out || '';
+    if (redir){
+      const w = writeFile(redir.path, strip(o), redir.op === '>>', ctx);
+      if (w){ err += w; code = 1; }
+      o = '';
+    }
+    if (i < cmds.length - 1) stdin = strip(o); else finalOut = o;
+  }
+  return {out:finalOut, err, code};
+}
+function writeFile(path, text, append, ctx){
+  const p = norm(path), n = get(p);
+  if (n){
+    if (n.t === 'd') return 'bash: ' + path + ': Is a directory\n';
+    if (!can(n, 2, ctx)) return 'bash: ' + path + ': Permission denied\n';
+    n.c = append ? n.c + text : text; return '';
+  }
+  const dir = get(parentOf(p));
+  if (!dir || dir.t !== 'd') return 'bash: ' + path + ': No such file or directory\n';
+  if (!can(dir, 2, ctx)) return 'bash: ' + path + ': Permission denied\n';
+  dir.ch[baseName(p)] = F(text, ctx.sudo ? 'root' : 'rookie'); return '';
+}
+
+/* ---------- commands ---------- */
+function flags(args, known){
+  const f = {}, rest = [];
+  for (const a of args){
+    if (a.startsWith('--') && a.length > 2) f[a.slice(2)] = true;
+    else if (a.startsWith('-') && a.length > 1 && !/^-\d+$/.test(a) && [...a.slice(1)].every(ch => known.includes(ch))) [...a.slice(1)].forEach(ch => f[ch] = true);
+    else rest.push(a);
+  }
+  return [f, rest];
+}
+const modeStr = n => (n.t === 'd' ? 'd' : '-') + [...n.m].map(d => { d = +d; return (d&4?'r':'-') + (d&2?'w':'-') + (d&1?'x':'-'); }).join('');
+const size = n => n.t === 'd' ? 4096 : n.c.length;
+const nameFmt = (k, n) => n.t === 'd' ? '\x01' + k + '\x02' : (+n.m[0] & 1) ? '\x03' + k + '\x02' : k;
+const E = (msg, code=1) => ({out:'', err:msg + '\n', code});
+const O = (text) => ({out:text, err:'', code:0});
+
+const MAN = {
+  pwd:['print working directory: shows the folder you are in','pwd'],
+  ls:['list files. -a shows hidden dot-files, -l shows permissions, owner and size','ls -la /tmp'],
+  cd:['change directory. cd .. goes up, cd ~ goes home, cd / goes to the top','cd /var/log'],
+  cat:['print a file\'s contents','cat welcome.txt'],
+  echo:['print text. Combine with > or >> to write it into a file','echo "hello" > note.txt'],
+  touch:['create an empty file (or update its time)','touch log.txt'],
+  mkdir:['make a directory. -p makes parent folders too','mkdir -p kit/tools'],
+  rm:['remove files. -r removes folders and everything in them. No undo!','rm junk.tmp'],
+  rmdir:['remove an empty folder','rmdir old'],
+  cp:['copy a file: cp source destination. -r copies folders','cp report.txt ~/kit/'],
+  mv:['move or rename a file','mv old.txt new.txt'],
+  grep:['search inside text for a word. -i ignore case, -c count, -v invert, -n line numbers','grep "Failed" /var/log/nimbus-auth.log'],
+  wc:['count lines (-l), words (-w) or characters (-c)','cat file | wc -l'],
+  head:['show the first lines of a file. -n sets how many','head -n 3 file'],
+  tail:['show the last lines of a file. Great for logs','tail -n 5 /var/log/nimbus-auth.log'],
+  sort:['sort lines. -r reverse, -n numbers, -u unique','sort names.txt'],
+  uniq:['remove repeated neighbour lines. -c counts them. Use after sort','sort list | uniq -c'],
+  cut:['cut columns out of lines. -d sets the separator, -f picks fields','cut -d: -f1,3 /etc/passwd'],
+  find:['search for files by name or type, however deep. -name "*.txt", -type f or d','find /srv -name "*.key"'],
+  chmod:['change permissions. Numbers: r=4 w=2 x=1 for owner, group, others. Or +x','chmod 600 secret'],
+  chown:['change a file\'s owner (needs sudo)','sudo chown rookie file'],
+  whoami:['show your user name','whoami'],
+  id:['show your user ID and groups','id'],
+  sudo:['run one command as root, the all-powerful admin. Use with care','sudo cat /etc/shadow'],
+  submit:['report an answer or code for the current mission','submit NIMBUS{...}'],
+  hint:['show the next hint for this mission','hint'],
+  mission:['show the current mission brief','mission'],
+  history:['show commands you typed','history'],
+  clear:['clear the screen (or press Ctrl+L)','clear'],
+  bash:['run a script file with bash','bash beacon.sh'],
+  './script':['run an executable file in this folder','./beacon.sh'],
+  hostname:['show the machine\'s name','hostname'],
+  uname:['show system info. -a for everything','uname -a'],
+  date:['show date and time','date'],
+  ip:['show network info. ip addr = your addresses, ip route = where traffic goes','ip addr'],
+  ping:['check if another computer answers. -c sets how many tries','ping -c 2 localhost'],
+  getent:['look something up the way programs do. getent hosts NAME finds an address','getent hosts vault.nimbus.local'],
+  tee:['copy what comes in to a file AND the screen. -a adds to the end. Works with sudo','echo "x" | sudo tee -a /etc/hosts'],
+  ss:['show network sockets. -t TCP, -l listening, -n numbers, -p programs (needs sudo)','ss -tln'],
+  netstat:['older tool like ss','netstat -tln'],
+  curl:['talk to a web server and print the reply','curl localhost:8080'],
+  nc:['netcat: connect to a port and see what it says. -z just checks if it is open','nc localhost 2222'],
+  nmap:['scan for open ports. -p- scans all 65535. Only scan what you own!','nmap localhost'],
+  ps:['list running programs (processes). ps aux shows everyone\'s','ps aux'],
+  kill:['stop a process by its PID number','sudo kill 1234'],
+  pgrep:['find a process ID by name. -a shows the full command','pgrep -a python']
+};
+
+const C = {
+  ':': () => O(''),
+  help: () => O('Commands this console knows:\n  look around   pwd  ls  cd  cat  head  tail\n  make/change   touch  mkdir  echo  tee  cp  mv  rm  rmdir\n  search        grep  find  wc  sort  uniq  cut\n  security      whoami  id  chmod  chown  sudo\n  scripts       ./file  bash file\n  network       ip  hostname -I  ping  getent  curl  nc  ss  netstat  nmap\n  processes     ps aux  pgrep  kill\n  game          mission  learn  hint  submit <answer>  man <cmd>  clear  history\nPipes |, redirects > >>, && and ; all work. Tab completes names. Up arrow repeats commands.\n'),
+  man: (a) => { const k = a[0]; if (!k) return E('What manual page do you want?\nFor example, try \'man ls\'.'); const m = MAN[k] || MAN[k.replace(/^\.\//,'./script')]; if (!m) return E('No manual entry for ' + k); return O(k + ': ' + m[0] + '\n  example: ' + m[1] + '\n'); },
+  pwd: () => O(cwd + '\n'),
+  whoami: (a, i, ctx) => O((ctx.sudo ? 'root' : 'rookie') + '\n'),
+  id: (a, i, ctx) => O(ctx.sudo ? 'uid=0(root) gid=0(root) groups=0(root)\n' : 'uid=1000(rookie) gid=1000(rookie) groups=1000(rookie),27(sudo)\n'),
+  hostname: (a) => O(a.includes('-I') ? '172.17.0.2 \n' : a.includes('-i') ? '172.17.0.2\n' : 'lighthouse\n'),
+  uname: (a) => O(a.includes('-a') ? 'Linux lighthouse 6.8.0-nimbus #1 SMP x86_64 GNU/Linux\n' : 'Linux\n'),
+  date: () => O(new Date().toString().replace(/ GMT.*/, '') + '\n'),
+  clear: () => { out.innerHTML = ''; return O(''); },
+  history: () => O(S.hist.map((h, i) => String(i + 1).padStart(4) + '  ' + h).join('\n') + '\n'),
+  exit: () => O('The night watch never sleeps. (In the real Docker lab, exit leaves the container.)\n'),
+  logout: (a,i,c) => C.exit(a,i,c),
+  nano: (a) => O('Text editors are not in this sim. Use echo "text" > file instead.\nIn the real Docker lab, nano ' + (a[0]||'file') + ' works.\n'),
+  vim: (a,i,c) => C.nano(a,i,c), vi: (a,i,c) => C.nano(a,i,c),
+  cd: (a, i, ctx) => {
+    const p = norm(a[0] || '~'), n = get(p);
+    if (!n) return E('bash: cd: ' + a[0] + ': No such file or directory');
+    if (n.t !== 'd') return E('bash: cd: ' + a[0] + ': Not a directory');
+    if (!can(n, 1, ctx)) return E('bash: cd: ' + a[0] + ': Permission denied');
+    cwd = p; return O('');
+  },
+  ls: (args, i, ctx) => {
+    const [f, paths] = flags(args, 'alhRF1');
+    if (!paths.length) paths.push('.');
+    let o = '', e = '';
+    const files = [], dirs = [];
+    for (const p of paths){ const n = get(norm(p)); if (!n) e += 'ls: cannot access \'' + p + '\': No such file or directory\n'; else (n.t === 'd' ? dirs : files).push([p, n]); }
+    const line = (k, n) => f.l ? modeStr(n) + ' 1 ' + n.o.padEnd(6) + ' ' + n.o.padEnd(6) + ' ' + String(size(n)).padStart(5) + ' Dec 17 02:00 ' + nameFmt(k, n) : nameFmt(k, n);
+    const join = arr => f.l || f['1'] ? arr.join('\n') + (arr.length ? '\n' : '') : arr.join('  ') + (arr.length ? '\n' : '');
+    if (files.length) o += join(files.map(([p, n]) => line(p, n)));
+    dirs.forEach(([p, n], idx) => {
+      if (!can(n, 4, ctx)){ e += 'ls: cannot open directory \'' + p + '\': Permission denied\n'; return; }
+      if (paths.length > 1) o += (o ? '\n' : '') + p + ':\n';
+      let keys = Object.keys(n.ch).sort((x, y) => x.replace(/^\./,'').localeCompare(y.replace(/^\./,'')));
+      if (!f.a) keys = keys.filter(k => !k.startsWith('.'));
+      const items = keys.map(k => line(k, n.ch[k]));
+      if (f.a){ const par = get(parentOf(norm(p))) || n; items.unshift(line('.', n), line('..', par)); }
+      if (f.l) o += 'total ' + keys.length * 4 + '\n';
+      o += join(items);
+    });
+    return {out:o, err:e, code:e ? 2 : 0};
+  },
+  cat: (args, stdin, ctx) => {
+    const [, files] = flags(args, 'n');
+    if (!files.length) return O(stdin);
+    let o = '', e = '';
+    for (const p of files){
+      const n = get(norm(p));
+      if (!n) e += 'cat: ' + p + ': No such file or directory\n';
+      else if (n.t === 'd') e += 'cat: ' + p + ': Is a directory\n';
+      else if (!can(n, 4, ctx)) e += 'cat: ' + p + ': Permission denied\n';
+      else o += n.c;
+    }
+    return {out:o, err:e, code:e ? 1 : 0};
+  },
+  less: (a,i,c) => C.cat(a,i,c), more: (a,i,c) => C.cat(a,i,c),
+  echo: (args) => { let n = false; if (args[0] === '-n'){ n = true; args = args.slice(1); } if (args[0] === '-e') args = args.slice(1); return O(args.join(' ').replace(/\$USER/g,'rookie').replace(/\$HOME/g, HOME) + (n ? '' : '\n')); },
+  touch: (args, i, ctx) => {
+    let e = '';
+    for (const p of args){
+      const a = norm(p); if (get(a)) continue;
+      const dir = get(parentOf(a));
+      if (!dir || dir.t !== 'd') e += 'touch: cannot touch \'' + p + '\': No such file or directory\n';
+      else if (!can(dir, 2, ctx)) e += 'touch: cannot touch \'' + p + '\': Permission denied\n';
+      else dir.ch[baseName(a)] = F('', ctx.sudo ? 'root' : 'rookie');
+    }
+    if (!args.length) e = 'touch: missing file operand\n';
+    return {out:'', err:e, code:e ? 1 : 0};
+  },
+  mkdir: (args, i, ctx) => {
+    const [f, ps] = flags(args, 'pv'); let e = '';
+    if (!ps.length) return E('mkdir: missing operand');
+    for (const p of ps){
+      const a = norm(p);
+      if (get(a)){ if (!f.p) e += 'mkdir: cannot create directory \'' + p + '\': File exists\n'; continue; }
+      if (f.p){
+        let path = ''; let ok = true;
+        for (const x of a.split('/').filter(Boolean)){
+          const par = get(path || '/'); path += '/' + x;
+          if (!get(path)){ if (!can(par, 2, ctx)){ e += 'mkdir: cannot create directory \'' + p + '\': Permission denied\n'; ok = false; break; } par.ch[x] = D(ctx.sudo ? 'root' : 'rookie'); }
+        }
+        continue;
+      }
+      const dir = get(parentOf(a));
+      if (!dir || dir.t !== 'd') e += 'mkdir: cannot create directory \'' + p + '\': No such file or directory\n';
+      else if (!can(dir, 2, ctx)) e += 'mkdir: cannot create directory \'' + p + '\': Permission denied\n';
+      else dir.ch[baseName(a)] = D(ctx.sudo ? 'root' : 'rookie');
+    }
+    return {out:'', err:e, code:e ? 1 : 0};
+  },
+  rm: (args, i, ctx) => {
+    const [f, ps] = flags(args, 'rRfiv'); let e = '';
+    if (!ps.length) return E('rm: missing operand');
+    for (const p of ps){
+      const a = norm(p), n = get(a);
+      if (a === '/' || a === HOME && (f.r || f.R)){ e += 'rm: refusing to remove \'' + p + '\' (the sim protects you here, real Linux may not!)\n'; continue; }
+      if (!n){ if (!f.f) e += 'rm: cannot remove \'' + p + '\': No such file or directory\n'; continue; }
+      if (n.t === 'd' && !(f.r || f.R)){ e += 'rm: cannot remove \'' + p + '\': Is a directory\n'; continue; }
+      const dir = get(parentOf(a));
+      if (!can(dir, 2, ctx)){ e += 'rm: cannot remove \'' + p + '\': Permission denied\n'; continue; }
+      delete dir.ch[baseName(a)];
+      if (cwd === a || cwd.startsWith(a + '/')) cwd = parentOf(a);
+    }
+    return {out:'', err:e, code:e ? 1 : 0};
+  },
+  rmdir: (args, i, ctx) => {
+    let e = '';
+    for (const p of args){
+      const a = norm(p), n = get(a);
+      if (!n) e += 'rmdir: failed to remove \'' + p + '\': No such file or directory\n';
+      else if (n.t !== 'd') e += 'rmdir: failed to remove \'' + p + '\': Not a directory\n';
+      else if (Object.keys(n.ch).length) e += 'rmdir: failed to remove \'' + p + '\': Directory not empty\n';
+      else if (!can(get(parentOf(a)), 2, ctx)) e += 'rmdir: failed to remove \'' + p + '\': Permission denied\n';
+      else delete get(parentOf(a)).ch[baseName(a)];
+    }
+    return {out:'', err:e, code:e ? 1 : 0};
+  },
+  cp: (args, i, ctx) => copyMove(args, ctx, false),
+  mv: (args, i, ctx) => copyMove(args, ctx, true),
+  grep: (args, stdin, ctx) => {
+    const [f, rest] = flags(args, 'icvnwlhE');
+    if (!rest.length) return E('Usage: grep [OPTION]... PATTERN [FILE]...', 2);
+    const pat = rest.shift();
+    let re; try { re = new RegExp(f.w ? '\\b(' + pat + ')\\b' : pat, f.i ? 'i' : ''); } catch (x) { re = new RegExp(pat.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), f.i ? 'i' : ''); }
+    const srcs = rest.length ? rest : [null];
+    let o = '', e = '', total = 0;
+    for (const s of srcs){
+      let text;
+      if (s === null) text = stdin;
+      else { const n = get(norm(s)); if (!n){ e += 'grep: ' + s + ': No such file or directory\n'; continue; } if (n.t === 'd'){ e += 'grep: ' + s + ': Is a directory\n'; continue; } if (!can(n, 4, ctx)){ e += 'grep: ' + s + ': Permission denied\n'; continue; } text = n.c; }
+      const lines = text.split('\n'); if (lines[lines.length-1] === '') lines.pop();
+      let cnt = 0; const pre = srcs.length > 1 && !f.h ? s + ':' : '';
+      lines.forEach((l, idx) => { if (re.test(l) !== !!f.v){ cnt++; if (!f.c && !f.l) o += pre + (f.n ? (idx + 1) + ':' : '') + l + '\n'; } });
+      if (f.c) o += pre + cnt + '\n';
+      if (f.l && cnt) o += s + '\n';
+      total += cnt;
+    }
+    return {out:o, err:e, code:e ? 2 : total ? 0 : 1};
+  },
+  wc: (args, stdin, ctx) => {
+    const [f, files] = flags(args, 'lwc');
+    const all = !f.l && !f.w && !f.c;
+    const one = (t, name) => { const parts = []; const L = (t.match(/\n/g) || []).length, W = t.split(/\s+/).filter(Boolean).length, Ch = t.length; if (all || f.l) parts.push(L); if (all || f.w) parts.push(W); if (all || f.c) parts.push(Ch); return parts.join(' ') + (name ? ' ' + name : '') + '\n'; };
+    if (!files.length) return O(one(stdin));
+    let o = '', e = '';
+    for (const p of files){ const n = get(norm(p)); if (!n || n.t !== 'f') e += 'wc: ' + p + ': No such file\n'; else if (!can(n, 4, ctx)) e += 'wc: ' + p + ': Permission denied\n'; else o += one(n.c, p); }
+    return {out:o, err:e, code:e ? 1 : 0};
+  },
+  head: (a, s, c) => headTail(a, s, c, true),
+  tail: (a, s, c) => headTail(a, s, c, false),
+  sort: (args, stdin, ctx) => {
+    const [f, files] = flags(args, 'rnu');
+    const r = files.length ? C.cat(files, '', ctx) : O(stdin); if (r.err) return r;
+    let lines = r.out.split('\n'); if (lines[lines.length-1] === '') lines.pop();
+    lines.sort(f.n ? (x, y) => parseFloat(x) - parseFloat(y) : (x, y) => x.localeCompare(y));
+    if (f.r) lines.reverse(); if (f.u) lines = [...new Set(lines)];
+    return O(lines.join('\n') + (lines.length ? '\n' : ''));
+  },
+  uniq: (args, stdin) => {
+    const [f] = flags(args, 'c');
+    let lines = stdin.split('\n'); if (lines[lines.length-1] === '') lines.pop();
+    const res = [];
+    for (const l of lines){ const last = res[res.length-1]; if (last && last[0] === l) last[1]++; else res.push([l, 1]); }
+    return O(res.map(([l, n]) => f.c ? String(n).padStart(7) + ' ' + l : l).join('\n') + (res.length ? '\n' : ''));
+  },
+  cut: (args, stdin, ctx) => {
+    let d = '\t', fl = null; const files = [];
+    for (let k = 0; k < args.length; k++){
+      const a = args[k];
+      if (a === '-d') d = args[++k] ?? '\t'; else if (a.startsWith('-d')) d = a.slice(2);
+      else if (a === '-f') fl = args[++k]; else if (a.startsWith('-f')) fl = a.slice(2);
+      else files.push(a);
+    }
+    if (!fl) return E('cut: you must specify a list of fields with -f');
+    const want = new Set(); fl.split(',').forEach(part => { const [x, y] = part.split('-').map(Number); for (let q = x; q <= (part.includes('-') ? (y || 99) : x); q++) want.add(q); });
+    const r = files.length ? C.cat(files, '', ctx) : O(stdin); if (r.err) return r;
+    let lines = r.out.split('\n'); if (lines[lines.length-1] === '') lines.pop();
+    return O(lines.map(l => l.split(d).filter((_, idx) => want.has(idx + 1)).join(d)).join('\n') + (lines.length ? '\n' : ''));
+  },
+  find: (args, i, ctx) => {
+    let start = [], name = null, type = null, iname = false;
+    for (let k = 0; k < args.length; k++){
+      const a = args[k];
+      if (a === '-name' || a === '-iname'){ name = args[++k]; iname = a === '-iname'; }
+      else if (a === '-type') type = args[++k];
+      else if (a.startsWith('-')) return E('find: unknown predicate \'' + a + '\' (this sim knows -name, -iname, -type)');
+      else start.push(a);
+    }
+    if (!start.length) start = ['.'];
+    const re = name ? globRe(name, iname ? 'i' : '') : null;
+    let o = '', e = '';
+    const walk = (n, shown, key) => {
+      const okName = !re || re.test(key), okType = !type || (type === 'd' ? n.t === 'd' : n.t === 'f');
+      if (okName && okType) o += shown + '\n';
+      if (n.t === 'd'){
+        if (!can(n, 4, ctx)){ e += 'find: \'' + shown + '\': Permission denied\n'; return; }
+        Object.keys(n.ch).sort().forEach(k => walk(n.ch[k], (shown === '/' ? '' : shown) + '/' + k, k));
+      }
+    };
+    for (const s of start){ const n = get(norm(s)); if (!n){ e += 'find: \'' + s + '\': No such file or directory\n'; continue; } walk(n, s.replace(/\/$/, '') || '/', baseName(norm(s)) || '/'); }
+    return {out:o, err:e, code:e ? 1 : 0};
+  },
+  chmod: (args, i, ctx) => {
+    const [f, rest] = flags(args, 'Rv');
+    if (rest.length < 2) return E('chmod: missing operand');
+    const mode = rest.shift(); let e = '';
+    for (const p of rest){
+      const n = get(norm(p));
+      if (!n){ e += 'chmod: cannot access \'' + p + '\': No such file or directory\n'; continue; }
+      if (!ctx.sudo && n.o !== 'rookie'){ e += 'chmod: changing permissions of \'' + p + '\': Operation not permitted\n'; continue; }
+      const m = newMode(n.m, mode);
+      if (!m) return E('chmod: invalid mode: \'' + mode + '\'');
+      n.m = m;
+    }
+    return {out:'', err:e, code:e ? 1 : 0};
+  },
+  chown: (args, i, ctx) => {
+    const [, rest] = flags(args, 'Rv');
+    if (rest.length < 2) return E('chown: missing operand');
+    const user = rest.shift().split(':')[0];
+    if (!['root','rookie','keeper'].includes(user)) return E('chown: invalid user: \'' + user + '\'');
+    let e = '';
+    for (const p of rest){ const n = get(norm(p)); if (!n) e += 'chown: cannot access \'' + p + '\': No such file or directory\n'; else if (!ctx.sudo) e += 'chown: changing ownership of \'' + p + '\': Operation not permitted\n'; else n.o = user === 'keeper' ? 'root' : user; }
+    return {out:'', err:e, code:e ? 1 : 0};
+  },
+  sudo: (args, stdin) => {
+    if (!args.length) return E('usage: sudo command');
+    if (args[0] === '-i' || args[0] === 'su' || args[0] === '-s') return E('This sim runs sudo one command at a time. Put sudo in front of each command, like: sudo cat /etc/shadow');
+    return exec(args, stdin, {sudo:true});
+  },
+  su: () => E('This sim runs sudo one command at a time. Put sudo in front of each command.'),
+  bash: (args, stdin, ctx) => { if (!args.length) return E('This sim has no nested shell. Try: bash script.sh'); return runScript(args[0], ctx, false); },
+  sh: (a, s, c) => C.bash(a, s, c),
+  submit: (args) => submit(args.join(' ')),
+  learn: (a) => {
+    const n = parseInt(a[0], 10);
+    if (a[0] && !(mission(n) && unlocked(n))) return E('learn: lesson ' + a[0] + ' is not open yet. Lessons 1 to ' + MS.filter(m => unlocked(m.id)).length + ' are.', 1);
+    openLesson(n || S.cur); return O('Opening lesson ' + (n || S.cur) + '…\n');
+  },
+  lesson: (a,i,c) => C.learn(a,i,c),
+  hint: () => { const h = revealHint(); return h ? {out:'Hint: ' + h + '\n', err:'', code:0} : O('No more hints for this mission. You know more than you think: try something and read the error.\n'); },
+  mission: () => { const m = mission(S.cur); return O('Mission ' + m.id + ': ' + m.title + '\n' + m.story + '\n' + m.objectives.map(o => (S.met[m.id]?.[m.objectives.indexOf(o)] ? '  [x] ' : '  [ ] ') + o.text).join('\n') + '\n'); },
+  quest: (a,i,c) => C.mission(a,i,c),
+  status: (a,i,c) => C.mission(a,i,c),
+  ps: (args) => {
+    if (!args.some(a => /[ae]/.test(a.replace(/^-/, '')))) return O('    PID TTY          TIME CMD\n    412 pts/0    00:00:00 bash\n    913 pts/0    00:00:00 ps\n');
+    const rows = [['root', 1, '/bin/bash -l'], ['rookie', 412, 'bash']].concat(S.procs.map(p => [p.user, p.pid, p.cmd])).concat([['rookie', 913, 'ps ' + args.join(' ')]]);
+    return O('USER         PID %CPU %MEM TTY      STAT START   TIME COMMAND\n' + rows.map(r => r[0].padEnd(9) + String(r[1]).padStart(7) + '  0.0  0.1 ?        S    02:00   0:00 ' + r[2]).join('\n') + '\n');
+  },
+  pgrep: (args) => {
+    const [f, rest] = flags(args, 'afl'); const pat = rest[0];
+    if (!pat) return E('pgrep: no matching criteria specified', 2);
+    const hits = S.procs.filter(p => (f.f ? p.cmd : p.cmd.split(' ')[0]).includes(pat));
+    return {out:hits.map(p => p.pid + (f.a ? ' ' + p.cmd : f.l ? ' ' + p.cmd.split(' ')[0] : '')).join('\n') + (hits.length ? '\n' : ''), err:'', code:hits.length ? 0 : 1};
+  },
+  kill: (args, i, ctx) => {
+    const ids = args.filter(a => /^\d+$/.test(a)).map(Number);
+    if (!ids.length) return E('kill: usage: kill [-s sigspec | -n signum | -sigspec] pid ...', 2);
+    let e = '';
+    for (const id of ids){
+      if (id === 1 || id === 412){ e += 'bash: kill: (' + id + ') - the sim will not let you stop ' + (id === 1 ? "the machine's main process" : 'your own shell') + '\n'; continue; }
+      const k = S.procs.findIndex(p => p.pid === id);
+      if (k < 0){ e += 'bash: kill: (' + id + ') - No such process\n'; continue; }
+      if (!ctx.sudo && S.procs[k].user !== 'rookie'){ e += 'bash: kill: (' + id + ') - Operation not permitted\n'; continue; }
+      S.procs.splice(k, 1);
+    }
+    return {out:'', err:e, code:e ? 1 : 0};
+  },
+  pkill: (args, i, ctx) => { const [, rest] = flags(args, 'f9'); const hits = rest[0] ? S.procs.filter(p => p.cmd.includes(rest[0])) : []; return hits.length ? C.kill(hits.map(p => String(p.pid)), '', ctx) : {out:'', err:'', code:1}; },
+  ip: (args) => {
+    const sub = args.find(a => !a.startsWith('-')) || '';
+    if (/^a(d(d(r(e(s(s)?)?)?)?)?)?$/.test(sub)) return O(IPADDR);
+    if (/^r(o(u(t(e)?)?)?)?$/.test(sub)) return O('default via 172.17.0.1 dev eth0\n172.17.0.0/16 dev eth0 proto kernel scope link src 172.17.0.2\n');
+    if (/^l(i(n(k)?)?)?$/.test(sub)) return O('1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 state UNKNOWN\n    link/loopback 00:00:00:00:00:00\n2: eth0@if7: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 state UP\n    link/ether 02:42:ac:11:00:02\n');
+    return O('Usage: ip addr   (addresses)\n       ip route  (where traffic goes)\n       ip link   (network cards)\n');
+  },
+  ifconfig: () => O('eth0: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 1500\n        inet 172.17.0.2  netmask 255.255.0.0  broadcast 172.17.255.255\n\nlo: flags=73<UP,LOOPBACK,RUNNING>  mtu 65536\n        inet 127.0.0.1  netmask 255.0.0.0\n'),
+  ping: (args) => {
+    const ci = args.indexOf('-c'); const n = ci >= 0 ? Math.min(10, parseInt(args[ci + 1], 10) || 4) : 4;
+    const host = args.filter((a, k) => !a.startsWith('-') && (ci < 0 || k !== ci + 1)).pop();
+    if (!host) return E('ping: usage error: Destination address required', 1);
+    const r = resolve(host); if (!r) return E('ping: ' + host + ': Name or service not known', 2);
+    let o = 'PING ' + host + ' (' + r.ip + ') 56(84) bytes of data.\n';
+    if (r.local) for (let k = 1; k <= n; k++) o += '64 bytes from ' + (host === r.ip ? r.ip : host + ' (' + r.ip + ')') + ': icmp_seq=' + k + ' ttl=64 time=0.0' + (30 + k) + ' ms\n';
+    o += '\n--- ' + host + ' ping statistics ---\n' + n + ' packets transmitted, ' + (r.local ? n : 0) + ' received, ' + (r.local ? 0 : 100) + '% packet loss, time ' + (n - 1) * 1000 + 'ms\n';
+    if (ci < 0) o += '(The sim stops after 4. Real ping keeps going until Ctrl+C, unless you add -c 4.)\n';
+    return {out:o, err:'', code:r.local ? 0 : 1};
+  },
+  getent: (args) => {
+    const [db, key] = args;
+    if (db === 'hosts'){ const r = key && resolve(key); return r ? O(r.ip.padEnd(16) + key + '\n') : {out:'', err:'', code:2}; }
+    if (db === 'passwd'){ const lines = get('/etc/passwd').c.split('\n').filter(l => l && (!key || l.split(':')[0] === key)); return lines.length ? O(lines.join('\n') + '\n') : {out:'', err:'', code:2}; }
+    return E('Unknown database: ' + (db || '') + '\nTry: getent hosts NAME', 1);
+  },
+  tee: (args, stdin, ctx) => {
+    const [f, files] = flags(args, 'a'); let e = '';
+    for (const p of files){ const w = writeFile(p, stdin, !!f.a, ctx); if (w) e += w.replace(/^bash:/, 'tee:'); }
+    return {out:stdin, err:e, code:e ? 1 : 0};
+  },
+  ss: (args, i, ctx) => {
+    const f = new Set(args.filter(a => a.startsWith('-')).join('').replace(/-/g, ''));
+    const list = S.procs.filter(p => p.port).sort((a, b) => a.port - b.port);
+    const who = p => f.has('p') && (ctx.sudo || p.user === 'rookie') ? 'users:(("' + p.cmd.split(' ')[0] + '",pid=' + p.pid + ',fd=3))' : '';
+    let o = 'State  Recv-Q Send-Q Local Address:Port  Peer Address:Port Process\n';
+    o += list.map(p => 'LISTEN 0      5      ' + ('127.0.0.1:' + (f.has('n') ? p.port : (p.port === 8080 ? 'http-alt' : p.port))).padStart(18) + '      0.0.0.0:*    ' + who(p)).join('\n') + (list.length ? '\n' : '');
+    if (f.has('p') && !ctx.sudo && list.length) o += '(Programs owned by other users are hidden. Add sudo to see them.)\n';
+    return O(o);
+  },
+  netstat: (args, i, ctx) => {
+    const f = new Set(args.join('').replace(/-/g, ''));
+    const list = S.procs.filter(p => p.port).sort((a, b) => a.port - b.port);
+    return O('Active Internet connections (only servers)\nProto Recv-Q Send-Q Local Address           Foreign Address         State       PID/Program name\n' + list.map(p => 'tcp        0      0 ' + ('127.0.0.1:' + p.port).padEnd(24) + '0.0.0.0:*               LISTEN      ' + (f.has('p') && ctx.sudo ? p.pid + '/python3' : '-')).join('\n') + (list.length ? '\n' : ''));
+  },
+  curl: (args) => {
+    const url = args.filter(a => !a.startsWith('-')).pop();
+    if (!url) return E("curl: try 'curl --help' for more information", 2);
+    const m = url.match(/^(?:(https?):\/\/)?([^/:]+)(?::(\d+))?(\/.*)?$/);
+    if (!m) return E('curl: (3) URL rejected: Malformed input to a URL function', 3);
+    const host = m[2], port = +(m[3] || (m[1] === 'https' ? 443 : 80)), path = m[4] || '/', r = resolve(host);
+    if (!r) return E('curl: (6) Could not resolve host: ' + host, 6);
+    if (!r.local) return E('curl: (28) Failed to connect to ' + host + ' port ' + port + ' after 3001 ms: Timeout was reached', 28);
+    const sv = svcAt(port);
+    if (!sv) return E('curl: (7) Failed to connect to ' + host + ' port ' + port + " after 0 ms: Couldn't connect to server", 7);
+    if (sv.kind !== 'http') return E('curl: (1) Received HTTP/0.9 when not allowed\n(This port does not speak web. Try: nc ' + host + ' ' + port + ')', 1);
+    const fp = norm(sv.dir + decodeURIComponent(path.split('?')[0])); let n = get(fp);
+    if (n && n.t === 'd') n = get(fp + '/index.html') || {t:'f', c:Object.keys(n.ch).join('\n') + '\n'};
+    if (!n || !(fp === sv.dir || fp.startsWith(sv.dir + '/'))) return O('<!DOCTYPE HTML>\n<html><head><title>Error response</title></head>\n<body><h1>Error response</h1><p>Error code: 404</p><p>Message: File not found.</p></body></html>\n');
+    return O(n.c);
+  },
+  wget: () => O('wget is not in this sim. Use curl instead, for example: curl localhost:8080\n'),
+  nc: (args) => {
+    const [f, rest] = flags(args, 'vznw'); const [host, ps] = rest, port = +ps;
+    if (!host || !port) return E('usage: nc [-vz] host port', 1);
+    const r = resolve(host);
+    if (!r) return E('nc: getaddrinfo for host "' + host + '" port ' + ps + ': Name or service not known', 1);
+    if (!r.local) return E('nc: connect to ' + host + ' port ' + port + ' (tcp) timed out: Operation now in progress', 1);
+    const sv = svcAt(port);
+    if (!sv) return E('nc: connect to ' + host + ' (' + r.ip + ') port ' + port + ' (tcp) failed: Connection refused', 1);
+    if (f.z) return {out:'', err:'Connection to ' + host + ' (' + r.ip + ') ' + port + ' port [tcp/*] succeeded!\n', code:0};
+    if (sv.kind === 'http') return O('(Connected. A web server waits for you to speak first, so nothing appears. Real nc would sit here until Ctrl+C. For web ports, use curl.)\n');
+    return O((sv.banner.endsWith('\n') ? sv.banner : sv.banner + '\n') + '(Real nc stays connected after this, waiting for you to type. Press Ctrl+C to leave.)\n');
+  },
+  netcat: (a, i, c) => C.nc(a, i, c),
+  nmap: (args) => {
+    const all = args.includes('-p-'), pi = args.indexOf('-p'), ports = pi >= 0 ? args[pi + 1] : null;
+    const tgt = args.filter((a, k) => !a.startsWith('-') && !(pi >= 0 && k === pi + 1)).pop();
+    if (!tgt) return O('Nmap 7.94SVN ( https://nmap.org )\nUsage: nmap [Scan Type(s)] [Options] {target specification}\nExample: nmap localhost\n');
+    const r = resolve(tgt);
+    let o = 'Starting Nmap 7.94SVN ( https://nmap.org ) at ' + new Date().toString().slice(4, 21) + '\n';
+    if (!r) return {out:o, err:'Failed to resolve "' + tgt + '".\nWARNING: No targets were specified, so 0 hosts scanned.\n', code:1};
+    if (!r.local) return O(o + 'Note: Host seems down. If it is really up, but blocking our ping probes, try -Pn\nNmap done: 1 IP address (0 hosts up) scanned in 3.04 seconds\n(Reminder: scan only machines you own or have permission to test.)\n');
+    let open = S.procs.filter(p => p.port).map(p => p.port).sort((a, b) => a - b);
+    if (ports && !all){ const want = new Set(); ports.split(',').forEach(x => { const [a, b] = x.split('-').map(Number); for (let q = a; q <= (b || a); q++) want.add(q); }); open = open.filter(p => want.has(p)); }
+    const total = all ? 65535 : ports ? 0 : 1000;
+    o += 'Nmap scan report for ' + tgt + ' (' + r.ip + ')\nHost is up (0.000040s latency).\n';
+    if (total) o += 'Not shown: ' + (total - open.length) + ' closed tcp ports (reset)\n';
+    o += open.length ? 'PORT      STATE SERVICE\n' + open.map(p => (p + '/tcp').padEnd(10) + 'open  ' + (SVCNAME[p] || 'unknown')).join('\n') + '\n' : 'All scanned ports are closed\n';
+    return O(o + '\nNmap done: 1 IP address (1 host up) scanned in ' + (all ? '1.62' : '0.06') + ' seconds\n');
+  },
+  which: (args) => O(args.filter(a => C[a]).map(a => '/usr/bin/' + a).join('\n') + '\n')
+};
+
+function newMode(cur, spec){
+  if (/^[0-7]{3,4}$/.test(spec)) return spec.slice(-3);
+  const d = [...cur].map(Number);
+  for (const part of spec.split(',')){
+    const m = part.match(/^([ugoa]*)([+\-=])([rwx]*)$/); if (!m) return null;
+    const who = (m[1] || 'a').replace('a', 'ugo'), bits = [...m[3]].reduce((s, ch) => s | {r:4,w:2,x:1}[ch], 0);
+    [...'ugo'].forEach((w, idx) => { if (!who.includes(w)) return; if (m[2] === '+') d[idx] |= bits; else if (m[2] === '-') d[idx] &= ~bits; else d[idx] = bits; });
+  }
+  return d.join('');
+}
+function headTail(args, stdin, ctx, head){
+  let n = 10; const files = [];
+  for (let k = 0; k < args.length; k++){ const a = args[k]; if (a === '-n') n = parseInt(args[++k], 10); else if (/^-n\d+$/.test(a)) n = parseInt(a.slice(2), 10); else if (/^-\d+$/.test(a)) n = parseInt(a.slice(1), 10); else files.push(a); }
+  const r = files.length ? C.cat(files, '', ctx) : O(stdin); if (r.err) return r;
+  let lines = r.out.split('\n'); if (lines[lines.length-1] === '') lines.pop();
+  lines = head ? lines.slice(0, n) : lines.slice(Math.max(0, lines.length - n));
+  return O(lines.join('\n') + (lines.length ? '\n' : ''));
+}
+function copyMove(args, ctx, move){
+  const nm = move ? 'mv' : 'cp';
+  const [f, ps] = flags(args, 'rRfiv');
+  if (ps.length < 2) return E(nm + ': missing destination file operand');
+  const dst = ps.pop(); const dAbs = norm(dst), dNode = get(dAbs); let e = '';
+  if (ps.length > 1 && (!dNode || dNode.t !== 'd')) return E(nm + ': target \'' + dst + '\' is not a directory');
+  for (const s of ps){
+    const sAbs = norm(s), sn = get(sAbs);
+    if (!sn){ e += nm + ': cannot stat \'' + s + '\': No such file or directory\n'; continue; }
+    if (sn.t === 'd' && !move && !(f.r || f.R)){ e += 'cp: -r not specified; omitting directory \'' + s + '\'\n'; continue; }
+    if (!can(sn, 4, ctx)){ e += nm + ': cannot open \'' + s + '\' for reading: Permission denied\n'; continue; }
+    const target = dNode && dNode.t === 'd' ? dAbs + (dAbs === '/' ? '' : '/') + baseName(sAbs) : dAbs;
+    if (target === sAbs || target.startsWith(sAbs + '/')){ e += nm + ': cannot ' + nm + ' \'' + s + '\' into itself\n'; continue; }
+    const tDir = get(parentOf(target));
+    if (!tDir || tDir.t !== 'd'){ e += nm + ': cannot create \'' + dst + '\': No such file or directory\n'; continue; }
+    if (!can(tDir, 2, ctx)){ e += nm + ': cannot create \'' + dst + '\': Permission denied\n'; continue; }
+    if (move){ const sDir = get(parentOf(sAbs)); if (!can(sDir, 2, ctx)){ e += 'mv: cannot move \'' + s + '\': Permission denied\n'; continue; } delete sDir.ch[baseName(sAbs)]; tDir.ch[baseName(target)] = sn; if (cwd === sAbs || cwd.startsWith(sAbs + '/')) cwd = target + cwd.slice(sAbs.length); }
+    else { const copy = JSON.parse(JSON.stringify(sn)); const own = ctx.sudo ? 'root' : 'rookie'; const re = x => { x.o = own; if (x.ch) Object.values(x.ch).forEach(re); }; re(copy); tDir.ch[baseName(target)] = copy; }
+  }
+  return {out:'', err:e, code:e ? 1 : 0};
+}
+function runScript(path, ctx, needExec){
+  const a = norm(path), n = get(a);
+  const label = needExec ? 'bash: ' + path : 'bash: ' + path;
+  if (!n) return E(label + ': No such file or directory', 127);
+  if (n.t === 'd') return E(label + ': Is a directory', 126);
+  if (needExec && !can(n, 1, ctx)) return E(label + ': Permission denied', 126);
+  if (!can(n, 4, ctx)) return E(label + ': Permission denied', 126);
+  if (depth > 3) return E('bash: too much script nesting', 1);
+  depth++;
+  let o = '', e = '', code = 0;
+  try {
+    for (const l of n.c.split('\n')){ const t = l.trim(); if (!t || t.startsWith('#')) continue; const r = run(t, ctx); o += r.out; e += r.err; code = r.code; }
+  } finally { depth--; }
+  return {out:o, err:e, code};
+}
+function exec(args, stdin, ctx){
+  const [name, ...rest] = args;
+  if (name.includes('/')) return runScript(name, ctx, true);
+  const fn = C[name];
+  if (!fn){
+    const tip = name.endsWith('.sh') ? '\nTip: to run a script in this folder, type ./' + name : '\nType help to see the commands this console knows.';
+    return E(name + ': command not found' + tip, 127);
+  }
+  return fn(rest, stdin, ctx);
+}
+
+/* ---------- game logic ---------- */
+function submit(ans){
+  const m = mission(S.cur);
+  const a = ans.trim().replace(/^["']|["']$/g, '');
+  if (!a) return E('Usage: submit <answer>   for example: submit NIMBUS{...}');
+  const met = S.met[m.id] = S.met[m.id] || [];
+  const idx = m.objectives.findIndex((o, i) => o.type === 'answer' && !met[i] && o.value.toLowerCase() === a.toLowerCase());
+  if (idx < 0){
+    const already = m.objectives.findIndex((o, i) => o.type === 'answer' && met[i] && o.value.toLowerCase() === a.toLowerCase());
+    if (already >= 0) return O('You already reported that one. Nice memory.\n');
+    buzz();
+    return E('Not quite. Look again, or type hint.');
+  }
+  met[idx] = true;
+  objectiveDone(m, idx);
+  return {out:'\u2713 Correct! ' + m.objectives[idx].text + '\n', err:'', code:0, ok:true};
+}
+function objectiveDone(m, idx){
+  chime();
+  toast('Goal done: ' + m.objectives[idx].text);
+  renderBrief(); checkComplete(m);
+}
+function autoCheck(){
+  watchdog();
+  const m = mission(S.cur); if (S.done[m.id] && S.met[m.id]?.every(Boolean)) return;
+  const met = S.met[m.id] = S.met[m.id] || [];
+  m.objectives.forEach((o, i) => { if (o.type !== 'answer' && !met[i] && checkObj(o)){ met[i] = true; print('\u2713 Goal done: ' + o.text, 'ok'); objectiveDone(m, i); } });
+}
+function checkComplete(m){
+  const met = S.met[m.id] || [];
+  if (!m.objectives.every((o, i) => met[i]) || S.done[m.id]) return;
+  S.done[m.id] = true; S.xp += m.xp;
+  if (!S.days.includes(today())) S.days.push(today());
+  fanfare();
+  $('donexp').textContent = '+' + m.xp + ' XP';
+  $('donet').textContent = m.boss ? 'Boss defeated!' : 'Mission complete';
+  $('donemsg').textContent = m.debrief;
+  const nxt = mission(m.id + 1);
+  $('donenext').textContent = nxt ? 'Next: ' + nxt.title : 'Back to the map';
+  setTimeout(() => { $('done').classList.add('show'); $('donenext').focus(); }, 350);
+  renderAll(); save();
+}
+function revealHint(){
+  const m = mission(S.cur), n = S.hint[m.id] || 0;
+  if (n >= m.hints.length) return null;
+  S.hint[m.id] = n + 1; renderBrief(); save();
+  return m.hints[n];
+}
+function go(id){
+  if (!mission(id) || !unlocked(id)) return;
+  S.cur = id;
+  if (!S.setup[id]){ applySetup(mission(id)); S.setup[id] = true; }
+  renderAll(); save();
+  if (phone()) setView('mission');
+  const m = mission(id);
+  print('\n── Mission ' + id + ': ' + m.title + ' ──', 's');
+  print(m.story, 's');
+  autoCheck();
+  if (!S.seen[id]) openLesson(id);
+}
+
+/* ---------- rendering ---------- */
+function level(){ let i = 0; LEVELS.forEach((l, k) => { if (S.xp >= l[0]) i = k; }); return i; }
+function renderTop(){
+  const i = level(), cur = LEVELS[i], nx = LEVELS[i + 1];
+  $('lvname').textContent = 'Level ' + (i + 1) + ' · ' + cur[1];
+  $('xpfill').style.width = (nx ? (S.xp - cur[0]) / (nx[0] - cur[0]) * 100 : 100) + '%';
+  $('xptext').textContent = nx ? S.xp + ' XP · ' + (nx[0] - S.xp) + ' to ' + nx[1] : S.xp + ' XP · max level';
+  const s = streak(); $('streakn').textContent = s + '-day streak';
+  $('sound').textContent = S.sound ? 'Sound on' : 'Sound off'; $('sound').setAttribute('aria-pressed', S.sound);
+}
+function renderPier(){
+  const ch = mission(S.cur).chapter, ci = DATA.chapters.findIndex(c => c.id === ch);
+  $('chapname').textContent = 'Chapter ' + (ci + 1) + ' · ' + DATA.chapters[ci].title;
+  $('pier').innerHTML = MS.filter(m => m.chapter === ch).map(m => {
+    const cls = ['lan', S.done[m.id] ? 'lit' : '', m.id === S.cur ? 'cur' : '', unlocked(m.id) ? '' : 'locked', m.boss ? 'boss' : ''].join(' ');
+    const label = 'Mission ' + m.id + ': ' + m.title + (S.done[m.id] ? ' (done)' : unlocked(m.id) ? '' : ' (locked)');
+    return '<button type="button" class="' + cls + '" data-id="' + m.id + '" title="' + esc(label) + '" aria-label="' + esc(label) + '"' + (m.id === S.cur ? ' aria-current="step"' : '') + '><svg viewBox="0 0 26 40"><circle class="halo" cx="13" cy="18" r="14"/><path class="frame" d="M13 1v5M7 7h12l-1 4H8z" stroke="#4a6a70" stroke-width="2" fill="#2b3a3c"/><rect class="glass" x="7" y="11" width="12" height="16" rx="3"/><path d="M6 27h14l-2 4H8z" fill="#2b3a3c"/><rect x="11.5" y="31" width="3" height="9" fill="#2a201c"/></svg><span>' + m.id + '</span></button>';
+  }).join('');
+}
+function renderBrief(){
+  const m = mission(S.cur), ch = DATA.chapters.findIndex(c => c.id === m.chapter);
+  $('chap').textContent = 'Chapter ' + (ch + 1) + ' · ' + DATA.chapters[ch].title + ' · Mission ' + m.id + ' of ' + MS.length;
+  $('mtitle').innerHTML = esc(m.title) + (m.boss ? '<em>Boss</em>' : '');
+  $('story').textContent = m.story;
+  const met = S.met[m.id] || [];
+  $('obj').innerHTML = m.objectives.map((o, i) => '<li class="' + (met[i] ? 'met' : '') + '"><i></i><span>' + esc(o.text) + (o.type === 'answer' && !met[i] ? ' <small style="color:var(--dim)">(use submit)</small>' : '') + '</span></li>').join('');
+  $('chips').innerHTML = m.learn.map(c => '<button type="button" data-man="' + esc(c) + '">' + esc(c) + '</button>').join('');
+  const n = S.hint[m.id] || 0;
+  $('hints').innerHTML = m.hints.slice(0, n).map((h, i) => '<p><b>Hint ' + (i + 1) + ':</b> ' + esc(h).replace(/`([^`]+)`/g, '<code>$1</code>') + '</p>').join('');
+  $('hintbtn').textContent = n >= m.hints.length ? 'No more hints' : 'Show hint ' + (n + 1) + ' of ' + m.hints.length;
+  $('hintbtn').disabled = n >= m.hints.length;
+  const learned = !!S.learned[m.id];
+  $('lessonbtn').textContent = learned ? 'Replay the lesson' : 'Watch the lesson (2 min)';
+  $('lessonbtn').className = 'btn' + (learned ? '' : ' main');
+  $('hintbtn').className = 'btn' + (learned ? ' main' : '');
+  $('prev').disabled = m.id === 1;
+  $('next').disabled = !mission(m.id + 1) || !unlocked(m.id + 1);
+  const dbf = $('debrief');
+  if (S.done[m.id]){ dbf.hidden = false; dbf.innerHTML = '<b>Why this matters:</b> ' + esc(m.debrief); } else dbf.hidden = true;
+  $('tgoals').innerHTML = '<p><b>Mission ' + m.id + ':</b> ' + esc(m.title) + '</p>' + m.objectives.map((o, i) => '<p class="' + (met[i] ? 'ok' : '') + '">' + (met[i] ? '✓ ' : '○ ') + esc(o.text) + '</p>').join('');
+  $('lab').innerHTML = 'Same mission on a real Linux box: in the Docker lab, type <code>quest go ' + m.id + '</code>.';
+}
+function renderPath(){
+  const doneCh = DATA.chapters.map(c => MS.filter(m => m.chapter === c.id).every(m => S.done[m.id]));
+  const cur = mission(S.cur).chapter;
+  $('path').innerHTML = DATA.chapters.map((c, i) => {
+    const ms = MS.filter(m => m.chapter === c.id), d = ms.filter(m => S.done[m.id]).length;
+    const open = ms.some(m => unlocked(m.id));
+    return '<button type="button" data-chap="' + c.id + '" class="' + (c.id === cur ? 'now' : '') + '"' + (open ? '' : ' disabled') + '><b>' + esc(c.title) + (doneCh[i] ? ' ✓' : '') + '</b><p>' + esc(c.about) + '</p><p>' + (open ? d + ' of ' + ms.length + ' missions done' : 'Opens after chapter ' + i) + '</p></button>';
+  }).join('') + DATA.upcoming.map(u => '<div><b>' + esc(u.title) + '</b><p>' + esc(u.about) + '</p><p>Coming soon</p></div>').join('');
+}
+function renderAll(){ renderTop(); renderPier(); renderBrief(); renderPath(); renderLessons(); setPrompt(); }
+
+/* ---------- toasts, timer ---------- */
+function toast(msg, warm){
+  const t = document.createElement('div'); t.className = 'toast' + (warm ? ' warm' : ''); t.textContent = msg;
+  $('toasts').appendChild(t); setTimeout(() => t.remove(), 3200);
+}
+let timer = null, endAt = 0, timerKind = 'focus';
+function tick(){
+  const left = Math.max(0, endAt - Date.now()), mm = Math.floor(left / 60000), ss = Math.floor(left / 1000) % 60;
+  $('focus').textContent = (timerKind === 'focus' ? 'Focus ' : 'Break ') + mm + ':' + String(ss).padStart(2, '0');
+  if (left <= 0){
+    clearInterval(timer); timer = null; $('focus').classList.remove('on'); $('focus').textContent = 'Focus 15:00';
+    tone([[784,0,.3],[659,.25,.3],[784,.5,.5]]);
+    toast(timerKind === 'focus' ? 'Sprint done! Stand up, stretch, drink water. 3 minutes.' : 'Break over. One more mission?', true);
+  }
+}
+function startTimer(min, kind){ timerKind = kind; endAt = Date.now() + min * 60000; clearInterval(timer); timer = setInterval(tick, 1000); $('focus').classList.add('on'); tick(); }
+
+/* ---------- saving ---------- */
+let db = null, dbDoc = null, dbReady = false, saveT = null, writing = false, again = false, lastJson = '';
+function snapshotState(){ return Object.assign({}, S, {fs, cwd, at:Date.now()}); }
+function save(){
+  S.at = Date.now();
+  try { localStorage.setItem(KEY, JSON.stringify(snapshotState())); } catch (e) {}
+  if (dbDoc && dbReady){ clearTimeout(saveT); saveT = setTimeout(pushDb, 1200); }
+}
+async function pushDb(){
+  if (writing){ again = true; return; }
+  const json = JSON.stringify(Object.assign(snapshotState(), {at:S.at}));
+  if (json === lastJson) return;
+  writing = true;
+  try { await dbDoc.set({json}); lastJson = json; $('savenote').textContent = 'Progress saves to your Claude account, so it follows you to any device.'; }
+  catch (e) { $('savenote').textContent = 'Progress saves in this browser (account sync unavailable right now).'; }
+  writing = false;
+  if (again){ again = false; pushDb(); }
+}
+function adopt(d){
+  if (!d || !d.done) return false;
+  S = Object.assign(S, d); delete S.fs; delete S.cwd;
+  if (d.fs) fs = d.fs; if (d.cwd && get(d.cwd)) cwd = d.cwd;
+  return true;
+}
+async function connectDb(){
+  try {
+    const cl = window.claude; if (!cl || !cl.use) return;
+    const [dbns, user] = await Promise.all([cl.use('db'), cl.use('user')]);
+    if (!dbns || !user) return;
+    const uid = await user.id(); if (!uid) return;
+    db = dbns; dbDoc = db.doc('data/users/' + uid + '/nimbus');
+    const to = setTimeout(() => { $('savenote').textContent = 'Progress saves in this browser (account sync is slow to answer).'; }, 10000);
+    const snap = await dbDoc.get();
+    clearTimeout(to);
+    if (snap.exists){
+      let remote = null; try { remote = JSON.parse(snap.data().json); } catch (e) {}
+      if (remote && (remote.at || 0) > (S.at || 0)){ adopt(remote); renderAll(); print('Progress loaded from your account.', 's'); }
+    }
+    if (snap.metadata && snap.metadata.fromCache && !snap.exists) return; // don't write blind
+    dbReady = true;
+    $('savenote').textContent = 'Progress saves to your Claude account, so it follows you to any device.';
+    save();
+  } catch (e) {}
+}
+
+/* ---------- input ---------- */
+const input = $('cmd'); let hIdx = -1;
+$('form').addEventListener('submit', ev => {
+  ev.preventDefault();
+  const line = input.value; input.value = ''; hIdx = -1;
+  echoPrompt(line);
+  if (line.trim()){
+    S.hist.push(line); if (S.hist.length > 200) S.hist.shift();
+    let r; try { r = run(line); } catch (e) { r = {out:'', err:'sim error: ' + e.message + '\n'}; }
+    print(r.out.replace(/\n$/, ''));
+    print(r.err.replace(/\n$/, ''), 'e');
+    autoCheck(); setPrompt(); save();
+  }
+  out.scrollTop = out.scrollHeight;
+});
+input.addEventListener('keydown', ev => {
+  if (ev.key === 'ArrowUp'){ ev.preventDefault(); histUp(); }
+  else if (ev.key === 'ArrowDown'){ ev.preventDefault(); if (hIdx < 0) return; hIdx++; if (hIdx >= S.hist.length){ hIdx = -1; input.value = ''; } else input.value = S.hist[hIdx]; }
+  else if (ev.key === 'l' && ev.ctrlKey){ ev.preventDefault(); out.innerHTML = ''; }
+  else if (ev.key === 'c' && ev.ctrlKey && !window.getSelection().toString()){ ev.preventDefault(); echoPrompt(input.value + '^C'); input.value = ''; }
+  else if (ev.key === 'Tab'){ ev.preventDefault(); complete(); }
+});
+function complete(){
+  const v = input.value, m = v.match(/(\S*)$/), word = m[1], before = v.slice(0, v.length - word.length);
+  let cands;
+  if (!before.trim() || /(\||&&|;|sudo)\s*$/.test(before)) cands = Object.keys(C).filter(k => k !== ':' && k.startsWith(word));
+  else {
+    const slash = word.lastIndexOf('/'), dirPart = slash >= 0 ? word.slice(0, slash + 1) : '', stem = word.slice(slash + 1);
+    const dn = get(norm(dirPart || '.')); if (!dn || dn.t !== 'd') return;
+    cands = Object.keys(dn.ch).filter(k => k.startsWith(stem) && (stem.startsWith('.') || !k.startsWith('.'))).map(k => dirPart + k + (dn.ch[k].t === 'd' ? '/' : ''));
+  }
+  if (cands.length === 1) input.value = before + cands[0] + (cands[0].endsWith('/') ? '' : ' ');
+  else if (cands.length > 1){
+    let p = cands[0]; for (const c of cands) while (!c.startsWith(p)) p = p.slice(0, -1);
+    if (p.length > word.length) input.value = before + p;
+    else { echoPrompt(v); print(cands.map(c => c.replace(/\/$/, '')).join('  ')); }
+  }
+}
+out.addEventListener('click', () => { if (!window.getSelection().toString()) input.focus({preventScroll:true}); });
+$('pier').addEventListener('click', ev => { const b = ev.target.closest('.lan'); if (!b) return; const id = +b.dataset.id; if (!unlocked(id)){ toast('Finish mission ' + (id - 1) + ' to light this lantern.', true); return; } go(id); });
+$('chips').addEventListener('click', ev => { const b = ev.target.closest('[data-man]'); if (!b) return; const k = b.dataset.man.split(' ')[0]; const key = MAN[k] ? k : null; echoPrompt('man ' + (key || k)); const r = key ? C.man([key]) : O(manExtra(b.dataset.man)); print(r.out.replace(/\n$/, '')); print(r.err.replace(/\n$/, ''), 'e'); input.focus({preventScroll:true}); });
+function manExtra(k){
+  const X = {'>':'> sends output into a file and REPLACES its contents.\n  example: echo "on duty" > log.txt','>>':'>> ADDS output to the end of a file.\n  example: echo "all clear" >> log.txt','|':'| (pipe) sends one command\'s output into the next command.\n  example: grep Failed log | wc -l','rwx':'Permissions come in three sets: owner, group, others.\n  r = read (4), w = write (2), x = execute (1). 640 = owner rw, group r, others nothing.','-name':'find -name matches file names. Use quotes with wildcards.\n  example: find / -name "*.key"','-type':'find -type f finds files, -type d finds directories.\n  example: find /srv -type d','/etc/passwd':'/etc/passwd lists every account: name:x:UID:GID:description:home:shell\n  UID 0 means root powers. Only root should have it.','ls -a':'ls -a shows hidden files (names starting with a dot).\n  example: ls -a','ls -l':'ls -l shows permissions, owner, size and date.\n  example: ls -l ~/.ssh','grep -c':'grep -c counts matching lines instead of printing them.\n  example: grep -c "Failed" /var/log/nimbus-auth.log','wc -l':'wc -l counts lines.\n  example: cat file | wc -l','chmod +x':'chmod +x makes a file executable so you can run it.\n  example: chmod +x beacon.sh','./script':'./name runs an executable file in the current folder.\n  example: ./beacon.sh','/etc/hosts':'/etc/hosts is the computer\'s own small phone book: an address, then names.\n  example: cat /etc/hosts','port':'A port is a numbered door on a computer. Programs wait behind ports.\n  22 = ssh, 80 = web, 443 = secure web, 8080 = extra web','persistence':'Persistence = something keeps bringing a program back after you stop it.\n  Remove what restarts it first, then kill the process.','hostname -I':'hostname -I prints your IP addresses.\n  example: hostname -I','ip addr':'ip addr lists network cards and their addresses.\n  example: ip addr'};
+  return (X[k] || 'Try: man ' + k.split(' ')[0]) + '\n';
+}
+$('hintbtn').addEventListener('click', () => { const h = revealHint(); if (h) print('Hint: ' + h, 's'); });
+$('prev').addEventListener('click', () => go(S.cur - 1));
+$('next').addEventListener('click', () => go(S.cur + 1));
+$('reset').addEventListener('click', () => { const m = mission(S.cur); applySetup(m, true); if (!S.done[m.id]) S.met[m.id] = []; print('Mission ' + m.id + ' files reset to how they started.', 's'); renderAll(); save(); });
+$('sound').addEventListener('click', () => { S.sound = !S.sound; renderTop(); save(); if (S.sound) chime(); });
+$('focus').addEventListener('click', () => { if (timer){ clearInterval(timer); timer = null; $('focus').classList.remove('on'); $('focus').textContent = 'Focus 15:00'; } else { startTimer(15, 'focus'); toast('15-minute sprint started. One mission at a time.'); } });
+$('donenext').addEventListener('click', () => { $('done').classList.remove('show'); const n = mission(S.cur + 1); if (n) go(n.id); input.focus({preventScroll:true}); });
+$('donebreak').addEventListener('click', () => { $('done').classList.remove('show'); startTimer(2, 'break'); toast('Break started. Look away from the screen.'); });
+$('done').addEventListener('click', ev => { if (ev.target.id === 'done') $('done').classList.remove('show'); });
+addEventListener('keydown', ev => { if (ev.key !== 'Escape') return; if (L) closeLesson(); else $('done').classList.remove('show'); });
+
+/* ---------- lessons ---------- */
+const LS = DATA.lessons || {};
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let tok = 0, L = null;
+const wait = ms => new Promise(r => setTimeout(r, RM ? 0 : ms));
+const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const stampOn = (st, text, good) => st.append(mk('div', 'stamp' + (good ? ' good' : ''), text));
+const pillOn = (st, text) => { const p = mk('div', 'pillcmd', text); st.append(p); return p; };
+const ICON = {
+  dir: '<svg viewBox="0 0 22 18"><path d="M1 3a2 2 0 0 1 2-2h5l2 2h9a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2z" fill="#e7c98a"/></svg>',
+  file: '<svg viewBox="0 0 22 18"><path d="M5 0h8l5 5v13H5z" fill="#fbf8ef"/><path d="M13 0v5h5" fill="#c9d3d1"/></svg>',
+  eye: '<svg viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/></svg>',
+  pen: '<svg viewBox="0 0 24 24"><path d="M4 20l1-5L16 4l4 4L9 19z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
+  run: '<svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg>'
+};
+const ART = {
+  street: '<svg class="art" viewBox="0 0 560 300"><rect x="0" y="236" width="560" height="44" fill="#22343a"/><path d="M0 258h560" stroke="#f6e9c9" stroke-width="3" stroke-dasharray="18 14" opacity=".5"/><g><path d="M20 132 L90 82 L160 132Z" fill="#ff7a59"/><rect x="30" y="132" width="120" height="104" fill="#3d5b61"/><rect x="115" y="132" width="35" height="104" fill="#2b4247"/><rect x="72" y="176" width="36" height="60" rx="3" fill="#e7c98a"/><rect x="42" y="150" width="24" height="20" fill="#f6e9c9"/></g><g><path d="M210 132 L280 82 L350 132Z" fill="#8be3b0"/><rect x="220" y="132" width="120" height="104" fill="#3d5b61"/><rect x="305" y="132" width="35" height="104" fill="#2b4247"/><rect x="262" y="176" width="36" height="60" rx="3" fill="#e7c98a"/><rect x="232" y="150" width="24" height="20" fill="#f6e9c9"/></g><g><path d="M400 132 L470 82 L540 132Z" fill="#e7c98a"/><rect x="410" y="132" width="120" height="104" fill="#3d5b61"/><rect x="495" y="132" width="35" height="104" fill="#2b4247"/><rect x="452" y="176" width="36" height="60" rx="3" fill="#e7c98a"/><rect x="422" y="150" width="24" height="20" fill="#f6e9c9"/></g><g font-family="IBM Plex Mono" font-size="16" font-weight="600" text-anchor="middle" fill="#2b1d06"><g class="st"><rect x="30" y="34" width="120" height="30" rx="6" fill="#f6e9c9"/><text x="90" y="55">172.17.0.2</text></g><g class="st"><rect x="220" y="34" width="120" height="30" rx="6" fill="#f6e9c9"/><text x="280" y="55">172.17.0.3</text></g><g class="st"><rect x="410" y="34" width="120" height="30" rx="6" fill="#f6e9c9"/><text x="470" y="55">172.17.0.4</text></g></g></svg>',
+  loop: '<svg class="art" viewBox="0 0 560 300"><ellipse cx="280" cy="262" rx="120" ry="9" fill="#000" opacity=".35"/><path d="M210 150 L280 100 L350 150Z" fill="#ff7a59"/><rect x="220" y="150" width="120" height="105" fill="#3d5b61"/><rect x="305" y="150" width="35" height="105" fill="#2b4247"/><rect x="262" y="195" width="36" height="60" rx="3" fill="#e7c98a"/><rect x="232" y="168" width="24" height="20" fill="#f6e9c9"/><g class="st"><rect x="390" y="170" width="76" height="50" rx="4" fill="#fbf8ef"/><path d="M390 170 L428 198 L466 170" stroke="#c9d3d1" stroke-width="3" fill="none"/><text x="428" y="242" text-anchor="middle" font-family="IBM Plex Mono" font-size="14" fill="#f6e9c9">To: 127.0.0.1</text></g><g class="st"><path d="M466 176 C 540 70, 380 20, 300 92" stroke="#8be3b0" stroke-width="4" fill="none" stroke-dasharray="10 8"/><path d="M292 80 L298 100 L314 88Z" fill="#8be3b0"/></g><g class="st"><rect x="24" y="40" width="176" height="46" rx="12" fill="#8be3b0"/><text x="112" y="70" text-anchor="middle" font-size="18" font-weight="700" fill="#06231a">127.0.0.1 = me</text></g></svg>',
+  watchdog: '<svg class="art" viewBox="0 0 560 300"><ellipse cx="280" cy="272" rx="250" ry="9" fill="#000" opacity=".35"/><rect x="30" y="80" width="180" height="84" rx="12" fill="#3d5b61"/><text x="120" y="118" text-anchor="middle" font-family="IBM Plex Mono" font-size="17" fill="#f6e9c9">updater.py</text><text x="120" y="144" text-anchor="middle" font-family="IBM Plex Mono" font-size="14" fill="#a9c0bd">PID 1377</text><g class="st"><path d="M44 90 L196 154 M196 90 L44 154" stroke="#ff7a59" stroke-width="8" stroke-linecap="round"/><text x="120" y="196" text-anchor="middle" font-family="IBM Plex Mono" font-size="15" fill="#ff7a59">sudo kill 1377</text></g><g class="st"><path d="M262 214 q-30 -10 -24 -40" stroke="#e7c98a" stroke-width="7" fill="none" stroke-linecap="round"/><ellipse cx="300" cy="214" rx="46" ry="24" fill="#e7c98a"/><rect x="266" y="226" width="10" height="34" rx="4" fill="#c9a560"/><rect x="318" y="226" width="10" height="34" rx="4" fill="#c9a560"/><circle cx="344" cy="186" r="24" fill="#e7c98a"/><path d="M332 166 l-8 -18 l18 10z M352 164 l8 -18 l4 20z" fill="#c9a560"/><circle cx="352" cy="182" r="4" fill="#071a1e"/><circle cx="368" cy="192" r="5" fill="#071a1e"/><text x="300" y="286" text-anchor="middle" font-size="16" font-weight="700" fill="#f6e9c9">watchdog</text></g><g class="st"><path d="M372 168 L420 130" stroke="#8be3b0" stroke-width="4"/><path d="M414 124 L428 124 L420 138Z" fill="#8be3b0"/><rect x="380" y="40" width="160" height="84" rx="12" fill="#173f36" stroke="#8be3b0" stroke-width="3"/><text x="460" y="78" text-anchor="middle" font-family="IBM Plex Mono" font-size="17" fill="#f6e9c9">updater.py</text><text x="460" y="104" text-anchor="middle" font-family="IBM Plex Mono" font-size="14" fill="#a9c0bd">PID 1402</text><text x="460" y="150" text-anchor="middle" font-size="17" font-weight="700" fill="#ff7a59">back again!</text></g></svg>',
+  os: '<svg class="art" viewBox="0 0 560 300"><g class="st"><path d="M280 150 L120 82" stroke="#6f949b" stroke-width="2" stroke-dasharray="6 6"/><rect x="40" y="58" width="140" height="44" rx="22" fill="#e7c98a"/><text x="110" y="87" text-anchor="middle" font-size="18" font-weight="600" fill="#2b1d06">Files</text></g><g class="st"><path d="M280 150 L440 82" stroke="#6f949b" stroke-width="2" stroke-dasharray="6 6"/><rect x="380" y="58" width="140" height="44" rx="22" fill="#8be3b0"/><text x="450" y="87" text-anchor="middle" font-size="18" font-weight="600" fill="#06231a">Programs</text></g><g class="st"><path d="M280 150 L120 222" stroke="#6f949b" stroke-width="2" stroke-dasharray="6 6"/><rect x="40" y="200" width="140" height="44" rx="22" fill="#f6e9c9"/><text x="110" y="229" text-anchor="middle" font-size="18" font-weight="600" fill="#2b1d06">Users</text></g><g class="st"><path d="M280 150 L440 222" stroke="#6f949b" stroke-width="2" stroke-dasharray="6 6"/><rect x="380" y="200" width="140" height="44" rx="22" fill="#ff7a59"/><text x="450" y="229" text-anchor="middle" font-size="18" font-weight="600" fill="#1a0b06">Network</text></g><ellipse cx="280" cy="262" rx="70" ry="8" fill="#000" opacity=".35"/><rect x="230" y="50" width="100" height="210" rx="12" fill="#3d5b61"/><rect x="300" y="50" width="30" height="210" rx="12" fill="#2b4247"/><rect x="232" y="52" width="96" height="4" rx="2" fill="#7fa3aa"/><g fill="#1a2628"><rect x="244" y="76" width="72" height="34" rx="5"/><rect x="244" y="120" width="72" height="34" rx="5"/><rect x="244" y="164" width="72" height="34" rx="5"/></g><g><circle cx="300" cy="93" r="4" fill="#8be3b0"/><circle cx="300" cy="137" r="4" fill="#8be3b0" class="blink"/><circle cx="300" cy="181" r="4" fill="#ff7a59"/></g><text x="258" y="98" font-family="IBM Plex Mono" font-size="15" fill="#8be3b0">$ _</text><text x="280" y="290" text-anchor="middle" font-size="19" font-weight="700" fill="#f6e9c9">Linux server</text></svg>',
+  log: '<svg class="art" viewBox="0 0 560 300"><ellipse cx="280" cy="276" rx="230" ry="10" fill="#000" opacity=".35"/><path d="M40 40 Q160 26 280 46 V270 Q160 252 40 266Z" fill="#fbf8ef"/><path d="M520 40 Q400 26 280 46 V270 Q400 252 520 266Z" fill="#efe9da"/><path d="M280 46 V270" stroke="#c9b98f" stroke-width="3"/><text x="160" y="76" text-anchor="middle" font-size="18" font-weight="700" fill="#5d4a2a">Login diary</text><g font-family="IBM Plex Mono" font-size="14"><g class="st"><text x="60" y="116" fill="#1d2a2c">01:58 keeper</text><text x="60" y="134" fill="#6b7a7c" font-size="12">192.0.2.10</text><text x="262" y="116" text-anchor="end" fill="#2f7a55" font-weight="700">OK</text></g><g class="st"><text x="60" y="172" fill="#1d2a2c">02:11 admin</text><text x="60" y="190" fill="#6b7a7c" font-size="12">203.0.113.45</text><text x="262" y="172" text-anchor="end" fill="#d4502f" font-weight="700">FAILED</text></g><g class="st"><text x="60" y="228" fill="#1d2a2c">02:11 admin</text><text x="60" y="246" fill="#6b7a7c" font-size="12">203.0.113.45</text><text x="262" y="228" text-anchor="end" fill="#d4502f" font-weight="700">FAILED</text></g><g class="st"><text x="298" y="86" fill="#1d2a2c">02:11 root</text><text x="298" y="104" fill="#6b7a7c" font-size="12">203.0.113.45</text><text x="502" y="86" text-anchor="end" fill="#d4502f" font-weight="700">FAILED</text></g><g class="st"><text x="298" y="142" fill="#1d2a2c">02:14 test</text><text x="298" y="160" fill="#6b7a7c" font-size="12">203.0.113.45</text><text x="502" y="142" text-anchor="end" fill="#d4502f" font-weight="700">FAILED</text></g><g class="st"><text x="298" y="198" fill="#1d2a2c">02:14 guest</text><text x="298" y="216" fill="#6b7a7c" font-size="12">203.0.113.45</text><text x="502" y="198" text-anchor="end" fill="#d4502f" font-weight="700">FAILED</text></g></g><g class="st"><rect x="318" y="226" width="170" height="30" rx="8" fill="#d4502f"/><text x="403" y="246" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">Same address again!</text></g></svg>',
+  robot: '<svg class="art" viewBox="0 0 560 300"><ellipse cx="420" cy="280" rx="90" ry="9" fill="#000" opacity=".35"/><rect x="30" y="34" width="230" height="230" rx="10" fill="#fbf8ef"/><text x="50" y="68" font-family="IBM Plex Mono" font-size="16" font-weight="600" fill="#5d4a2a">beacon.sh</text><text x="50" y="98" font-family="IBM Plex Mono" font-size="13" fill="#8a9799">#!/bin/bash</text><g class="st"><rect x="40" y="112" width="210" height="34" rx="6" fill="#8be3b0"/></g><text x="50" y="134" font-family="IBM Plex Mono" font-size="13" fill="#1d2a2c">1. echo "Beacon is lit"</text><g class="st"><rect x="340" y="40" width="190" height="40" rx="12" fill="#f6e9c9"/><text x="435" y="66" text-anchor="middle" font-size="15" font-weight="600" fill="#2b1d06">Beacon is lit</text></g><g class="st"><rect x="40" y="160" width="210" height="34" rx="6" fill="#8be3b0"/></g><text x="50" y="182" font-family="IBM Plex Mono" font-size="13" fill="#1d2a2c">2. echo "Code: ..."</text><g class="st"><rect x="340" y="88" width="190" height="40" rx="12" fill="#f6e9c9"/><text x="435" y="114" text-anchor="middle" font-size="15" font-weight="600" fill="#2b1d06">Code: NIMBUS{...}</text></g><text x="50" y="230" font-size="14" fill="#5d4a2a">Steps run top to bottom</text><path d="M420 142 V126" stroke="#6f949b" stroke-width="4"/><circle cx="420" cy="122" r="7" fill="#ff7a59"/><rect x="370" y="142" width="100" height="72" rx="16" fill="#3d5b61"/><rect x="440" y="142" width="30" height="72" rx="14" fill="#2b4247"/><rect x="386" y="162" width="68" height="28" rx="10" fill="#071a1e"/><circle cx="405" cy="176" r="6" fill="#8be3b0" class="blink"/><circle cx="435" cy="176" r="6" fill="#8be3b0" class="blink"/><rect x="380" y="218" width="80" height="56" rx="10" fill="#3d5b61"/><rect x="396" y="232" width="48" height="10" rx="5" fill="#ff7a59"/></svg>',
+  key: '<svg class="art" viewBox="0 0 560 300"><style>.keyg{transition:transform .8s cubic-bezier(.5,0,.3,1)}</style><ellipse cx="300" cy="270" rx="250" ry="9" fill="#000" opacity=".35"/><g><rect x="200" y="70" width="90" height="190" rx="6" fill="#3d5b61"/><rect x="310" y="70" width="90" height="190" rx="6" fill="#3d5b61"/><rect x="420" y="70" width="90" height="190" rx="6" fill="#3d5b61"/><g fill="#2b4247"><rect x="262" y="70" width="28" height="190" rx="6"/><rect x="372" y="70" width="28" height="190" rx="6"/><rect x="482" y="70" width="28" height="190" rx="6"/></g><g font-family="IBM Plex Mono" font-size="13" fill="#f6e9c9" text-anchor="middle"><text x="245" y="60">/etc/shadow</text><text x="355" y="60">/root</text><text x="465" y="60">/tmp</text></g><g fill="#ff7a59"><rect x="232" y="150" width="26" height="22" rx="4"/><rect x="342" y="150" width="26" height="22" rx="4"/><rect x="452" y="150" width="26" height="22" rx="4"/></g><g fill="none" stroke="#ff7a59" stroke-width="4"><path d="M237 150 v-8 a8 8 0 0 1 16 0 v8"/><path d="M347 150 v-8 a8 8 0 0 1 16 0 v8"/><path d="M457 150 v-8 a8 8 0 0 1 16 0 v8"/></g></g><g class="st"><rect x="204" y="190" width="82" height="30" rx="8" fill="#8be3b0"/><text x="245" y="211" text-anchor="middle" font-size="15" font-weight="700" fill="#06231a">open</text></g><g class="st"><rect x="314" y="190" width="82" height="30" rx="8" fill="#8be3b0"/><text x="355" y="211" text-anchor="middle" font-size="15" font-weight="700" fill="#06231a">open</text></g><g class="st"><rect x="424" y="190" width="82" height="30" rx="8" fill="#8be3b0"/><text x="465" y="211" text-anchor="middle" font-size="15" font-weight="700" fill="#06231a">open</text></g><g class="keyg" data-steps="0,100,210,320"><path d="M40 74 l12 -18 l14 14 l14 -14 l12 18z" fill="#f6e9c9"/><circle cx="66" cy="120" r="34" fill="#e7c98a"/><circle cx="66" cy="120" r="14" fill="#071a1e"/><rect x="96" y="112" width="96" height="16" rx="4" fill="#e7c98a"/><rect x="160" y="128" width="12" height="20" fill="#e7c98a"/><rect x="178" y="128" width="12" height="14" fill="#e7c98a"/><text x="66" y="186" text-anchor="middle" font-size="16" font-weight="700" fill="#f6e9c9">root · ID 0</text></g></svg>'
+};
+const R = {
+  async term(st, p, live){
+    const box = mk('div', 'tm'); st.append(box);
+    for (const [k, t] of p.lines){
+      const row = mk('div', k === 'e' ? 'te' : k === 'o' ? 'to fade' : 'tp'); box.append(row);
+      if (k === '$'){
+        row.append(mk('span', 'pr', 'rookie@lighthouse:~$ '));
+        const sp = mk('span'), cur = mk('i', 'cur'); row.append(sp, cur);
+        await wait(300); if (!live()) return;
+        for (const ch of t){ sp.textContent += ch; await wait(55); if (!live()) return; }
+        await wait(350); cur.remove();
+      } else { row.textContent = t; row.classList.add('fade'); await wait(650); }
+      if (!live()) return;
+    }
+  },
+  async tree(st, p, live){
+    const ns = p.nodes, dep = n => n === '/' ? 0 : n.split('/').length - 1, min = Math.min(...ns.map(dep));
+    const isDir = n => n === '/' || ns.some(o => o.startsWith(n + '/')) || (!baseName(n).startsWith('.') && !baseName(n).includes('.'));
+    const box = mk('div', 'tree'); st.append(box);
+    const rows = {};
+    ns.forEach(n => {
+      const r = mk('div', 'tr'); r.style.paddingLeft = (8 + (dep(n) - min) * 24) + 'px';
+      r.innerHTML = (isDir(n) ? ICON.dir : ICON.file) + '<span>' + esc(n === '/' ? '/ (root)' : baseName(n)) + '</span>';
+      if (p.reveal && baseName(n).startsWith('.')) r.classList.add('hid');
+      rows[n] = r; box.append(r);
+    });
+    if (p.walk){
+      const pill = pillOn(st, ''), you = mk('span', 'you', 'you are here');
+      for (let i = 0; i < p.walk.length; i++){
+        const n = p.walk[i];
+        Object.values(rows).forEach(r => r.classList.remove('here'));
+        rows[n].classList.add('here'); rows[n].append(you);
+        pill.textContent = (p.cmds ? '$ ' + p.cmds[i] + '   →   ' : '$ pwd   →   ') + n;
+        await wait(1500); if (!live()) return;
+      }
+    }
+    if (p.reveal){
+      const pill = pillOn(st, '$ ls');
+      await wait(1600); if (!live()) return;
+      pill.textContent = '$ ls -a';
+      box.querySelectorAll('.hid').forEach(r => { r.classList.remove('hid'); r.classList.add('shown'); });
+      await wait(400); stampOn(st, 'Hidden file found!', true);
+    }
+    if (p.scan){
+      pillOn(st, '$ find ' + ns[0] + ' -name "*.key"');
+      await wait(700);
+      for (const n of ns){
+        if (!live()) return;
+        const r = rows[n]; r.classList.add('scan'); await wait(420); if (!live()) return; r.classList.remove('scan');
+        if (n === p.found){ r.classList.add('found'); r.append(mk('span', 'you', 'found it')); stampOn(st, 'Found!', true); break; }
+        r.classList.add('seen');
+      }
+    }
+  },
+  async files(st, p, live){
+    const wrap = mk('div', 'files'); st.append(wrap);
+    const folder = name => { const f = mk('div', 'fold'); f.append(mk('b', null, name)); return f; };
+    const paper = name => { const pa = mk('div', 'paper'); pa.innerHTML = '<i></i><i></i><i></i><i></i>'; pa.append(mk('b', null, name)); wrap.append(pa); return pa; };
+    const center = el => { const w = wrap.getBoundingClientRect(), t = el.getBoundingClientRect(); return [t.left - w.left + t.width / 2, t.top - w.top + t.height / 2]; };
+    const place = (pa, el) => { const [x, y] = center(el); pa.style.left = (x - 37) + 'px'; pa.style.top = (y - 56) + 'px'; };
+    const fly = (pa, el) => { const [x0, y0] = center(pa), [x1, y1] = center(el); pa.style.transform = 'translate(' + (x1 - x0) + 'px,' + (y1 - y0) + 'px)'; };
+    const a = p.action;
+    if (a === 'copy' || a === 'move'){
+      const A = folder(p.from), B = folder(p.to); wrap.append(A, B);
+      pillOn(st, '$ ' + (a === 'copy' ? 'cp ' : 'mv ') + p.file + ' ~/' + p.to + '/');
+      const pa = paper(p.file); place(pa, A);
+      await wait(1000); if (!live()) return;
+      if (a === 'copy'){ const c2 = paper(p.file); place(c2, A); c2.getBoundingClientRect(); fly(c2, B); await wait(1200); if (!live()) return; stampOn(st, 'Copied! The original stays', true); }
+      else { fly(pa, B); await wait(1200); if (!live()) return; stampOn(st, 'Moved! Nothing left behind', true); }
+    } else if (a === 'delete'){
+      const A = folder(p.from), S2 = mk('div', 'shredder', 'shredder'); wrap.append(A, S2);
+      pillOn(st, '$ rm ' + p.file);
+      const pa = paper(p.file); place(pa, A);
+      await wait(1000); if (!live()) return;
+      fly(pa, S2); await wait(1100); if (!live()) return;
+      pa.style.transform += ' scaleY(.1)'; pa.classList.add('shred'); S2.classList.add('ate');
+      await wait(500); stampOn(st, 'Gone for good. No recycle bin!');
+    } else if (a === 'mkdir'){
+      const A = folder('~ ' + p.from); wrap.append(A);
+      pillOn(st, '$ mkdir ' + p.file);
+      await wait(1000); if (!live()) return;
+      const nf = folder(p.file); nf.classList.add('pop'); wrap.append(nf);
+      await wait(500); stampOn(st, 'New folder!', true);
+    } else if (a === 'touch'){
+      const A = folder(p.from); wrap.append(A);
+      pillOn(st, '$ touch ' + p.from + '/' + p.file);
+      await wait(1000); if (!live()) return;
+      const pa = paper(p.file); place(pa, A); pa.classList.add('pop');
+      await wait(500); stampOn(st, 'New empty file!', true);
+    }
+  },
+  async page(st, p, live){
+    pillOn(st, '$ echo "' + p.add + '" ' + p.mode + ' ' + p.file);
+    const pg = mk('div', 'pg'), note = mk('div', 'note'); note.append(mk('h4', null, p.file)); pg.append(note); st.append(pg);
+    const lines = p.before.map(t => { const d = mk('div', null, t); note.append(d); return d; });
+    await wait(1300); if (!live()) return;
+    if (p.mode === '>'){ lines.forEach(d => d.classList.add('wipe')); await wait(900); if (!live()) return; lines.forEach(d => d.remove()); }
+    const nd = mk('div', 'new'); note.append(nd);
+    for (const ch of p.add){ nd.textContent += ch; await wait(70); if (!live()) return; }
+    stampOn(st, p.mode === '>' ? 'Old lines erased!' : 'Old lines kept!', p.mode !== '>');
+  },
+  async pipe(st, p, live){
+    pillOn(st, '$ cat log | ' + p.stages.map(s => s.label).join(' | '));
+    const pp = mk('div', 'pp'); st.append(pp);
+    const col = title => { const c = mk('div', 'pc'); c.append(mk('h5', null, title)); pp.append(c); return c; };
+    const gate = label => { const g = mk('div', 'gate fade'); g.innerHTML = '<svg viewBox="0 0 46 22"><path d="M2 11h36M30 3l10 8-10 8" fill="none" stroke="#ff7a59" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>'; g.append(mk('span', null, label)); pp.append(g); };
+    const first = col('The log file');
+    let items = p.input.slice(), cards = items.map(t => { const c = mk('div', 'lc', t); first.append(c); return c; });
+    for (const s of p.stages){
+      await wait(900); if (!live()) return;
+      gate(s.label);
+      if (s.count){
+        const c = col('Counted'), num = mk('div', 'count', '0'); c.append(num);
+        for (const cd of cards){ await wait(420); if (!live()) return; cd.classList.add('pass'); num.textContent = +num.textContent + 1; }
+        stampOn(st, num.textContent + ' failed logins', true);
+      } else {
+        const out = col('Lines with "' + s.keep + '"'), kept = [];
+        for (let k = 0; k < items.length; k++){
+          await wait(520); if (!live()) return;
+          if (items[k].includes(s.keep)){ cards[k].classList.add('pass'); const c = mk('div', 'lc pass fade', items[k]); out.append(c); kept.push([items[k], c]); }
+          else cards[k].classList.add('drop');
+        }
+        items = kept.map(x => x[0]); cards = kept.map(x => x[1]);
+      }
+    }
+  },
+  async perm(st, p, live){
+    const who = ['You (owner)', 'Your group', 'Everyone else'], pw = [['read', 4, 'eye'], ['write', 2, 'pen'], ['run', 1, 'run']];
+    const toBits = m => [...m].flatMap(d => [4, 2, 1].map(b => (+d & b) !== 0));
+    let bits = toBits(p.start), won = false;
+    const pm = mk('div', 'pm'); st.append(pm);
+    const head = mk('div', 'prow'); head.append(mk('span')); pw.forEach(x => head.append(mk('div', 'phead', x[0] + ' = ' + x[1]))); head.append(mk('span')); pm.append(head);
+    const cells = [], totals = [];
+    who.forEach((w, r) => {
+      const row = mk('div', 'prow'); row.append(mk('span', null, w));
+      pw.forEach((x, c) => {
+        const cell = mk(p.interactive ? 'button' : 'div', 'cell');
+        if (p.interactive){ cell.type = 'button'; cell.setAttribute('aria-label', w + ' ' + x[0]); }
+        cell.innerHTML = ICON[x[2]] + '<sup>' + x[1] + '</sup>';
+        const idx = r * 3 + c; cells.push(cell); row.append(cell);
+        if (p.interactive) cell.addEventListener('click', () => { bits[idx] = !bits[idx]; draw(); if (p.goal && num() === p.goal && !won){ won = true; stampOn(st, 'You made ' + p.goal + '. Nice!', true); chime(); } });
+      });
+      const t = mk('em', null, '0'); totals.push(t); row.append(t); pm.append(row);
+    });
+    const res = mk('div', 'pres'), str = mk('span'), big = mk('b'); res.append(str, big); pm.append(res);
+    const num = () => [0, 1, 2].map(r => bits.slice(r * 3, r * 3 + 3).reduce((s, b, i) => s + (b ? [4, 2, 1][i] : 0), 0)).join('');
+    function draw(){
+      cells.forEach((c, i) => { c.classList.toggle('on', bits[i]); c.setAttribute('aria-pressed', bits[i]); });
+      const n = num(); [...n].forEach((d, r) => totals[r].textContent = d);
+      str.textContent = 'ls -l shows: -' + bits.map((b, i) => b ? 'rwx'[i % 3] : '-').join('');
+      big.textContent = n;
+    }
+    draw();
+    if (p.interactive) pillOn(st, 'Tap the boxes' + (p.goal ? ' to make ' + p.goal : ''));
+    if (p.target){
+      pillOn(st, '$ chmod ' + p.target + ' file');
+      const tb = toBits(p.target);
+      await wait(1000);
+      for (let i = 0; i < 9; i++){
+        if (!live()) return;
+        if (bits[i] === tb[i]) continue;
+        bits[i] = tb[i]; draw(); cells[i].classList.add('flash');
+        await wait(700); if (!live()) return; cells[i].classList.remove('flash');
+      }
+      stampOn(st, 'Now it is ' + p.target, true);
+    }
+  },
+  async users(st, p, live){
+    pillOn(st, '$ cat /etc/passwd');
+    const us = mk('div', 'us'); st.append(us);
+    const rows = p.list.map(([n, id]) => {
+      const r = mk('div', 'ur'); r.append(mk('b', null, n), mk('span', null, 'ID ' + id), mk('code', null, n + ':x:' + id + ':' + id + ':...'));
+      us.append(r); return [r, n, id];
+    });
+    await wait(800);
+    for (const [r, n, id] of rows){
+      if (!live()) return;
+      r.classList.add('scan'); await wait(600); if (!live()) return; r.classList.remove('scan');
+      if (id === 0){
+        r.classList.add(n === p.spot ? 'bad' : 'boss');
+        r.querySelector('span').textContent = n === p.spot ? 'ID 0: intruder!' : 'ID 0: the real boss';
+        if (n === p.spot){ stampOn(st, 'Intruder found!'); buzz(); }
+        await wait(500);
+      }
+    }
+  },
+  async list(st, p, live){
+    const ls = mk('div', 'ls'); st.append(ls);
+    for (const [kind, text] of p.items){
+      await wait(800); if (!live()) return;
+      const li = mk('div', 'li fade ' + kind), ic = mk('i', null, kind === 'ok' ? '✓' : '!'); li.append(ic, mk('span', null, text)); ls.append(li);
+    }
+  },
+  async doors(st, p, live){
+    if (p.scan) pillOn(st, '$ nmap localhost');
+    const wrap = mk('div', 'doors'); st.append(wrap);
+    const els = p.doors.map(([n, label]) => { const d = mk('div', 'door'); d.append(mk('b', null, String(n)), mk('i'), mk('span', 'dl', label || '')); wrap.append(d); return [n, d]; });
+    await wait(800);
+    for (const [n, d] of els){
+      if (!live()) return;
+      if (p.scan){ d.classList.add('knock'); await wait(550); if (!live()) return; d.classList.remove('knock'); }
+      if (p.open.includes(n)){
+        d.classList.add('open');
+        if (n === p.spot){ d.classList.add('bad'); stampOn(st, 'Strange door: ' + n); buzz(); }
+        if (!p.scan) await wait(650);
+      }
+    }
+  },
+  async lookup(st, p, live){
+    pillOn(st, '$ getent hosts ' + p.name);
+    const box = mk('div', 'us'); st.append(box);
+    const q = mk('div', 'ur'); q.append(mk('b', null, p.name), mk('span', null, 'address?')); box.append(q);
+    box.append(mk('h5', 'phead', '/etc/hosts (the phone book)'));
+    const rows = p.book.map(([ip, name]) => { const r = mk('div', 'ur'); r.append(mk('b', null, name), mk('span', null, ip)); box.append(r); return [r, ip, name]; });
+    await wait(900);
+    for (const [r, ip, name] of rows){
+      if (!live()) return;
+      r.classList.add('scan'); await wait(650); if (!live()) return; r.classList.remove('scan');
+      if (name === p.name){
+        r.classList.add(p.evil ? 'bad' : 'boss'); q.classList.add(p.evil ? 'bad' : 'boss'); q.querySelector('span').textContent = ip;
+        stampOn(st, p.evil ? 'Fake address planted!' : 'Found: ' + ip, !p.evil); if (p.evil) buzz();
+        break;
+      }
+    }
+  },
+  async concept(st, p, live){
+    st.insertAdjacentHTML('beforeend', ART[p.art] || '');
+    const svg = st.querySelector('svg.art'), steps = [...svg.querySelectorAll('.st')], key = svg.querySelector('.keyg');
+    const ks = key ? key.dataset.steps.split(',').map(Number) : [];
+    await wait(700);
+    for (let i = 0; i < steps.length; i++){
+      if (!live()) return;
+      if (key){ key.style.transform = 'translateX(' + ks[i + 1] + 'px)'; await wait(800); if (!live()) return; }
+      steps[i].classList.add('in');
+      await wait(850);
+    }
+  }
+};
+function openLesson(id){
+  if (!LS[id]) return;
+  L = {id, i:0, answered:false};
+  S.seen[id] = true; save();
+  $('lesson').classList.add('show');
+  showScene();
+  $('lnext').focus({preventScroll:true});
+}
+function closeLesson(){
+  tok++; L = null;
+  $('lesson').classList.remove('show');
+  renderBrief(); renderLessons();
+  if (!phone()) input.focus({preventScroll:true});
+}
+function showScene(){
+  const my = ++tok, live = () => my === tok && !!L;
+  const les = LS[L.id], n = les.scenes.length, st = $('stage');
+  st.innerHTML = '';
+  $('lkicker').textContent = 'Lesson ' + L.id + ' · for mission ' + L.id + ': ' + mission(L.id).title;
+  $('ltitle').textContent = les.title;
+  $('ldots').innerHTML = Array.from({length:n + 1}, (_, k) => '<i class="' + (k === L.i ? 'on' : k < L.i ? 'past' : '') + '"></i>').join('');
+  $('lback').disabled = L.i === 0;
+  if (L.i < n){
+    const sc = les.scenes[L.i];
+    $('lsay').textContent = sc.say;
+    $('ltry').innerHTML = sc.try ? 'You will type: <code>' + esc(sc.try) + '</code>' : '';
+    $('lnext').textContent = L.i === n - 1 ? 'Quiz time' : 'Next';
+    $('lreplay').hidden = false;
+    const fn = R[sc.see.type];
+    if (fn) fn(st, sc.see, live).catch(e => console.error(e));
+  } else {
+    const q = les.quiz;
+    $('lsay').textContent = 'One quick question. No pressure: you can try again.';
+    $('ltry').textContent = '';
+    $('lreplay').hidden = true;
+    $('lnext').textContent = S.learned[L.id] ? 'Start the mission' : 'Skip the quiz';
+    const qz = mk('div', 'quiz'); qz.append(mk('h3', null, q.q));
+    const fb = mk('p');
+    q.options.forEach((o, k) => {
+      const b = mk('button', null, o); b.type = 'button';
+      b.addEventListener('click', () => {
+        if (L.answered) return;
+        if (k === q.answer){
+          L.answered = true; b.classList.add('right'); fb.textContent = 'Yes! ' + q.why;
+          if (!S.quiz[L.id]){ S.quiz[L.id] = true; S.xp += 10; toast('+10 XP for the quiz'); renderTop(); }
+          S.learned[L.id] = true; chime(); save();
+          $('lnext').textContent = 'Start the mission'; $('lnext').focus({preventScroll:true});
+        } else { b.classList.remove('wrong'); void b.offsetWidth; b.classList.add('wrong'); fb.textContent = 'Not quite. Try another one!'; buzz(); }
+      });
+      qz.append(b);
+    });
+    qz.append(fb); st.append(qz);
+  }
+}
+function renderLessons(){
+  $('lessons').innerHTML = MS.map(m => {
+    const les = LS[m.id]; if (!les) return '';
+    const ok = unlocked(m.id);
+    const status = S.learned[m.id] ? 'Quiz passed ✓' : S.seen[m.id] ? 'Watched' : ok ? 'Not watched yet' : 'Opens with mission ' + m.id;
+    return '<button type="button" data-lesson="' + m.id + '" class="' + (S.learned[m.id] ? 'got' : '') + '"' + (ok ? '' : ' disabled') + '><small>Lesson ' + m.id + '</small><b>' + esc(les.title) + '</b><small>' + esc(status) + '</small></button>';
+  }).join('');
+}
+$('path').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-chap]'); if (!b || b.disabled) return;
+  const ms = MS.filter(m => m.chapter === b.dataset.chap), t = ms.find(m => unlocked(m.id) && !S.done[m.id]) || ms.find(m => unlocked(m.id));
+  if (t){ go(t.id); document.querySelector(phone() ? '.brief' : '.harbor').scrollIntoView({block:'start'}); }
+});
+$('lessons').addEventListener('click', ev => { const b = ev.target.closest('[data-lesson]'); if (b && !b.disabled) openLesson(+b.dataset.lesson); });
+$('lessonbtn').addEventListener('click', () => openLesson(S.cur));
+$('lclose').addEventListener('click', closeLesson);
+$('lreplay').addEventListener('click', () => L && showScene());
+$('lback').addEventListener('click', () => { if (L && L.i > 0){ L.i--; showScene(); } });
+$('lnext').addEventListener('click', () => {
+  if (!L) return;
+  if (L.i < LS[L.id].scenes.length){ L.i++; showScene(); }
+  else { const id = L.id; closeLesson(); if (id !== S.cur && unlocked(id)) go(id); if (phone()) setView('term'); }
+});
+$('lesson').addEventListener('keydown', ev => {
+  if (ev.key === 'ArrowRight' && ev.target.tagName !== 'INPUT'){ ev.preventDefault(); $('lnext').click(); }
+  else if (ev.key === 'ArrowLeft'){ ev.preventDefault(); $('lback').click(); }
+});
+
+/* ---------- phone ---------- */
+const phone = () => matchMedia('(max-width: 700px)').matches;
+function histUp(){ if (!S.hist.length) return; hIdx = hIdx < 0 ? S.hist.length - 1 : Math.max(0, hIdx - 1); input.value = S.hist[hIdx]; }
+function setView(v){
+  document.querySelector('main').dataset.view = v;
+  document.querySelectorAll('#tabbar button').forEach(b => b.setAttribute('aria-selected', b.dataset.view === v));
+  if (!phone()) return;
+  const target = v === 'term' ? document.querySelector('.term') : document.querySelector('.brief');
+  target.scrollIntoView({block:'start'});
+  if (v === 'term') out.scrollTop = out.scrollHeight;
+}
+$('tabbar').addEventListener('click', ev => { const b = ev.target.closest('[data-view]'); if (b) setView(b.dataset.view); });
+$('gototerm').addEventListener('click', () => { setView('term'); input.focus({preventScroll:true}); });
+$('keys').addEventListener('pointerdown', ev => { if (ev.target.closest('button')) ev.preventDefault(); });
+$('keys').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-k]'); if (!b) return;
+  const k = b.dataset.k;
+  if (k === 'TAB') complete();
+  else if (k === 'UP') histUp();
+  else if (k.startsWith('RUN:')){ input.value = k.slice(4); $('form').requestSubmit(); }
+  else {
+    const a = input.selectionStart ?? input.value.length, z = input.selectionEnd ?? a;
+    input.value = input.value.slice(0, a) + k + input.value.slice(z);
+    input.setSelectionRange(a + k.length, a + k.length);
+  }
+  input.focus({preventScroll:true});
+});
+input.addEventListener('focus', () => { if (phone()){ document.body.classList.add('typing'); setTimeout(() => { out.scrollTop = out.scrollHeight; }, 250); } });
+input.addEventListener('blur', () => document.body.classList.remove('typing'));
+if (window.visualViewport) visualViewport.addEventListener('resize', () => { if (document.activeElement === input) out.scrollTop = out.scrollHeight; });
+
+/* ---------- boot ---------- */
+function start(d){
+  let saved = d && d.state ? d.state : null;
+  if (!saved){ try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {} }
+  adopt(saved);
+  ensureBase();
+  if (!mission(S.cur)) S.cur = 1;
+  if (!S.setup[S.cur]){ applySetup(mission(S.cur)); S.setup[S.cur] = true; }
+  renderAll();
+  if (d && d.lines){ out.innerHTML = d.lines; out.scrollTop = out.scrollHeight; }
+  else {
+    print('PORT NIMBUS NIGHT WATCH CONSOLE  ·  Ubuntu 24.04 (training sim)', 's');
+    print('Type help for commands, man <cmd> to learn one, hint when stuck.');
+    const m = mission(S.cur);
+    print('\n── Mission ' + m.id + ': ' + m.title + ' ──', 's'); print(m.story, 's');
+  }
+  window.claude?.hot?.snapshot?.(() => ({state: snapshotState(), lines: out.innerHTML.length < 200000 ? out.innerHTML : ''}));
+  connectDb();
+  if (matchMedia('(min-width: 861px)').matches) input.focus({preventScroll:true});
+  if (!S.seen[S.cur]) openLesson(S.cur);
+}
+const hot = window.claude?.hot;
+hot && hot.ready ? hot.ready(start) : start(hot?.data ?? {});
+}
+</script>
+</body>
+</html>
