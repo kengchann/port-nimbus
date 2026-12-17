@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <title>Port Nimbus</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b1f24">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Port Nimbus">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="claude:search" content="Port Nimbus is a story-driven Linux learning game with a simulated terminal. You play a rookie on a harbor night watch and finish short missions by typing real shell commands like ls, cd, grep, find and chmod, earning XP, levels and streaks. Each mission has a short animated beginner lesson with a quiz, explaining folders, permissions, logs, networking, ports, scanning, bash scripting, AWS cloud security, incident response and intruders in simple words. It works on phones with Mission and Terminal tabs and an extra-keys bar. It looks like a night harbor scene with a lighthouse, lanterns for each mission and a console. Similar to a capture-the-flag wargame or a gamified cyber range.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -29,6 +37,7 @@ header.top h1 span{color:var(--coral)}
 .lvl small{color:var(--dim);font-size:13px}
 .xpbar{height:8px;background:#0e3038;border-radius:8px;overflow:hidden}
 .xpbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--mint),#c9f7d9);border-radius:8px;transition:width .6s}
+.pill.due{border-color:var(--coral);color:var(--cream)}
 .pill{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--panel);font-size:14px;font-weight:600;white-space:nowrap}
 .pill.on{border-color:var(--coral);color:var(--coral)}
 .flame{width:12px;height:16px}
@@ -352,6 +361,8 @@ section.next h2{font:700 24px/1.1 "Chakra Petch",sans-serif;margin:8px 0 12px}
   <div class="stats">
     <div class="lvl"><b id="lvname">Deckhand</b><div class="xpbar"><i id="xpfill"></i></div><small id="xptext">0 XP</small></div>
     <span class="pill" id="streak" title="Days in a row with at least one finished mission"><svg class="flame" viewBox="0 0 12 16"><path d="M6 0C7 4 11 6 11 10.5A5 5 0 0 1 1 10.5C1 8 3 7 3.5 4.5 4.6 6 5 7 5 8 6.5 6.5 6.5 3 6 0Z" fill="#ff7a59"/></svg><span id="streakn">0-day streak</span></span>
+    <button class="pill" id="revbtn" type="button" title="Daily review: 5 quick cards from what you finished" hidden>Review</button>
+    <button class="pill" id="install" type="button" title="Add Port Nimbus to your home screen. It works offline too." hidden>Install app</button>
     <button class="pill" id="acct" type="button" hidden>Sign in</button>
     <button class="pill" id="focus" type="button" title="Start a 15-minute focus sprint">Focus 15:00</button>
     <button class="pill" id="sound" type="button" aria-pressed="true">Sound on</button>
@@ -448,6 +459,9 @@ section.next h2{font:700 24px/1.1 "Chakra Petch",sans-serif;margin:8px 0 12px}
 </main>
 
 <section class="next band">
+  <h2>Daily review</h2>
+  <p class="lxhint" id="revnote">Five quick cards a day from the missions and lectures you finished. Cards you miss come back sooner, cards you know come back later. +10 XP and a streak day, once a day.</p>
+  <p><button class="btn main" id="revbig" type="button">Start today's review</button></p>
   <h2>Lecture hall</h2>
   <p class="lxhint">Deeper lectures on the ideas behind each chapter, in simple words. Each ends with 3 quick questions: +15 XP when you get them all.</p>
   <div id="lectures"></div>
@@ -742,7 +756,7 @@ function sshdCheck(text, f){
 const b64r = n => { const a = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'; let s = ''; for (let i = 0; i < n; i++) s += a[Math.floor(Math.random() * 64)]; return s; };
 
 /* ---------- state ---------- */
-let S = {xp:0, done:{}, met:{}, cur:1, days:[], hint:{}, setup:{}, sound:true, hist:[], at:0, seen:{}, learned:{}, quiz:{}, procs:[], pid:1200, cron:null, aws:null, lect:{}, wrong:{}, score:{}};
+let S = {xp:0, done:{}, met:{}, cur:1, days:[], hint:{}, setup:{}, sound:true, hist:[], at:0, seen:{}, learned:{}, quiz:{}, procs:[], pid:1200, cron:null, aws:null, lect:{}, wrong:{}, score:{}, rev:{}};
 const mission = id => MS.find(m => m.id === id);
 const unlocked = id => id === 1 || !!S.done[id-1] || !!S.done[id];
 const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
@@ -2824,7 +2838,7 @@ function renderPath(){
     return '<button type="button" data-chap="' + c.id + '" class="' + (c.id === cur ? 'now' : '') + '"' + (open ? '' : ' disabled') + '><b>' + esc(c.title) + (doneCh[i] ? ' ✓' : '') + '</b><p>' + esc(c.about) + '</p><p>' + (open ? d + ' of ' + ms.length + ' missions done' : 'Opens after chapter ' + i) + '</p></button>';
   }).join('') + DATA.upcoming.map(u => '<div><b>' + esc(u.title) + '</b><p>' + esc(u.about) + '</p><p>Coming soon</p></div>').join('');
 }
-function renderAll(){ renderTop(); renderPier(); renderBrief(); renderPath(); renderLessons(); renderLectures(); setPrompt(); }
+function renderAll(){ renderRev(); renderTop(); renderPier(); renderBrief(); renderPath(); renderLessons(); renderLectures(); setPrompt(); }
 
 /* ---------- toasts, timer ---------- */
 function toast(msg, warm){
@@ -3383,12 +3397,13 @@ function openLesson(id){
   $('lnext').focus({preventScroll:true});
 }
 function closeLesson(){
-  tok++; L = null;
+  tok++; L = null; $('lnext').disabled = false;
   $('lesson').classList.remove('show');
   renderBrief(); renderLessons(); renderLectures();
   if (!phone()) input.focus({preventScroll:true});
 }
 function showScene(){
+  if (L && L.kind === 'review') return showReview();
   const my = ++tok, live = () => my === tok && !!L;
   const les = L.les, n = les.scenes.length, st = $('stage'), lect = L.kind === 'lecture';
   st.innerHTML = '';
@@ -3466,9 +3481,10 @@ $('lessons').addEventListener('click', ev => { const b = ev.target.closest('[dat
 $('lessonbtn').addEventListener('click', () => openLesson(S.cur));
 $('lclose').addEventListener('click', closeLesson);
 $('lreplay').addEventListener('click', () => L && showScene());
-$('lback').addEventListener('click', () => { if (L && L.i > 0){ L.i--; L.q = 0; L.answered = false; showScene(); } });
+$('lback').addEventListener('click', () => { if (L && L.kind !== 'review' && L.i > 0){ L.i--; L.q = 0; L.answered = false; showScene(); } });
 $('lnext').addEventListener('click', () => {
   if (!L) return;
+  if (L.kind === 'review') return reviewNext();
   if (L.i < L.les.scenes.length){ L.i++; showScene(); }
   else if (L.kind === 'lecture'){
     if (L.answered && L.q < L.quiz.length - 1){ L.q++; L.answered = false; showScene(); }
@@ -3480,6 +3496,153 @@ $('lesson').addEventListener('keydown', ev => {
   if (ev.key === 'ArrowRight' && ev.target.tagName !== 'INPUT'){ ev.preventDefault(); $('lnext').click(); }
   else if (ev.key === 'ArrowLeft'){ ev.preventDefault(); $('lback').click(); }
 });
+
+/* ---------- daily review: 5 cards a day, spaced out (Leitner boxes) ---------- */
+// A card you know moves up a box and comes back later; a card you miss goes back to box 1 and returns tomorrow.
+const REVGAP = [0, 1, 3, 7, 16, 35];
+const REVN = 5;
+const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const addDays = (day, n) => { const d = new Date(day + 'T12:00:00'); d.setDate(d.getDate() + n); return ymd(d); };
+function revState(){
+  if (!S.rev || typeof S.rev !== 'object') S.rev = {};
+  if (!S.rev.cards) S.rev.cards = {};
+  return S.rev;
+}
+// Cards: the quiz of every finished mission's lesson, and the questions of lectures you passed or whose chapter you finished.
+function revPool(){
+  const pool = [];
+  for (const m of MS) if (S.done[m.id] && LS[m.id] && LS[m.id].quiz) pool.push({id:'m' + m.id, from:'Lesson ' + m.id + ': ' + LS[m.id].title, q:LS[m.id].quiz});
+  for (const x of LX){
+    const ms = MS.filter(m => m.chapter === x.chapter);
+    if (S.lect[x.id] === 'passed' || (ms.length && ms.every(m => S.done[m.id])))
+      x.quiz.forEach((q, k) => pool.push({id:'x' + x.id + '.' + k, from:'Lecture ' + x.id + ': ' + x.title, q}));
+  }
+  return pool;
+}
+// Today's cards are picked once a day: the ones due first (oldest first), then new ones.
+function revToday(){
+  const R = revState(), t = today();
+  if (R.day === t && Array.isArray(R.ids)) return R;
+  const pool = revPool();
+  const due = pool.filter(c => R.cards[c.id] && R.cards[c.id].due <= t)
+    .sort((a, b) => R.cards[a.id].due.localeCompare(R.cards[b.id].due) || R.cards[a.id].b - R.cards[b.id].b);
+  const fresh = pool.filter(c => !R.cards[c.id]);
+  R.day = t; R.ids = due.concat(fresh).slice(0, REVN).map(c => c.id); R.pos = 0; R.right = 0;
+  return R;
+}
+function revLeft(){ const R = revToday(); return R.doneDay === today() ? 0 : R.ids.length - R.pos; }
+function renderRev(){
+  const pool = revPool().length, R = revToday(), left = revLeft(), doneToday = R.doneDay === today();
+  $('revbtn').hidden = !pool;
+  $('revbtn').textContent = doneToday ? 'Review ✓' : left ? 'Review · ' + left : 'Review';
+  $('revbtn').classList.toggle('due', !doneToday && left > 0);
+  $('revbig').disabled = !pool;
+  $('revbig').textContent = !pool ? 'Finish mission 1 to unlock your first card' : doneToday || !left ? 'Practise 5 more (no XP)' : R.pos ? 'Continue today\'s review (' + left + ' left)' : 'Start today\'s review (' + left + ' cards)';
+}
+function shuffled(n){ const a = Array.from({length:n}, (_, i) => i); for (let i = n - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function openReview(){
+  const pool = revPool(); if (!pool.length) return;
+  const R = revToday(), byId = Object.fromEntries(pool.map(c => [c.id, c]));
+  let cards, practice = false;
+  if (R.doneDay !== today() && R.pos < R.ids.length) cards = R.ids.slice(R.pos).map(id => byId[id]).filter(Boolean);
+  if (!cards || !cards.length){ practice = true; cards = shuffled(pool.length).slice(0, REVN).map(i => pool[i]); }
+  L = {kind:'review', practice, cards, q:0, answered:false, summary:false, les:{scenes:[]}, i:0,
+    total:practice ? cards.length : R.ids.length, offset:practice ? 0 : R.pos, right:practice ? 0 : (R.right || 0)};
+  $('lesson').classList.add('show');
+  showScene();
+  $('lnext').focus({preventScroll:true});
+}
+function revGrade(card, ok){
+  const R = revState(), t = today(), c = R.cards[card.id] || {b:0};
+  c.b = ok ? Math.min(5, c.b + 1) : 1;
+  c.due = addDays(t, REVGAP[c.b]);
+  R.cards[card.id] = c;
+}
+function showReview(){
+  ++tok;
+  const st = $('stage'), n = L.cards.length;
+  st.innerHTML = '';
+  $('lreplay').hidden = true;
+  $('lback').disabled = true;
+  $('ltry').textContent = '';
+  $('ldots').innerHTML = Array.from({length:n}, (_, k) => '<i class="' + (k === L.q && !L.summary ? 'on' : k < L.q || L.summary ? 'past' : '') + '"></i>').join('');
+  if (L.summary){
+    $('lkicker').textContent = L.practice ? 'Extra practice' : 'Daily review · done';
+    $('ltitle').textContent = 'You got ' + L.right + ' of ' + L.total;
+    $('lsay').textContent = L.practice ? 'Practice does not move your cards. Come back tomorrow for your next daily review.'
+      : (L.right === L.total ? 'Perfect! These cards come back later, so your memory gets stronger each time.' : 'Cards you missed come back tomorrow. The ones you knew come back later.');
+    const box = mk('div', 'quiz');
+    box.append(mk('h3', null, L.practice ? 'Nice practice.' : '+10 XP · streak day kept'));
+    st.append(box);
+    $('lnext').textContent = 'Done';
+    return;
+  }
+  const card = L.cards[L.q], q = card.q, order = shuffled(q.options.length);
+  $('lkicker').textContent = (L.practice ? 'Extra practice' : 'Daily review') + ' · card ' + (L.offset + L.q + 1) + ' of ' + L.total;
+  $('ltitle').textContent = 'From ' + card.from;
+  $('lsay').textContent = 'Pick the best answer. Your first tap counts.';
+  $('lnext').textContent = 'Pick an answer';
+  $('lnext').disabled = true;
+  const qz = mk('div', 'quiz'), fb = mk('p'), btns = [];
+  qz.append(mk('h3', null, q.q));
+  order.forEach(k => {
+    const b = mk('button', null, q.options[k]); b.type = 'button'; btns[k] = b;
+    b.addEventListener('click', () => {
+      if (L.answered) return;
+      L.answered = true;
+      const ok = k === q.answer;
+      if (ok){ b.classList.add('right'); fb.textContent = 'Yes! ' + q.why; chime(); L.right++; }
+      else { b.classList.add('wrong'); btns[q.answer].classList.add('right'); fb.textContent = 'The answer: ' + q.options[q.answer] + '. ' + q.why; buzz(); }
+      if (!L.practice){ revGrade(card, ok); const R = revState(); R.pos++; R.right = (R.right || 0) + (ok ? 1 : 0); save(); renderRev(); }
+      $('lnext').disabled = false;
+      $('lnext').textContent = L.q < n - 1 ? 'Next card' : 'See results';
+      $('lnext').focus({preventScroll:true});
+    });
+    qz.append(b);
+  });
+  qz.append(fb); st.append(qz);
+}
+function reviewNext(){
+  if (L.summary){ closeLesson(); renderRev(); return; }
+  if (!L.answered) return;
+  if (L.q < L.cards.length - 1){ L.q++; L.answered = false; showScene(); return; }
+  if (!L.practice){
+    const R = revState();
+    if (R.doneDay !== today()){
+      R.doneDay = today(); S.xp += 10;
+      if (!S.days.includes(today())) S.days.push(today());
+      toast('+10 XP: daily review done. Streak kept!');
+      renderTop(); save();
+    }
+  }
+  L.summary = true; showScene(); renderRev();
+}
+$('revbtn').addEventListener('click', openReview);
+$('revbig').addEventListener('click', openReview);
+
+/* ---------- install as an app, with an offline copy ---------- */
+let installEv = null;
+const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const appleDevice = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+// Only the real website gets the offline helper: not the Claude artifact (it runs inside a frame) and not a file on disk.
+const canInstall = (() => { try { return 'serviceWorker' in navigator && window.top === window && (location.protocol === 'https:' || location.hostname === 'localhost'); } catch (e) { return false; } })();
+function renderInstall(){ $('install').hidden = !canInstall || standalone() || !(installEv || appleDevice()); }
+if (canInstall) navigator.serviceWorker.register('sw.js').catch(e => console.warn('No offline copy:', e.message));
+window.addEventListener('beforeinstallprompt', ev => { ev.preventDefault(); installEv = ev; renderInstall(); });
+window.addEventListener('appinstalled', () => { installEv = null; renderInstall(); toast('Installed! Open Port Nimbus from your home screen.'); });
+$('install').addEventListener('click', async () => {
+  if (installEv){
+    const ev = installEv; installEv = null;
+    ev.prompt();
+    try { await ev.userChoice; } catch (e) {}
+    renderInstall();
+    return;
+  }
+  alert('To install on iPhone or iPad:\n\n1. Tap the Share button (a square with an arrow).\n2. Tap "Add to Home Screen", then "Add".\n\nOpen Port Nimbus from your home screen. It works offline too; your progress syncs when you are back online and signed in.');
+});
+window.addEventListener('online', () => toast('Back online.'));
+window.addEventListener('offline', () => toast('Offline: you can keep playing. Progress saves on this device.', true));
+renderInstall();
 
 /* ---------- phone ---------- */
 const phone = () => matchMedia('(max-width: 700px)').matches;
