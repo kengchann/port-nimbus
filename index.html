@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <title>Port Nimbus</title>
-<meta name="claude:search" content="Port Nimbus is a story-driven Linux learning game with a simulated terminal. You play a rookie on a harbor night watch and finish short missions by typing real shell commands like ls, cd, grep, find and chmod, earning XP, levels and streaks. Each mission has a short animated beginner lesson with a quiz, explaining folders, permissions, logs, networking, ports, scanning and intruders in simple words. It works on phones with Mission and Terminal tabs and an extra-keys bar. It looks like a night harbor scene with a lighthouse, lanterns for each mission and a console. Similar to a capture-the-flag wargame or a gamified cyber range.">
+<meta name="claude:search" content="Port Nimbus is a story-driven Linux learning game with a simulated terminal. You play a rookie on a harbor night watch and finish short missions by typing real shell commands like ls, cd, grep, find and chmod, earning XP, levels and streaks. Each mission has a short animated beginner lesson with a quiz, explaining folders, permissions, logs, networking, ports, scanning, bash scripting and intruders in simple words. It works on phones with Mission and Terminal tabs and an extra-keys bar. It looks like a night harbor scene with a lighthouse, lanterns for each mission and a console. Similar to a capture-the-flag wargame or a gamified cyber range.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
@@ -147,6 +147,38 @@ section.next h2{font:700 24px/1.1 "Chakra Petch",sans-serif;margin:8px 0 12px}
 .lessons b{font:600 16px/1.25 "Chakra Petch",sans-serif}
 .lessons small{color:var(--dim);font-size:13px}
 .lessons .got small{color:var(--mint)}
+#editor{position:fixed;inset:0;z-index:45;background:#030b0dcc;display:none;place-items:center;padding:12px}
+#editor.show{display:grid}
+.edbox{width:min(760px,100%);height:min(560px,100%);display:flex;flex-direction:column;background:var(--term);border:1px solid #29444a;border-radius:12px;overflow:hidden;box-shadow:0 20px 60px #000a}
+.edtop{display:grid;grid-template-columns:auto 1fr auto;gap:10px;padding:6px 12px;background:#d6dcda;color:#0b1f24;font:13px "IBM Plex Mono",monospace}
+.edtop b{text-align:center;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#edtext{flex:1;resize:none;border:0;outline:0;background:var(--term);color:var(--tink);font:16px/1.5 "IBM Plex Mono",monospace;padding:12px 14px;tab-size:2;white-space:pre;overflow:auto}
+.edmsg{min-height:26px;padding:3px 12px;font:13px "IBM Plex Mono",monospace;color:#071a1e;background:#e7c98a;text-align:center}
+.edmsg:empty{background:transparent}
+.edask,.edkeys{display:flex;flex-wrap:wrap;gap:6px;padding:8px 10px;border-top:1px solid #1d3236}
+.edask[hidden]{display:none}
+.edask button,.edkeys button{min-height:42px;padding:0 12px;border-radius:8px;border:1px solid #29444a;background:#132629;color:var(--tink);font:600 14px "IBM Plex Sans",sans-serif}
+.edask button:first-child{background:var(--mint);color:#06231a;border-color:var(--mint)}
+.edkeys kbd{font:13px "IBM Plex Mono",monospace;color:var(--mint);margin-right:4px}
+.edkeys button:active,.edask button:active{background:var(--coral);color:#1a0b06}
+@media(max-width:700px){#editor{padding:0}.edbox{width:100%;height:100%;border-radius:0;border:0}}
+/* step-through script lesson */
+.runv{width:min(640px,100%);display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px}
+.rcode{background:var(--term);border:1px solid #29444a;border-radius:12px;padding:10px 0;font:15px/1.5 "IBM Plex Mono",monospace;color:var(--tink);align-self:start}
+.rl{display:grid;grid-template-columns:28px 1fr;gap:8px;padding:2px 10px;border-left:4px solid transparent;transition:background .25s,border-color .25s}
+.rl i{font-style:normal;color:#5d7f86;text-align:right}
+.rl code{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}
+.rl.on{background:#173f36;border-left-color:var(--mint)}
+.rside{display:grid;gap:10px;align-content:start}
+.rside h5{margin:0 0 6px;font:600 13px "IBM Plex Sans",sans-serif;color:var(--dim)}
+.rvars,.rout{background:#0a2126;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.rbox{display:inline-flex;margin:0 6px 6px 0;border-radius:8px;overflow:hidden;font:600 14px "IBM Plex Mono",monospace;border:1px solid #e7c98a}
+.rbox b{background:#e7c98a;color:#2b1d06;padding:3px 7px}
+.rbox span{padding:3px 8px;color:var(--cream)}
+.rbox.flash{animation:pop .5s ease-out}
+.rout pre{margin:0;min-height:1.5em;font:15px/1.5 "IBM Plex Mono",monospace;color:var(--cream);white-space:pre-wrap;overflow-wrap:anywhere}
+@keyframes pop{0%{transform:scale(1.25);box-shadow:0 0 18px #e7c98a}100%{transform:none}}
+@media(max-width:560px){.runv{grid-template-columns:1fr}.rcode{font-size:14px}}
 #lesson{position:fixed;inset:0;z-index:40;background:#030b0dee;display:none;place-items:center;padding:10px}
 #lesson.show{display:grid}
 .lcard{width:min(920px,100%);max-height:100%;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 30px 80px #000c}
@@ -397,6 +429,9 @@ section.next h2{font:700 24px/1.1 "Chakra Petch",sans-serif;margin:8px 0 12px}
       <button type="button" data-k=".">.</button>
       <button type="button" data-k="*">*</button>
       <button type="button" data-k='"'>"</button>
+      <button type="button" data-k="$">$</button>
+      <button type="button" data-k="; ">;</button>
+      <button type="button" data-k="CTRLC" class="word">Ctrl+C</button>
       <button type="button" data-k="sudo " class="word">sudo</button>
       <button type="button" data-k="RUN:hint" class="word">hint</button>
       <button type="button" data-k="RUN:ls -la" class="word">ls -la</button>
@@ -416,6 +451,15 @@ section.next h2{font:700 24px/1.1 "Chakra Petch",sans-serif;margin:8px 0 12px}
   <p class="save" id="savenote">Progress saves in this browser.</p>
 </section>
 
+<div id="editor" role="dialog" aria-modal="true" aria-labelledby="edname">
+  <div class="edbox">
+    <div class="edtop"><span>GNU nano 7.2</span><b id="edname"></b><span></span></div>
+    <textarea id="edtext" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" aria-label="File text"></textarea>
+    <div class="edmsg" id="edmsg" role="status"></div>
+    <div class="edask" id="edask" hidden><button type="button" id="edyes" data-ed="yes">Y Yes, save</button><button type="button" data-ed="no">N No</button><button type="button" data-ed="cancel">Cancel</button></div>
+    <div class="edkeys"><button type="button" data-ed="save"><kbd>^O</kbd> Save</button><button type="button" data-ed="exit"><kbd>^X</kbd> Exit</button><button type="button" data-ed="tab"><kbd>Tab</kbd></button><button type="button" data-ed="$"><kbd>$</kbd></button><button type="button" data-ed='"'><kbd>"</kbd></button></div>
+  </div>
+</div>
 <div id="lesson" role="dialog" aria-modal="true" aria-labelledby="ltitle">
   <div class="lcard">
     <div class="lhead">
@@ -454,12 +498,12 @@ section.next h2{font:700 24px/1.1 "Chakra Petch",sans-serif;margin:8px 0 12px}
 
 <script>
 {
-const DATA = {"version":1,"chapters":[{"id":"docks","title":"The Docks","about":"Move around a Linux system: files, folders, reading and writing."},{"id":"lighthouse","title":"The Lighthouse","about":"Defend a Linux box: logs, finding things, permissions, intruders."},{"id":"tower","title":"The Signal Tower","about":"Networking: addresses, names, ports, scanning, and silencing a backdoor."}],"upcoming":[{"title":"The Script Forge","about":"Bash and Python automation."},{"title":"The Cloud Fleet","about":"AWS basics: IAM, S3, EC2, VPC (LocalStack or free tier)."},{"title":"The Storm","about":"Cloud security: IAM misconfigs, public buckets, CloudTrail, incident response."}],"missions":[{"id":1,"chapter":"docks","title":"First shift","xp":50,"story":"Your first night on the Port Nimbus Night Watch. The harbor master left you a note somewhere in your home folder. Find it, read it, and report the code inside.","learn":["pwd","ls","cat","submit"],"setup":[{"file":"~/welcome.txt","content":"Welcome to the Night Watch, rookie.\nEvery watch post has a secret code. Yours is:\n\n    NIMBUS{h3ll0_harb0r}\n\nReport it with:  submit NIMBUS{h3ll0_harb0r}\n"}],"objectives":[{"text":"Report the code from the note","type":"answer","value":"NIMBUS{h3ll0_harb0r}"}],"hints":["Type `pwd` to see which folder you are in. `~` means your home folder.","Type `ls` to list the files here.","Read a file with `cat welcome.txt`, then `submit` the code."],"debrief":"pwd, ls and cat are the first three commands of every investigation. Attackers and defenders both start by looking around."},{"id":2,"chapter":"docks","title":"Hidden cargo","xp":60,"story":"A crate in the cargo folder doesn't match the manifest. Smugglers like to hide things in plain sight. Find the stowaway file and report its code.","learn":["cd","ls -a"],"setup":[{"dir":"~/cargo"},{"file":"~/cargo/manifest.txt","content":"Crate 14: rope\nCrate 15: lanterns\nCrate 16: ???\nNothing to see here. Look closer.\n"},{"file":"~/cargo/crate14.txt","content":"rope, 40 meters\n"},{"file":"~/cargo/.stowaway","content":"You found me. Code: NIMBUS{d0t_f1les_h1de}\n"}],"objectives":[{"text":"Report the stowaway's code","type":"answer","value":"NIMBUS{d0t_f1les_h1de}"}],"hints":["Move into the folder with `cd cargo`.","Files whose names start with a dot are hidden. `ls -a` shows all files.","`cat .stowaway`, then submit the code. `cd ..` goes back up one folder."],"debrief":"Malware often hides in dot-files and dot-folders like ~/.cache or /tmp/.x. Always use ls -a when hunting."},{"id":3,"chapter":"docks","title":"Build your kit","xp":60,"story":"Every watchkeeper keeps a kit. Make a folder called kit in your home folder, and an empty log file inside it called log.txt.","learn":["mkdir","touch"],"setup":[],"objectives":[{"text":"Create the folder ~/kit","type":"exists","path":"~/kit","kind":"dir"},{"text":"Create the file ~/kit/log.txt","type":"exists","path":"~/kit/log.txt","kind":"file"}],"hints":["`cd ~` takes you home from anywhere.","`mkdir kit` makes a folder.","`touch kit/log.txt` makes an empty file."],"debrief":"Investigators keep notes as they work. Real incident responders log every command and finding with a timestamp."},{"id":4,"chapter":"docks","title":"Log your watch","xp":70,"story":"The harbor master wants proof you're awake. Write the words on duty into ~/kit/log.txt. Then add a second line saying all clear.","learn":["echo",">",">>"],"setup":[{"dir":"~/kit"},{"file":"~/kit/log.txt","content":"","keep":true}],"objectives":[{"text":"Write \"on duty\" into ~/kit/log.txt","type":"contains","path":"~/kit/log.txt","match":"on duty"},{"text":"Add \"all clear\" as another line","type":"contains","path":"~/kit/log.txt","match":"all clear"}],"hints":["`echo \"on duty\"` prints text to the screen.","`>` sends output into a file, replacing what was there: `echo \"on duty\" > ~/kit/log.txt`","`>>` adds to the end instead: `echo \"all clear\" >> ~/kit/log.txt`. Check with `cat ~/kit/log.txt`."],"debrief":"> overwrites, >> appends. Mixing them up is how people wipe log files by accident. Attackers do it on purpose to cover tracks."},{"id":5,"chapter":"docks","title":"Sort the crates","xp":80,"story":"A shipment landed in /srv/dock/inbound. Copy the report into your kit, and throw the junk file overboard.","learn":["cp","mv","rm"],"setup":[{"dir":"/srv/dock","owner":"rookie"},{"dir":"/srv/dock/inbound","owner":"rookie"},{"file":"/srv/dock/inbound/report.txt","owner":"rookie","content":"Shipment 0457\nFrom: Eastern Relay\nContents: 12 crates, sealed\nStatus: cleared\n"},{"file":"/srv/dock/inbound/junk.tmp","owner":"rookie","content":"zzzzzzzzzzzzzzzz\n"},{"dir":"~/kit"}],"objectives":[{"text":"Copy report.txt into ~/kit","type":"exists","path":"~/kit/report.txt","kind":"file"},{"text":"Delete junk.tmp","type":"absent","path":"/srv/dock/inbound/junk.tmp"}],"hints":["Look first: `ls /srv/dock/inbound`","`cp source destination` copies: `cp /srv/dock/inbound/report.txt ~/kit/`","`rm file` deletes for good. There is no recycle bin in Linux: `rm /srv/dock/inbound/junk.tmp`"],"debrief":"Responders copy evidence before touching it. Never work on the original: copy first, then analyse the copy."},{"id":6,"chapter":"lighthouse","title":"Who knocked?","xp":100,"story":"Someone tried to get into the lighthouse last night. The login log is /var/log/nimbus-auth.log. How many failed password attempts were there, and which IP address tried the most?","learn":["grep","grep -c","|","wc -l"],"setup":[{"file":"/var/log/nimbus-auth.log","mode":"644","content":"Dec 17 01:58:12 lighthouse sshd[702]: Accepted publickey for keeper from 192.0.2.10 port 40122\nDec 17 02:11:04 lighthouse sshd[811]: Failed password for admin from 203.0.113.45 port 51122\nDec 17 02:11:07 lighthouse sshd[812]: Failed password for admin from 203.0.113.45 port 51130\nDec 17 02:11:09 lighthouse sshd[813]: Failed password for root from 203.0.113.45 port 51139\nDec 17 02:11:12 lighthouse sshd[814]: Failed password for root from 203.0.113.45 port 51144\nDec 17 02:12:40 lighthouse sshd[820]: Failed password for keeper from 198.51.100.7 port 60211\nDec 17 02:13:01 lighthouse CRON[825]: (root) CMD (run-parts /etc/cron.hourly)\nDec 17 02:14:22 lighthouse sshd[830]: Failed password for test from 203.0.113.45 port 51201\nDec 17 02:14:25 lighthouse sshd[831]: Failed password for guest from 203.0.113.45 port 51207\nDec 17 02:15:50 lighthouse sshd[840]: Failed password for keeper from 198.51.100.7 port 60290\nDec 17 02:16:33 lighthouse sshd[845]: Failed password for oracle from 203.0.113.45 port 51260\nDec 17 02:20:02 lighthouse sshd[850]: Connection closed by 198.51.100.7 port 60301\nDec 17 02:31:47 lighthouse sshd[861]: Failed password for keeper from 198.51.100.7 port 60388\nDec 17 03:02:10 lighthouse sshd[870]: Accepted publickey for keeper from 192.0.2.10 port 40501\n"}],"objectives":[{"text":"Report the number of failed password attempts","type":"answer","value":"10"},{"text":"Report the IP address with the most failures","type":"answer","value":"203.0.113.45"}],"hints":["`grep \"Failed password\" /var/log/nimbus-auth.log` shows only matching lines.","`grep -c` counts matches instead of printing them. Or pipe into wc: `grep \"Failed\" file | wc -l`","Count by IP: `grep \"Failed\" /var/log/nimbus-auth.log | grep -c 203.0.113.45`"],"debrief":"This is brute-force detection, a core SOC skill. Real logs live in /var/log/auth.log (Ubuntu) or /var/log/secure (RHEL). Tools like fail2ban block IPs that do this."},{"id":7,"chapter":"lighthouse","title":"Lost keys","xp":100,"story":"The lighthouse key file is buried somewhere deep inside /srv/vault. Too many folders to search by hand. Find the file ending in .key and report the code inside.","learn":["find","-name","-type"],"setup":[{"dir":"/srv/vault"},{"dir":"/srv/vault/archive"},{"dir":"/srv/vault/archive/2024"},{"dir":"/srv/vault/archive/2025"},{"dir":"/srv/vault/archive/2025/q3"},{"dir":"/srv/vault/archive/2025/q3/misc"},{"dir":"/srv/vault/tools"},{"file":"/srv/vault/archive/2024/notes.txt","content":"nothing here\n"},{"file":"/srv/vault/archive/2025/q3/inventory.csv","content":"item,count\nrope,4\nlamp,9\n"},{"file":"/srv/vault/tools/readme.md","content":"# tools\nKeys are never stored here.\n"},{"file":"/srv/vault/archive/2025/q3/misc/lighthouse.key","content":"LIGHTHOUSE MASTER KEY\nNIMBUS{f0und_w1th_f1nd}\n"}],"objectives":[{"text":"Report the code inside the .key file","type":"answer","value":"NIMBUS{f0und_w1th_f1nd}"}],"hints":["`find /srv/vault` lists everything under a folder, however deep.","Filter by name with a wildcard: `find /srv/vault -name \"*.key\"`","`cat` the path that find printed, then submit."],"debrief":"Attackers run find / -name \"*.key\" or \"*.pem\" to hunt for private keys. Defenders run it first to find keys left lying around."},{"id":8,"chapter":"lighthouse","title":"Lock the key","xp":110,"story":"Your SSH private key at ~/.ssh/id_rsa can be read by anyone on the system. SSH will refuse to use a key that open. Lock it so only you can read and write it.","learn":["ls -l","chmod","rwx"],"setup":[{"dir":"~/.ssh","mode":"700"},{"file":"~/.ssh/id_rsa","mode":"644","content":"-----BEGIN OPENSSH PRIVATE KEY-----\n(training key, not a real key)\n-----END OPENSSH PRIVATE KEY-----\n"},{"file":"~/.ssh/id_rsa.pub","mode":"644","content":"ssh-ed25519 AAAAtrainingkey rookie@lighthouse\n"}],"objectives":[{"text":"Set ~/.ssh/id_rsa to mode 600 (rw-------)","type":"mode","path":"~/.ssh/id_rsa","mode":"600"}],"hints":["`ls -l ~/.ssh` shows permissions like -rw-r--r--: owner, group, others.","Numbers: read=4, write=2, execute=1. Owner rw = 6, group none = 0, others none = 0.","`chmod 600 ~/.ssh/id_rsa`, then check with `ls -l ~/.ssh`."],"debrief":"Wrong permissions on keys and config files are one of the most common findings in security audits, on Linux and in cloud storage alike."},{"id":9,"chapter":"lighthouse","title":"Wake the beacon","xp":120,"story":"The beacon script ~/beacon.sh won't run. Linux won't run a file as a program unless it is marked executable. Fix it, run it, and report the code it prints.","learn":["chmod +x","./script"],"setup":[{"file":"~/beacon.sh","mode":"644","content":"#!/bin/bash\n# Port Nimbus beacon\necho \"Beacon is lit. The harbor is safe tonight.\"\necho \"Code: NIMBUS{x_marks_the_run}\"\n"}],"objectives":[{"text":"Make ~/beacon.sh executable","type":"exec","path":"~/beacon.sh"},{"text":"Run it and report its code","type":"answer","value":"NIMBUS{x_marks_the_run}"}],"hints":["Try `./beacon.sh` from your home folder. Read the error.","`chmod +x beacon.sh` adds the execute permission. `ls -l` should now show an x.","Run it with `./beacon.sh`, then submit the code."],"debrief":"chmod +x on a file downloaded from the internet is a classic step in an attack. Checking what a script does before running it is a classic defence: cat it first."},{"id":10,"chapter":"lighthouse","title":"Intruder in the lighthouse","xp":200,"boss":true,"story":"Boss mission. The brute-force attacker got in. They left three things: a secret account with root powers, a crypto-miner in a hidden folder under /tmp, and a password file anyone can read. Find the account, kill the miner, lock the passwords.","learn":["/etc/passwd","sudo","rm","chmod"],"setup":[{"append":"/etc/passwd","line":"svc-backup:x:0:0:backup service:/root:/bin/bash"},{"chmod":"/etc/shadow","mode":"666"},{"dir":"/tmp/.cache","owner":"root","mode":"755"},{"file":"/tmp/.cache/miner.sh","owner":"root","mode":"755","content":"#!/bin/bash\n# definitely not a crypto miner\necho \"mining... sending coins to attacker wallet\"\n"}],"objectives":[{"text":"Report the secret account that has root's user ID (0)","type":"answer","value":"svc-backup"},{"text":"Delete /tmp/.cache/miner.sh","type":"absent","path":"/tmp/.cache/miner.sh"},{"text":"Set /etc/shadow back to mode 640","type":"mode","path":"/etc/shadow","mode":"640"}],"hints":["`cat /etc/passwd`. Each line is name:x:UID:GID:... The third field is the user ID. Only root should have 0.","`ls -la /tmp` shows hidden folders. The miner belongs to root, so deleting it needs `sudo rm ...`.","`ls -l /etc/shadow` shows -rw-rw-rw-. Fix it with `sudo chmod 640 /etc/shadow`."],"debrief":"A UID-0 backdoor account, a miner in /tmp and loosened file permissions are real, common signs of compromise. You just did a mini incident response. In real life you would also lock the account, find how they got in and rotate every password."},{"id":11,"chapter":"tower","title":"Your own address","xp":100,"story":"The Signal Tower talks to ships by address. Before you can talk to anyone, learn your own. Every Linux machine has a special address that always means \"me\".","learn":["ip addr","hostname -I","/etc/hosts"],"setup":[],"objectives":[{"text":"Report the name of the loopback interface (the one that means \"me\")","type":"answer","value":"lo"},{"text":"Report the IP address that localhost points to","type":"answer","value":"127.0.0.1"}],"hints":["`ip addr` lists the network interfaces. One of them has a very short name.","`cat /etc/hosts` shows names and the addresses they point to. Find localhost.","The loopback interface is `lo`. Submit `lo`, then submit the address next to localhost."],"debrief":"127.0.0.1 (localhost) always means this same machine. A service that listens only on 127.0.0.1 cannot be reached from outside: a common, simple safety setting on servers."},{"id":12,"chapter":"tower","title":"Name to number","xp":110,"story":"Ships ask for places by name, but computers only understand numbers. The harbor keeps a private phone book in /etc/hosts. Find the vault's address, then add the new tower to the book.","learn":["/etc/hosts","getent hosts","tee","sudo tee -a"],"setup":[{"append":"/etc/hosts","line":"10.13.37.10 vault.nimbus.local"},{"append":"/etc/hosts","line":"10.13.37.20 beacon.nimbus.local"}],"objectives":[{"text":"Report the address of vault.nimbus.local","type":"answer","value":"10.13.37.10"},{"text":"Add tower.nimbus.local at 10.13.37.30 to /etc/hosts","type":"matches","path":"/etc/hosts","pattern":"^\\s*10\\.13\\.37\\.30\\s+(\\S+\\s+)*tower\\.nimbus\\.local\\b"}],"hints":["`cat /etc/hosts` or `getent hosts vault.nimbus.local`","Only root can change /etc/hosts. `sudo echo ... >> /etc/hosts` fails: the >> is done by YOUR shell, not by sudo. Try it and see.","tee writes what it receives into a file, and sudo can run tee: `echo \"10.13.37.30 tower.nimbus.local\" | sudo tee -a /etc/hosts`"],"debrief":"Attackers edit /etc/hosts to send people to a fake site that uses the real name, like a fake bank. Checking /etc/hosts is a normal step when investigating a hacked machine."},{"id":13,"chapter":"tower","title":"Who's listening?","xp":120,"story":"Programs wait for visitors behind numbered doors called ports. The tower runs a web service behind one of them. Find the listening ports, then fetch the message the web service is guarding.","learn":["ss -tln","curl","port"],"setup":[{"dir":"/srv/tower-web"},{"file":"/srv/tower-web/index.html","content":"\u003ch1>Signal Tower\u003c/h1>\n\u003cp>All ships: the message is in message.txt\u003c/p>\n"},{"file":"/srv/tower-web/message.txt","content":"Tower message: NIMBUS{p0rt_8080_0p3n}\n"},{"service":{"port":8080,"kind":"http","dir":"/srv/tower-web","user":"www-data"}},{"service":{"port":2222,"kind":"banner","banner":"SSH-2.0-NimbusGate_1.0","user":"root"}}],"objectives":[{"text":"Report the port number of the web service","type":"answer","value":"8080"},{"text":"Fetch message.txt from the web service and report its code","type":"answer","value":"NIMBUS{p0rt_8080_0p3n}"}],"hints":["`ss -tln` lists listening TCP ports: t = TCP, l = listening, n = show numbers.","Web services often use port 80, 443 or 8080. Try `curl localhost:8080`","`curl localhost:8080/message.txt`"],"debrief":"Every open port is a door someone could knock on. Security teams list open ports regularly and close any that should not be there. That is called reducing the attack surface."},{"id":14,"chapter":"tower","title":"Scan the harbor","xp":130,"story":"Someone reported a strange signal coming from the tower. Scan your own machine with nmap. One open port does not belong. Find it, connect to it, and report what it says.","learn":["nmap","nmap -p-","nc"],"setup":[{"dir":"/var/tmp/.sys","owner":"root","mode":"755"},{"file":"/var/tmp/.sys/updater.py","owner":"root","mode":"755","content":"#!/usr/bin/env python3\n# system updater (definitely not a backdoor)\nimport socket\ns = socket.socket()\ns.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)\ns.bind((\"127.0.0.1\", 31337))\ns.listen(5)\nwhile True:\n    c, _ = s.accept()\n    c.sendall(b\"harbor-c2 ready. agent id NIMBUS{unw3lc0me_l1st3ner}\\n\")\n    c.close()\n"},{"service":{"port":31337,"kind":"script","script":"/var/tmp/.sys/updater.py","user":"root","watchdog":true}}],"objectives":[{"text":"Report the port that does not belong","type":"answer","value":"31337"},{"text":"Connect to it and report the code it sends","type":"answer","value":"NIMBUS{unw3lc0me_l1st3ner}"}],"hints":["`nmap localhost` knocks on the 1000 most common ports. `nmap -p- localhost` checks all 65535.","Ports 2222 and 8080 are ours from the last mission. Which open port is new?","`nc localhost 31337` connects and prints what the service says. nc then waits for you to type: press Ctrl+C to leave."],"debrief":"Scanning someone else's computer without permission can be illegal. Scan only machines you own or have written permission to test. Defenders scan their own systems to find surprises like this one."},{"id":15,"chapter":"tower","title":"Silence the signal","xp":250,"boss":true,"story":"Boss mission. The strange listener is a backdoor: it lets an attacker control the tower. Find the program behind it, delete that program, and stop it for good. Careful: something keeps bringing it back.","learn":["ps aux","sudo ss -tlnp","kill","persistence"],"setup":[{"dir":"/var/tmp/.sys","owner":"root","mode":"755"},{"file":"/var/tmp/.sys/updater.py","owner":"root","mode":"755","content":"#!/usr/bin/env python3\n# system updater (definitely not a backdoor)\nimport socket\ns = socket.socket()\ns.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)\ns.bind((\"127.0.0.1\", 31337))\ns.listen(5)\nwhile True:\n    c, _ = s.accept()\n    c.sendall(b\"harbor-c2 ready. agent id NIMBUS{unw3lc0me_l1st3ner}\\n\")\n    c.close()\n","keep":true},{"service":{"port":31337,"kind":"script","script":"/var/tmp/.sys/updater.py","user":"root","watchdog":true}}],"objectives":[{"text":"Report the full path of the backdoor program","type":"answer","value":"/var/tmp/.sys/updater.py"},{"text":"Delete the backdoor program file","type":"absent","path":"/var/tmp/.sys/updater.py"},{"text":"Make sure nothing listens on port 31337","type":"port_closed","port":31337}],"hints":["`sudo ss -tlnp` shows which program owns each port (sudo lets you see other users' programs). `ps aux | grep python` works too.","If you kill it first, it comes back: a watchdog restarts it while the file exists. That is called persistence. Delete the file first: `sudo rm /var/tmp/.sys/updater.py`","Then stop the running copy: `sudo kill \u003cPID>`, using the PID number from ps. Check with `ss -tln`."],"debrief":"Malware keeps itself alive with a watchdog, a scheduled job or a startup service: that is persistence. Real responders remove the persistence first, then stop the process, then hunt for how the attacker got in."}],"lessons":{"1":{"title":"Talking to a computer","scenes":[{"say":"A computer is like a huge library. Linux is the librarian: it keeps every file on the right shelf and runs every program. Most cloud servers on the internet run Linux.","see":{"type":"concept","art":"os"}},{"say":"Servers have no mouse and no screen with icons. Instead you type commands in a terminal. It's like texting the computer, and it texts back.","see":{"type":"term","lines":[["$","whoami"],["o","rookie"],["$","hostname"],["o","lighthouse"]]},"try":"whoami"},{"say":"pwd means \"Where am I?\". Files live in folders inside folders, like a tree. pwd tells you which branch you're standing on.","see":{"type":"tree","nodes":["/","/etc","/home","/home/rookie","/home/rookie/welcome.txt","/tmp"],"walk":["/","/home","/home/rookie"]},"try":"pwd"},{"say":"ls means \"What's here?\". cat means \"Read it to me\". Those two, plus pwd, are how every investigation starts.","see":{"type":"term","lines":[["$","ls"],["o","welcome.txt"],["$","cat welcome.txt"],["o","Welcome to the Night Watch, rookie."]]},"try":"cat welcome.txt"}],"quiz":{"q":"You want to see what's written inside notes.txt. Which command?","options":["ls notes.txt","cat notes.txt","pwd notes.txt"],"answer":1,"why":"cat prints what's inside a file. ls only lists names, pwd only shows where you are."}},"2":{"title":"Folders, paths and secret files","scenes":[{"say":"Folders sit inside folders, like boxes inside boxes. The biggest box, holding everything, is called / (say it \"root\"). A path is the list of boxes you open to reach something: /home/rookie/cargo.","see":{"type":"tree","nodes":["/","/etc","/home","/home/rookie","/home/rookie/cargo","/home/rookie/cargo/manifest.txt","/srv","/tmp"]}},{"say":"cd means \"walk into this folder\". cd .. means \"step back out one folder\". The squiggle ~ is a shortcut for your home folder.","see":{"type":"tree","nodes":["/","/home","/home/rookie","/home/rookie/cargo","/home/rookie/cargo/manifest.txt"],"walk":["/home/rookie","/home/rookie/cargo","/home/rookie"],"cmds":["cd ~","cd cargo","cd .."]},"try":"cd cargo"},{"say":"A file whose name starts with a dot is hidden. Plain ls skips it. ls -a shows ALL files, even the hiding ones.","see":{"type":"tree","nodes":["/home/rookie/cargo","/home/rookie/cargo/crate14.txt","/home/rookie/cargo/manifest.txt","/home/rookie/cargo/.stowaway"],"reveal":true},"try":"ls -a"},{"say":"Watch the difference. Hackers love hiding files with a dot, so security people always use ls -a.","see":{"type":"term","lines":[["$","ls"],["o","crate14.txt  manifest.txt"],["$","ls -a"],["o",".  ..  .stowaway  crate14.txt  manifest.txt"]]}}],"quiz":{"q":"Which file will plain ls NOT show?","options":["notes.txt",".secret","report.log"],"answer":1,"why":"Names starting with a dot are hidden. You need ls -a to see them."}},"3":{"title":"Making folders and files","scenes":[{"say":"mkdir means \"make directory\". Directory is the grown-up word for folder. It makes a new empty box.","see":{"type":"files","action":"mkdir","from":"home","file":"kit"},"try":"mkdir kit"},{"say":"touch makes a new empty file, like putting a blank page into the box.","see":{"type":"files","action":"touch","from":"kit","file":"log.txt"},"try":"touch kit/log.txt"},{"say":"Then use ls to check your work. Checking is a good habit: computers do exactly what you type, not what you meant.","see":{"type":"term","lines":[["$","mkdir kit"],["$","touch kit/log.txt"],["$","ls kit"],["o","log.txt"]]}}],"quiz":{"q":"You need a new folder called photos. Which command?","options":["touch photos","mkdir photos","cat photos"],"answer":1,"why":"mkdir makes folders. touch makes empty files."}},"4":{"title":"Writing into files","scenes":[{"say":"echo is a parrot. Whatever you tell it, it says back on the screen.","see":{"type":"term","lines":[["$","echo hello harbor"],["o","hello harbor"]]},"try":"echo hello"},{"say":"The arrow > grabs what echo says and pours it into a file. Careful: > empties the file first! Everything that was there is gone.","see":{"type":"page","mode":">","before":["old note 1","old note 2"],"add":"on duty","file":"log.txt"}},{"say":"Two arrows >> are gentler. They add your words to the end, and the old words stay.","see":{"type":"page","mode":">>","before":["on duty"],"add":"all clear","file":"log.txt"}},{"say":"Remember it like this: one arrow wipes, two arrows add. A hacker trying to hide can use > to wipe a log file clean.","see":{"type":"list","items":[["ok","echo \"hi\" > file   wipes, then writes"],["ok","echo \"hi\" >> file  adds to the end"],["warn","Mixing them up can erase a log by accident"]]}}],"quiz":{"q":"Your log has 5 lines. You want a 6th line and keep the first 5.","options":[">",">>","echo only"],"answer":1,"why":">> appends. > would wipe the 5 lines first."}},"5":{"title":"Copy, move and delete","scenes":[{"say":"cp is a photocopier. The original stays where it was, and a copy appears in the new place.","see":{"type":"files","action":"copy","from":"inbound","to":"kit","file":"report.txt"},"try":"cp report.txt ~/kit/"},{"say":"mv is a moving truck. The file leaves its old home and arrives in the new one. mv can also rename a file.","see":{"type":"files","action":"move","from":"inbound","to":"kit","file":"report.txt"},"try":"mv old.txt new.txt"},{"say":"rm is a shredder. There is NO recycle bin in Linux. Once it's gone, it's gone. Read your command twice before pressing Enter.","see":{"type":"files","action":"delete","from":"inbound","file":"junk.tmp"},"try":"rm junk.tmp"},{"say":"Detectives never touch the original evidence. They copy it first and study the copy. Cyber investigators do the same.","see":{"type":"list","items":[["ok","cp: copy evidence to a safe place"],["ok","Study the copy, not the original"],["warn","rm on evidence = evidence lost forever"]]}}],"quiz":{"q":"You find a file a hacker left behind. What do you do first?","options":["rm it right away","cp it somewhere safe","rename it with mv"],"answer":1,"why":"Keep a copy as evidence first. Then you can clean up."}},"6":{"title":"Logs, grep and pipes","scenes":[{"say":"A log is a diary the computer writes by itself. Every time someone tries to log in, it writes a line: the time, the name they tried, and their address.","see":{"type":"concept","art":"log"}},{"say":"An IP address is like a house address for a computer, for example 203.0.113.45. It tells you where the knocking came from.","see":{"type":"list","items":[["ok","192.0.2.10   Accepted  (a friend with a key)"],["warn","203.0.113.45 Failed    (wrong password)"],["warn","203.0.113.45 Failed    (wrong again!)"]]}},{"say":"grep is a highlighter. It reads the whole file and keeps only the lines with your word in them.","see":{"type":"pipe","input":["02:11 Failed admin 203.0.113.45","02:13 CRON hourly job","02:12 Failed keeper 198.51.100.7","01:58 Accepted keeper 192.0.2.10","02:14 Failed test 203.0.113.45"],"stages":[{"label":"grep Failed","keep":"Failed"}]},"try":"grep Failed /var/log/nimbus-auth.log"},{"say":"The pipe | is a conveyor belt. What one command makes rides into the next one. wc -l counts lines at the end of the belt.","see":{"type":"pipe","input":["02:11 Failed admin 203.0.113.45","02:13 CRON hourly job","02:12 Failed keeper 198.51.100.7","01:58 Accepted keeper 192.0.2.10","02:14 Failed test 203.0.113.45"],"stages":[{"label":"grep Failed","keep":"Failed"},{"label":"wc -l","count":true}]},"try":"grep Failed file | wc -l"},{"say":"Lots of wrong passwords from one address, very fast, is not a person who forgot. It's a robot guessing passwords. This is called a brute-force attack.","see":{"type":"list","items":[["warn","Many Failed lines"],["warn","Same IP address"],["warn","Seconds apart"],["ok","= brute-force attack: block that IP"]]}}],"quiz":{"q":"200 failed logins from one IP in one minute most likely means…","options":["Someone forgot their password","A robot is guessing passwords","The server is broken"],"answer":1,"why":"No human types 200 passwords a minute. That's an automated brute-force attack."}},"7":{"title":"Finding lost things","scenes":[{"say":"find is a metal detector. It walks through a folder, every folder inside it, and every folder inside those, looking for what you asked.","see":{"type":"tree","nodes":["/srv/vault","/srv/vault/archive","/srv/vault/archive/2024","/srv/vault/archive/2024/notes.txt","/srv/vault/archive/2025","/srv/vault/archive/2025/q3","/srv/vault/archive/2025/q3/inventory.csv","/srv/vault/archive/2025/q3/misc","/srv/vault/archive/2025/q3/misc/lighthouse.key","/srv/vault/tools","/srv/vault/tools/readme.md"],"scan":true,"found":"/srv/vault/archive/2025/q3/misc/lighthouse.key"},"try":"find /srv/vault -name \"*.key\""},{"say":"The star * is a wildcard. It means \"anything at all\". So *.key means \"any name that ends with .key\".","see":{"type":"list","items":[["ok","*.key   matches lighthouse.key, door.key"],["ok","*.txt   matches notes.txt, log.txt"],["warn","*.key does NOT match key.txt"]]}},{"say":"find prints the full path. Copy it, and cat it to read the file.","see":{"type":"term","lines":[["$","find /srv/vault -name \"*.key\""],["o","/srv/vault/archive/2025/q3/misc/lighthouse.key"]]}},{"say":"Attackers hunt for key files to steal. Defenders run the same search first, and lock or remove keys left lying around.","see":{"type":"concept","art":"key"}}],"quiz":{"q":"Which names does *.txt match?","options":["Only a file named txt","Any name ending in .txt","Every file"],"answer":1,"why":"* means anything, then .txt must be at the end."}},"8":{"title":"Permissions: who can do what","scenes":[{"say":"Every file has a lock with three groups of people: You (the owner), your group (your team), and everyone else.","see":{"type":"perm","start":"000"}},{"say":"Each group can have three powers: read (look at it), write (change it), and run (x, start it like a program).","see":{"type":"perm","start":"000","target":"644"}},{"say":"Powers are numbers. Read is 4, write is 2, run is 1. Add them up! Read + write = 6. So 600 means: you read and write, nobody else gets anything.","see":{"type":"perm","start":"644","target":"600"},"try":"chmod 600 ~/.ssh/id_rsa"},{"say":"Your turn. Tap the boxes to give and take powers. Try to make 640: you read and write, your group reads, everyone else gets nothing.","see":{"type":"perm","start":"644","goal":"640","interactive":true}}],"quiz":{"q":"chmod 600 secret.txt means…","options":["Everyone can read it","Only the owner can read and write it","Nobody can open it"],"answer":1,"why":"6 = read + write for the owner. 0 and 0 = nothing for group and everyone else."}},"9":{"title":"Scripts: recipes for the computer","scenes":[{"say":"A script is a recipe: a list of commands written in a file. The computer follows the steps from top to bottom, like a robot chef.","see":{"type":"concept","art":"robot"}},{"say":"But Linux won't run a file unless it has the run power (x). chmod +x gives it.","see":{"type":"perm","start":"644","target":"755"},"try":"chmod +x beacon.sh"},{"say":"./ means \"the file right here in this folder\". Watch: without x it is refused, with x it runs.","see":{"type":"term","lines":[["$","./beacon.sh"],["e","bash: ./beacon.sh: Permission denied"],["$","chmod +x beacon.sh"],["$","./beacon.sh"],["o","Beacon is lit. The harbor is safe tonight."]]}},{"say":"Bad people trick others into running scripts. Before you run any script from the internet, read it first with cat.","see":{"type":"list","items":[["ok","cat script.sh   read the recipe first"],["ok","Understand every line"],["warn","Never run unknown scripts with sudo"]]}}],"quiz":{"q":"Before running a script you downloaded, you should…","options":["Run it fast with sudo","Read it with cat first","chmod 777 it"],"answer":1,"why":"Reading it first shows you what it will do. A script can delete or steal things."}},"10":{"title":"Root, sudo and spotting intruders","scenes":[{"say":"root is the boss account. It has a master key that opens every door. Its user number (ID) is 0.","see":{"type":"concept","art":"key"}},{"say":"sudo means \"let me borrow the master key for just this one command\". Use it carefully: with the master key, mistakes are big.","see":{"type":"term","lines":[["$","rm /tmp/.cache/miner.sh"],["e","rm: cannot remove '/tmp/.cache/miner.sh': Permission denied"],["$","sudo rm /tmp/.cache/miner.sh"],["o",""]]},"try":"sudo rm file"},{"say":"The file /etc/passwd lists every account and its ID. Only root should be number 0. Another 0 means someone made a secret boss account. That's an intruder!","see":{"type":"users","list":[["root",0],["daemon",1],["rookie",1000],["keeper",1001],["svc-backup",0]],"spot":"svc-backup"},"try":"cat /etc/passwd"},{"say":"Three signs of a break-in: strange accounts, programs hiding in /tmp, and locks made looser (permissions). Find them, fix them, then find how they got in.","see":{"type":"list","items":[["warn","A second account with ID 0"],["warn","A hidden program in /tmp/.cache"],["warn","/etc/shadow readable by everyone"],["ok","Fix: remove, lock, then investigate"]]}}],"quiz":{"q":"Which /etc/passwd line is suspicious?","options":["root:x:0:0:root:/root:/bin/bash","rookie:x:1000:1000::/home/rookie:/bin/bash","helper:x:0:0::/root:/bin/bash"],"answer":2,"why":"helper has ID 0, the boss ID. Only root should have it."}},"11":{"title":"Addresses: how computers find each other","scenes":[{"say":"Every house on a street has an address so the mail carrier can find it. Every computer on a network has an address too, called an IP address. It looks like four numbers with dots: 172.17.0.2","see":{"type":"concept","art":"street"}},{"say":"There is one magic address: 127.0.0.1, nicknamed localhost. It always means \"me, this same computer\". A letter sent there never leaves the house.","see":{"type":"concept","art":"loop"}},{"say":"ip addr shows your network cards, called interfaces. lo is the loopback one (localhost). eth0 is the one connected to the street.","see":{"type":"term","lines":[["$","ip addr"],["o","1: lo: \u003cLOOPBACK,UP>"],["o","    inet 127.0.0.1/8 scope host lo"],["o","2: eth0: \u003cBROADCAST,UP>"],["o","    inet 172.17.0.2/16 scope global eth0"]]},"try":"ip addr"},{"say":"Short version: hostname -I prints just your street address.","see":{"type":"term","lines":[["$","hostname -I"],["o","172.17.0.2"]]},"try":"hostname -I"}],"quiz":{"q":"You send a message to 127.0.0.1. Where does it go?","options":["To the internet","Back to your own computer","To the router"],"answer":1,"why":"127.0.0.1 (localhost) always means \"this computer\". It never leaves the machine."}},"12":{"title":"Names and numbers: the phone book","scenes":[{"say":"People remember names like vault.nimbus.local. Computers need numbers. So the computer looks the name up, like finding a friend in a phone book.","see":{"type":"lookup","name":"vault.nimbus.local","book":[["127.0.0.1","localhost"],["10.13.37.10","vault.nimbus.local"],["10.13.37.20","beacon.nimbus.local"]]}},{"say":"The first phone book a Linux computer checks is the file /etc/hosts. If the name is not there, it asks a DNS server: a giant phone book for the whole internet.","see":{"type":"list","items":[["ok","1. Look in /etc/hosts (your own little book)"],["ok","2. Ask DNS (the internet's big book)"],["ok","3. Use the number it finds"]]}},{"say":"Changing /etc/hosts needs root. But sudo echo \"...\" >> /etc/hosts fails! The >> belongs to YOUR shell, which is not root. sudo only powered up echo.","see":{"type":"term","lines":[["$","sudo echo \"10.13.37.30 tower.nimbus.local\" >> /etc/hosts"],["e","bash: /etc/hosts: Permission denied"]]}},{"say":"tee is a T-shaped pipe: it takes text in and writes it to a file. Put sudo on tee, and the writing is done as root. -a means add to the end.","see":{"type":"term","lines":[["$","echo \"10.13.37.30 tower.nimbus.local\" | sudo tee -a /etc/hosts"],["o","10.13.37.30 tower.nimbus.local"]]},"try":"echo \"...\" | sudo tee -a /etc/hosts"},{"say":"A hacker who changes your phone book can send you to a fake website that uses the real name. That is why investigators always check /etc/hosts.","see":{"type":"lookup","name":"bank.example","book":[["127.0.0.1","localhost"],["203.0.113.66","bank.example"]],"evil":true}}],"quiz":{"q":"Why does sudo echo \"x\" >> /etc/hosts fail?","options":["echo is broken","The >> is done by your normal shell, not by root","/etc/hosts does not exist"],"answer":1,"why":"sudo only powers up the echo command. The >> redirect is done by your own shell first, which is not root. Use sudo tee -a instead."}},"13":{"title":"Ports: doors with numbers","scenes":[{"say":"If an IP address is a building, ports are its doors. Each door has a number from 1 to 65535. A program waits behind a door for visitors.","see":{"type":"doors","doors":[[22,"ssh"],[80,"web"],[443,"secure web"],[3306,"database"]],"open":[]}},{"say":"Some doors are famous: 22 is SSH (remote login), 80 is web, 443 is secure web (https). 8080 is a popular extra web door.","see":{"type":"doors","doors":[[22,"ssh"],[80,"web"],[443,"https"],[8080,"web (extra)"]],"open":[22,80,443,8080]}},{"say":"ss -tln lists the doors that are open and waiting on your computer. t = TCP, l = listening, n = show numbers.","see":{"type":"term","lines":[["$","ss -tln"],["o","State   Local Address:Port"],["o","LISTEN  127.0.0.1:2222"],["o","LISTEN  127.0.0.1:8080"]]},"try":"ss -tln"},{"say":"curl knocks on a web door and shows what comes back. localhost:8080 means \"this computer, door 8080\".","see":{"type":"term","lines":[["$","curl localhost:8080"],["o","\u003ch1>Signal Tower\u003c/h1>"],["o","\u003cp>All ships: the message is in message.txt\u003c/p>"]]},"try":"curl localhost:8080/message.txt"}],"quiz":{"q":"What does localhost:8080 mean?","options":["Website number 8080 on the internet","Door 8080 on this same computer","8080 computers"],"answer":1,"why":"localhost is this computer, and 8080 is the port (door) number."}},"14":{"title":"Scanning: knocking on every door","scenes":[{"say":"nmap is a door-knocker. It knocks on many doors very fast and writes down which ones open.","see":{"type":"doors","doors":[[22,""],[80,""],[2222,"ssh?"],[8080,"web"],[31337,"???"]],"open":[2222,8080,31337],"scan":true,"spot":31337},"try":"nmap localhost"},{"say":"Normally nmap knocks on the 1000 most common doors. nmap -p- knocks on all 65535, so nothing can hide on a weird number.","see":{"type":"term","lines":[["$","nmap -p- localhost"],["o","PORT      STATE SERVICE"],["o","2222/tcp  open  EtherNetIP-1"],["o","8080/tcp  open  http-proxy"],["o","31337/tcp open  Elite"]]}},{"say":"nc (netcat) opens a door and lets you hear what the program behind it says. Many programs say hello with a little banner. nc then waits for you to talk back: press Ctrl+C to hang up.","see":{"type":"term","lines":[["$","nc localhost 2222"],["o","SSH-2.0-NimbusGate_1.0"]]},"try":"nc localhost 31337"},{"say":"Important rule: knocking on doors of computers you do not own, without permission, can be against the law. Practice only on your own machines and labs like this one.","see":{"type":"list","items":[["ok","Your own computer or lab"],["ok","Written permission from the owner"],["warn","Anyone else's computer = not allowed"]]}}],"quiz":{"q":"Is it OK to nmap your school's or a company's server for practice?","options":["Yes, scanning is harmless","Only with written permission from the owner","Yes, if you do it at night"],"answer":1,"why":"Scanning other people's systems without permission can be illegal. Get written permission, or practice in your own lab."}},"15":{"title":"Processes and persistence","scenes":[{"say":"Every running program is a process with an ID number, called a PID. ps aux lists them all: who runs it, its PID, and the command.","see":{"type":"term","lines":[["$","ps aux | grep python"],["o","www-data 1201 python3 -m http.server 8080"],["o","root     1377 python3 /var/tmp/.sys/updater.py"]]},"try":"ps aux"},{"say":"sudo ss -tlnp shows which process is behind each open door. Now you know which program the strange signal comes from.","see":{"type":"term","lines":[["$","sudo ss -tlnp"],["o","LISTEN 127.0.0.1:31337 users:((\"python3\",pid=1377))"]]},"try":"sudo ss -tlnp"},{"say":"kill PID stops a process. But some bad programs have a guard dog (a watchdog) that starts them again. Staying alive like that is called persistence.","see":{"type":"concept","art":"watchdog"}},{"say":"So the order matters: first remove what brings it back (the file), then stop the running copy, then check the door is closed.","see":{"type":"list","items":[["ok","1. sudo rm the program file"],["ok","2. sudo kill the PID"],["ok","3. ss -tln: the door is gone"],["warn","Kill first = it comes back"]]}}],"quiz":{"q":"You kill a bad process and it comes back 1 second later. Why?","options":["kill is broken","Something restarts it (persistence)","The computer is too fast"],"answer":1,"why":"A watchdog, scheduled job or startup service brings it back. Remove that first, then kill the process."}}}};
+const DATA = {"version":1,"chapters":[{"id":"docks","title":"The Docks","about":"Move around a Linux system: files, folders, reading and writing."},{"id":"lighthouse","title":"The Lighthouse","about":"Defend a Linux box: logs, finding things, permissions, intruders."},{"id":"tower","title":"The Signal Tower","about":"Networking: addresses, names, ports, scanning, and silencing a backdoor."},{"id":"forge","title":"The Script Forge","about":"Bash scripting: variables, arguments, decisions, loops and automatic jobs."}],"upcoming":[{"title":"The Cloud Fleet","about":"AWS basics: IAM, S3, EC2, VPC (LocalStack or free tier)."},{"title":"The Storm","about":"Cloud security: IAM misconfigs, public buckets, CloudTrail, incident response."}],"missions":[{"id":1,"chapter":"docks","title":"First shift","xp":50,"story":"Your first night on the Port Nimbus Night Watch. The harbor master left you a note somewhere in your home folder. Find it, read it, and report the code inside.","learn":["pwd","ls","cat","submit"],"setup":[{"file":"~/welcome.txt","content":"Welcome to the Night Watch, rookie.\nEvery watch post has a secret code. Yours is:\n\n    NIMBUS{h3ll0_harb0r}\n\nReport it with:  submit NIMBUS{h3ll0_harb0r}\n"}],"objectives":[{"text":"Report the code from the note","type":"answer","value":"NIMBUS{h3ll0_harb0r}"}],"hints":["Type `pwd` to see which folder you are in. `~` means your home folder.","Type `ls` to list the files here.","Read a file with `cat welcome.txt`, then `submit` the code."],"debrief":"pwd, ls and cat are the first three commands of every investigation. Attackers and defenders both start by looking around."},{"id":2,"chapter":"docks","title":"Hidden cargo","xp":60,"story":"A crate in the cargo folder doesn't match the manifest. Smugglers like to hide things in plain sight. Find the stowaway file and report its code.","learn":["cd","ls -a"],"setup":[{"dir":"~/cargo"},{"file":"~/cargo/manifest.txt","content":"Crate 14: rope\nCrate 15: lanterns\nCrate 16: ???\nNothing to see here. Look closer.\n"},{"file":"~/cargo/crate14.txt","content":"rope, 40 meters\n"},{"file":"~/cargo/.stowaway","content":"You found me. Code: NIMBUS{d0t_f1les_h1de}\n"}],"objectives":[{"text":"Report the stowaway's code","type":"answer","value":"NIMBUS{d0t_f1les_h1de}"}],"hints":["Move into the folder with `cd cargo`.","Files whose names start with a dot are hidden. `ls -a` shows all files.","`cat .stowaway`, then submit the code. `cd ..` goes back up one folder."],"debrief":"Malware often hides in dot-files and dot-folders like ~/.cache or /tmp/.x. Always use ls -a when hunting."},{"id":3,"chapter":"docks","title":"Build your kit","xp":60,"story":"Every watchkeeper keeps a kit. Make a folder called kit in your home folder, and an empty log file inside it called log.txt.","learn":["mkdir","touch"],"setup":[],"objectives":[{"text":"Create the folder ~/kit","type":"exists","path":"~/kit","kind":"dir"},{"text":"Create the file ~/kit/log.txt","type":"exists","path":"~/kit/log.txt","kind":"file"}],"hints":["`cd ~` takes you home from anywhere.","`mkdir kit` makes a folder.","`touch kit/log.txt` makes an empty file."],"debrief":"Investigators keep notes as they work. Real incident responders log every command and finding with a timestamp."},{"id":4,"chapter":"docks","title":"Log your watch","xp":70,"story":"The harbor master wants proof you're awake. Write the words on duty into ~/kit/log.txt. Then add a second line saying all clear.","learn":["echo",">",">>"],"setup":[{"dir":"~/kit"},{"file":"~/kit/log.txt","content":"","keep":true}],"objectives":[{"text":"Write \"on duty\" into ~/kit/log.txt","type":"contains","path":"~/kit/log.txt","match":"on duty"},{"text":"Add \"all clear\" as another line","type":"contains","path":"~/kit/log.txt","match":"all clear"}],"hints":["`echo \"on duty\"` prints text to the screen.","`>` sends output into a file, replacing what was there: `echo \"on duty\" > ~/kit/log.txt`","`>>` adds to the end instead: `echo \"all clear\" >> ~/kit/log.txt`. Check with `cat ~/kit/log.txt`."],"debrief":"> overwrites, >> appends. Mixing them up is how people wipe log files by accident. Attackers do it on purpose to cover tracks."},{"id":5,"chapter":"docks","title":"Sort the crates","xp":80,"story":"A shipment landed in /srv/dock/inbound. Copy the report into your kit, and throw the junk file overboard.","learn":["cp","mv","rm"],"setup":[{"dir":"/srv/dock","owner":"rookie"},{"dir":"/srv/dock/inbound","owner":"rookie"},{"file":"/srv/dock/inbound/report.txt","owner":"rookie","content":"Shipment 0457\nFrom: Eastern Relay\nContents: 12 crates, sealed\nStatus: cleared\n"},{"file":"/srv/dock/inbound/junk.tmp","owner":"rookie","content":"zzzzzzzzzzzzzzzz\n"},{"dir":"~/kit"}],"objectives":[{"text":"Copy report.txt into ~/kit","type":"exists","path":"~/kit/report.txt","kind":"file"},{"text":"Delete junk.tmp","type":"absent","path":"/srv/dock/inbound/junk.tmp"}],"hints":["Look first: `ls /srv/dock/inbound`","`cp source destination` copies: `cp /srv/dock/inbound/report.txt ~/kit/`","`rm file` deletes for good. There is no recycle bin in Linux: `rm /srv/dock/inbound/junk.tmp`"],"debrief":"Responders copy evidence before touching it. Never work on the original: copy first, then analyse the copy."},{"id":6,"chapter":"lighthouse","title":"Who knocked?","xp":100,"story":"Someone tried to get into the lighthouse last night. The login log is /var/log/nimbus-auth.log. How many failed password attempts were there, and which IP address tried the most?","learn":["grep","grep -c","|","wc -l"],"setup":[{"file":"/var/log/nimbus-auth.log","mode":"644","content":"Dec 17 01:58:12 lighthouse sshd[702]: Accepted publickey for keeper from 192.0.2.10 port 40122\nDec 17 02:11:04 lighthouse sshd[811]: Failed password for admin from 203.0.113.45 port 51122\nDec 17 02:11:07 lighthouse sshd[812]: Failed password for admin from 203.0.113.45 port 51130\nDec 17 02:11:09 lighthouse sshd[813]: Failed password for root from 203.0.113.45 port 51139\nDec 17 02:11:12 lighthouse sshd[814]: Failed password for root from 203.0.113.45 port 51144\nDec 17 02:12:40 lighthouse sshd[820]: Failed password for keeper from 198.51.100.7 port 60211\nDec 17 02:13:01 lighthouse CRON[825]: (root) CMD (run-parts /etc/cron.hourly)\nDec 17 02:14:22 lighthouse sshd[830]: Failed password for test from 203.0.113.45 port 51201\nDec 17 02:14:25 lighthouse sshd[831]: Failed password for guest from 203.0.113.45 port 51207\nDec 17 02:15:50 lighthouse sshd[840]: Failed password for keeper from 198.51.100.7 port 60290\nDec 17 02:16:33 lighthouse sshd[845]: Failed password for oracle from 203.0.113.45 port 51260\nDec 17 02:20:02 lighthouse sshd[850]: Connection closed by 198.51.100.7 port 60301\nDec 17 02:31:47 lighthouse sshd[861]: Failed password for keeper from 198.51.100.7 port 60388\nDec 17 03:02:10 lighthouse sshd[870]: Accepted publickey for keeper from 192.0.2.10 port 40501\n"}],"objectives":[{"text":"Report the number of failed password attempts","type":"answer","value":"10"},{"text":"Report the IP address with the most failures","type":"answer","value":"203.0.113.45"}],"hints":["`grep \"Failed password\" /var/log/nimbus-auth.log` shows only matching lines.","`grep -c` counts matches instead of printing them. Or pipe into wc: `grep \"Failed\" file | wc -l`","Count by IP: `grep \"Failed\" /var/log/nimbus-auth.log | grep -c 203.0.113.45`"],"debrief":"This is brute-force detection, a core SOC skill. Real logs live in /var/log/auth.log (Ubuntu) or /var/log/secure (RHEL). Tools like fail2ban block IPs that do this."},{"id":7,"chapter":"lighthouse","title":"Lost keys","xp":100,"story":"The lighthouse key file is buried somewhere deep inside /srv/vault. Too many folders to search by hand. Find the file ending in .key and report the code inside.","learn":["find","-name","-type"],"setup":[{"dir":"/srv/vault"},{"dir":"/srv/vault/archive"},{"dir":"/srv/vault/archive/2024"},{"dir":"/srv/vault/archive/2025"},{"dir":"/srv/vault/archive/2025/q3"},{"dir":"/srv/vault/archive/2025/q3/misc"},{"dir":"/srv/vault/tools"},{"file":"/srv/vault/archive/2024/notes.txt","content":"nothing here\n"},{"file":"/srv/vault/archive/2025/q3/inventory.csv","content":"item,count\nrope,4\nlamp,9\n"},{"file":"/srv/vault/tools/readme.md","content":"# tools\nKeys are never stored here.\n"},{"file":"/srv/vault/archive/2025/q3/misc/lighthouse.key","content":"LIGHTHOUSE MASTER KEY\nNIMBUS{f0und_w1th_f1nd}\n"}],"objectives":[{"text":"Report the code inside the .key file","type":"answer","value":"NIMBUS{f0und_w1th_f1nd}"}],"hints":["`find /srv/vault` lists everything under a folder, however deep.","Filter by name with a wildcard: `find /srv/vault -name \"*.key\"`","`cat` the path that find printed, then submit."],"debrief":"Attackers run find / -name \"*.key\" or \"*.pem\" to hunt for private keys. Defenders run it first to find keys left lying around."},{"id":8,"chapter":"lighthouse","title":"Lock the key","xp":110,"story":"Your SSH private key at ~/.ssh/id_rsa can be read by anyone on the system. SSH will refuse to use a key that open. Lock it so only you can read and write it.","learn":["ls -l","chmod","rwx"],"setup":[{"dir":"~/.ssh","mode":"700"},{"file":"~/.ssh/id_rsa","mode":"644","content":"-----BEGIN OPENSSH PRIVATE KEY-----\n(training key, not a real key)\n-----END OPENSSH PRIVATE KEY-----\n"},{"file":"~/.ssh/id_rsa.pub","mode":"644","content":"ssh-ed25519 AAAAtrainingkey rookie@lighthouse\n"}],"objectives":[{"text":"Set ~/.ssh/id_rsa to mode 600 (rw-------)","type":"mode","path":"~/.ssh/id_rsa","mode":"600"}],"hints":["`ls -l ~/.ssh` shows permissions like -rw-r--r--: owner, group, others.","Numbers: read=4, write=2, execute=1. Owner rw = 6, group none = 0, others none = 0.","`chmod 600 ~/.ssh/id_rsa`, then check with `ls -l ~/.ssh`."],"debrief":"Wrong permissions on keys and config files are one of the most common findings in security audits, on Linux and in cloud storage alike."},{"id":9,"chapter":"lighthouse","title":"Wake the beacon","xp":120,"story":"The beacon script ~/beacon.sh won't run. Linux won't run a file as a program unless it is marked executable. Fix it, run it, and report the code it prints.","learn":["chmod +x","./script"],"setup":[{"file":"~/beacon.sh","mode":"644","content":"#!/bin/bash\n# Port Nimbus beacon\necho \"Beacon is lit. The harbor is safe tonight.\"\necho \"Code: NIMBUS{x_marks_the_run}\"\n"}],"objectives":[{"text":"Make ~/beacon.sh executable","type":"exec","path":"~/beacon.sh"},{"text":"Run it and report its code","type":"answer","value":"NIMBUS{x_marks_the_run}"}],"hints":["Try `./beacon.sh` from your home folder. Read the error.","`chmod +x beacon.sh` adds the execute permission. `ls -l` should now show an x.","Run it with `./beacon.sh`, then submit the code."],"debrief":"chmod +x on a file downloaded from the internet is a classic step in an attack. Checking what a script does before running it is a classic defence: cat it first."},{"id":10,"chapter":"lighthouse","title":"Intruder in the lighthouse","xp":200,"boss":true,"story":"Boss mission. The brute-force attacker got in. They left three things: a secret account with root powers, a crypto-miner in a hidden folder under /tmp, and a password file anyone can read. Find the account, kill the miner, lock the passwords.","learn":["/etc/passwd","sudo","rm","chmod"],"setup":[{"append":"/etc/passwd","line":"svc-backup:x:0:0:backup service:/root:/bin/bash"},{"chmod":"/etc/shadow","mode":"666"},{"dir":"/tmp/.cache","owner":"root","mode":"755"},{"file":"/tmp/.cache/miner.sh","owner":"root","mode":"755","content":"#!/bin/bash\n# definitely not a crypto miner\necho \"mining... sending coins to attacker wallet\"\n"}],"objectives":[{"text":"Report the secret account that has root's user ID (0)","type":"answer","value":"svc-backup"},{"text":"Delete /tmp/.cache/miner.sh","type":"absent","path":"/tmp/.cache/miner.sh"},{"text":"Set /etc/shadow back to mode 640","type":"mode","path":"/etc/shadow","mode":"640"}],"hints":["`cat /etc/passwd`. Each line is name:x:UID:GID:... The third field is the user ID. Only root should have 0.","`ls -la /tmp` shows hidden folders. The miner belongs to root, so deleting it needs `sudo rm ...`.","`ls -l /etc/shadow` shows -rw-rw-rw-. Fix it with `sudo chmod 640 /etc/shadow`."],"debrief":"A UID-0 backdoor account, a miner in /tmp and loosened file permissions are real, common signs of compromise. You just did a mini incident response. In real life you would also lock the account, find how they got in and rotate every password."},{"id":11,"chapter":"tower","title":"Your own address","xp":100,"story":"The Signal Tower talks to ships by address. Before you can talk to anyone, learn your own. Every Linux machine has a special address that always means \"me\".","learn":["ip addr","hostname -I","/etc/hosts"],"setup":[],"objectives":[{"text":"Report the name of the loopback interface (the one that means \"me\")","type":"answer","value":"lo"},{"text":"Report the IP address that localhost points to","type":"answer","value":"127.0.0.1"}],"hints":["`ip addr` lists the network interfaces. One of them has a very short name.","`cat /etc/hosts` shows names and the addresses they point to. Find localhost.","The loopback interface is `lo`. Submit `lo`, then submit the address next to localhost."],"debrief":"127.0.0.1 (localhost) always means this same machine. A service that listens only on 127.0.0.1 cannot be reached from outside: a common, simple safety setting on servers."},{"id":12,"chapter":"tower","title":"Name to number","xp":110,"story":"Ships ask for places by name, but computers only understand numbers. The harbor keeps a private phone book in /etc/hosts. Find the vault's address, then add the new tower to the book.","learn":["/etc/hosts","getent hosts","tee","sudo tee -a"],"setup":[{"append":"/etc/hosts","line":"10.13.37.10 vault.nimbus.local"},{"append":"/etc/hosts","line":"10.13.37.20 beacon.nimbus.local"}],"objectives":[{"text":"Report the address of vault.nimbus.local","type":"answer","value":"10.13.37.10"},{"text":"Add tower.nimbus.local at 10.13.37.30 to /etc/hosts","type":"matches","path":"/etc/hosts","pattern":"^\\s*10\\.13\\.37\\.30\\s+(\\S+\\s+)*tower\\.nimbus\\.local\\b"}],"hints":["`cat /etc/hosts` or `getent hosts vault.nimbus.local`","Only root can change /etc/hosts. `sudo echo ... >> /etc/hosts` fails: the >> is done by YOUR shell, not by sudo. Try it and see.","tee writes what it receives into a file, and sudo can run tee: `echo \"10.13.37.30 tower.nimbus.local\" | sudo tee -a /etc/hosts`"],"debrief":"Attackers edit /etc/hosts to send people to a fake site that uses the real name, like a fake bank. Checking /etc/hosts is a normal step when investigating a hacked machine."},{"id":13,"chapter":"tower","title":"Who's listening?","xp":120,"story":"Programs wait for visitors behind numbered doors called ports. The tower runs a web service behind one of them. Find the listening ports, then fetch the message the web service is guarding.","learn":["ss -tln","curl","port"],"setup":[{"dir":"/srv/tower-web"},{"file":"/srv/tower-web/index.html","content":"\u003ch1>Signal Tower\u003c/h1>\n\u003cp>All ships: the message is in message.txt\u003c/p>\n"},{"file":"/srv/tower-web/message.txt","content":"Tower message: NIMBUS{p0rt_8080_0p3n}\n"},{"service":{"port":8080,"kind":"http","dir":"/srv/tower-web","user":"www-data"}},{"service":{"port":2222,"kind":"banner","banner":"SSH-2.0-NimbusGate_1.0","user":"root"}}],"objectives":[{"text":"Report the port number of the web service","type":"answer","value":"8080"},{"text":"Fetch message.txt from the web service and report its code","type":"answer","value":"NIMBUS{p0rt_8080_0p3n}"}],"hints":["`ss -tln` lists listening TCP ports: t = TCP, l = listening, n = show numbers.","Web services often use port 80, 443 or 8080. Try `curl localhost:8080`","`curl localhost:8080/message.txt`"],"debrief":"Every open port is a door someone could knock on. Security teams list open ports regularly and close any that should not be there. That is called reducing the attack surface."},{"id":14,"chapter":"tower","title":"Scan the harbor","xp":130,"story":"Someone reported a strange signal coming from the tower. Scan your own machine with nmap. One open port does not belong. Find it, connect to it, and report what it says.","learn":["nmap","nmap -p-","nc"],"setup":[{"dir":"/var/tmp/.sys","owner":"root","mode":"755"},{"file":"/var/tmp/.sys/updater.py","owner":"root","mode":"755","content":"#!/usr/bin/env python3\n# system updater (definitely not a backdoor)\nimport socket\ns = socket.socket()\ns.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)\ns.bind((\"127.0.0.1\", 31337))\ns.listen(5)\nwhile True:\n    c, _ = s.accept()\n    c.sendall(b\"harbor-c2 ready. agent id NIMBUS{unw3lc0me_l1st3ner}\\n\")\n    c.close()\n"},{"service":{"port":31337,"kind":"script","script":"/var/tmp/.sys/updater.py","user":"root","watchdog":true}}],"objectives":[{"text":"Report the port that does not belong","type":"answer","value":"31337"},{"text":"Connect to it and report the code it sends","type":"answer","value":"NIMBUS{unw3lc0me_l1st3ner}"}],"hints":["`nmap localhost` knocks on the 1000 most common ports. `nmap -p- localhost` checks all 65535.","Ports 2222 and 8080 are ours from the last mission. Which open port is new?","`nc localhost 31337` connects and prints what the service says. nc then waits for you to type: press Ctrl+C to leave."],"debrief":"Scanning someone else's computer without permission can be illegal. Scan only machines you own or have written permission to test. Defenders scan their own systems to find surprises like this one."},{"id":15,"chapter":"tower","title":"Silence the signal","xp":250,"boss":true,"story":"Boss mission. The strange listener is a backdoor: it lets an attacker control the tower. Find the program behind it, delete that program, and stop it for good. Careful: something keeps bringing it back.","learn":["ps aux","sudo ss -tlnp","kill","persistence"],"setup":[{"dir":"/var/tmp/.sys","owner":"root","mode":"755"},{"file":"/var/tmp/.sys/updater.py","owner":"root","mode":"755","content":"#!/usr/bin/env python3\n# system updater (definitely not a backdoor)\nimport socket\ns = socket.socket()\ns.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)\ns.bind((\"127.0.0.1\", 31337))\ns.listen(5)\nwhile True:\n    c, _ = s.accept()\n    c.sendall(b\"harbor-c2 ready. agent id NIMBUS{unw3lc0me_l1st3ner}\\n\")\n    c.close()\n","keep":true},{"service":{"port":31337,"kind":"script","script":"/var/tmp/.sys/updater.py","user":"root","watchdog":true}}],"objectives":[{"text":"Report the full path of the backdoor program","type":"answer","value":"/var/tmp/.sys/updater.py"},{"text":"Delete the backdoor program file","type":"absent","path":"/var/tmp/.sys/updater.py"},{"text":"Make sure nothing listens on port 31337","type":"port_closed","port":31337}],"hints":["`sudo ss -tlnp` shows which program owns each port (sudo lets you see other users' programs). `ps aux | grep python` works too.","If you kill it first, it comes back: a watchdog restarts it while the file exists. That is called persistence. Delete the file first: `sudo rm /var/tmp/.sys/updater.py`","Then stop the running copy: `sudo kill \u003cPID>`, using the PID number from ps. Check with `ss -tln`."],"debrief":"Malware keeps itself alive with a watchdog, a scheduled job or a startup service: that is persistence. Real responders remove the persistence first, then stop the process, then hunt for how the attacker got in."},{"id":16,"chapter":"forge","title":"Light the forge","xp":120,"story":"Welcome to the Script Forge, where the harbor builds its own robots. Your first script must keep the ship's name in a labelled box (a variable) and use it to greet the harbor.","learn":["nano","variables","$NAME","chmod +x"],"setup":[{"dir":"~/forge"}],"objectives":[{"text":"In ~/forge/hello.sh, store Nimbus in a variable called SHIP and use $SHIP in your echo","type":"matches","path":"~/forge/hello.sh","pattern":"^\\s*SHIP=[\"']?Nimbus[\"']?\\s*$[\\s\\S]*\\$\\{?SHIP\\b"},{"text":"Make it executable","type":"exec","path":"~/forge/hello.sh"},{"text":"Running ~/forge/hello.sh prints exactly: Hello from the Nimbus","type":"output","run":"~/forge/hello.sh","expect":"Hello from the Nimbus"}],"hints":["Open the editor: `nano ~/forge/hello.sh`. Type your lines, then Ctrl+O saves and Ctrl+X exits. On a phone, use the Save and Exit buttons.","No spaces around =. Two lines: `SHIP=\"Nimbus\"` then `echo \"Hello from the $SHIP\"`","Then `chmod +x ~/forge/hello.sh` and test it with `~/forge/hello.sh`"],"debrief":"Variables let one script work in many places: change a value once at the top instead of hunting through every line. Real admin scripts start with a block of variables like this."},{"id":17,"chapter":"forge","title":"Ask the script","xp":130,"story":"Ships arrive all night and each needs a greeting. Instead of writing a new script per ship, give the script the name when you run it. Whatever you type after the script name arrives inside the script as $1.","learn":["$1","$#","arguments"],"setup":[{"dir":"~/forge"}],"objectives":[{"text":"~/forge/hail.sh Ada prints exactly: Ahoy, Ada!","type":"output","run":"~/forge/hail.sh Ada","expect":"Ahoy, Ada!"},{"text":"~/forge/hail.sh Mo prints exactly: Ahoy, Mo!","type":"output","run":"~/forge/hail.sh Mo","expect":"Ahoy, Mo!"}],"hints":["`nano ~/forge/hail.sh`. The first word after the script name is $1, the second is $2.","One line is enough: `echo \"Ahoy, $1!\"`. Remember chmod +x.","Test it: `~/forge/hail.sh Ada` then `~/forge/hail.sh Mo`. Typing a fixed name into the script will not pass: it must use $1."],"debrief":"Arguments turn a script into a tool. Security tools work the same way: nmap localhost, grep pattern file. The words after the name are arguments."},{"id":18,"chapter":"forge","title":"Fork in the road","xp":140,"story":"The harbor robot keeps crashing when it looks for files that are not there. Teach it to decide: if the file exists, say found. If not, say missing.","learn":["if","then","else","fi","[ -f FILE ]"],"setup":[{"dir":"~/forge"}],"objectives":[{"text":"~/forge/check.sh /etc/passwd prints exactly: found","type":"output","run":"~/forge/check.sh /etc/passwd","expect":"found"},{"text":"~/forge/check.sh /etc/dragons prints exactly: missing","type":"output","run":"~/forge/check.sh /etc/dragons","expect":"missing"}],"hints":["`[ -f \"$1\" ]` is a yes/no question: is $1 a file? Spaces inside the brackets matter.","Shape: `if [ -f \"$1\" ]; then` newline `echo found` newline `else` newline `echo missing` newline `fi`","Every if ends with fi (if backwards). Save, chmod +x, then test both cases."],"debrief":"Scripts that check before they act do not break things. Security checks are full of ifs: if this file is world-writable, warn. If this user has UID 0, alert."},{"id":19,"chapter":"forge","title":"The backup loop","xp":150,"story":"The tower writes logs in /srv/forge/logs. If the disk dies, they are gone. Build a script that uses a for loop to copy every .log file into ~/backup, then run it.","learn":["for","in","do","done","cp","mkdir -p"],"setup":[{"dir":"/srv/forge/logs"},{"file":"/srv/forge/logs/app1.log","content":"boot ok\nERROR disk almost full\nlight on\n"},{"file":"/srv/forge/logs/app2.log","content":"boot ok\nfog horn test passed\n"},{"file":"/srv/forge/logs/app3.log","content":"boot ok\nERROR lamp flicker\nERROR lamp flicker\n"},{"dir":"~/forge"}],"objectives":[{"text":"Write ~/forge/backup.sh with a for loop","type":"matches","path":"~/forge/backup.sh","pattern":"^\\s*for\\s+\\w+\\s+in\\s"},{"text":"Run it: ~/backup/app1.log is saved","type":"exists","path":"~/backup/app1.log"},{"text":"~/backup/app3.log is saved too","type":"exists","path":"~/backup/app3.log"}],"hints":["A for loop repeats for each item: `for f in /srv/forge/logs/*.log; do` ... `done`. Inside, $f is the current file.","Make the folder first in the script: `mkdir -p ~/backup`. Then in the loop: `cp \"$f\" ~/backup/` and maybe `echo \"saved $f\"`","Save, chmod +x, run `~/forge/backup.sh`, then `ls ~/backup`"],"debrief":"Loops are how one person manages a thousand servers. The 3-2-1 backup rule: 3 copies, on 2 kinds of storage, 1 kept somewhere else. Ransomware attacks fail when good backups exist."},{"id":20,"chapter":"forge","title":"The night robot","xp":280,"boss":true,"story":"Boss mission. Build a robot that guards the harbor while you sleep. It must count the failed logins in /var/log/nimbus-auth.log and write a report. Then put it on the schedule so it runs every 5 minutes, all night.","learn":["$( )","grep -c",">","crontab -e","cron"],"setup":[{"file":"/var/log/nimbus-auth.log","mode":"644","content":"Dec 17 01:58:12 lighthouse sshd[702]: Accepted publickey for keeper from 192.0.2.10 port 40122\nDec 17 02:11:04 lighthouse sshd[811]: Failed password for admin from 203.0.113.45 port 51122\nDec 17 02:11:07 lighthouse sshd[812]: Failed password for admin from 203.0.113.45 port 51130\nDec 17 02:11:09 lighthouse sshd[813]: Failed password for root from 203.0.113.45 port 51139\nDec 17 02:11:12 lighthouse sshd[814]: Failed password for root from 203.0.113.45 port 51144\nDec 17 02:12:40 lighthouse sshd[820]: Failed password for keeper from 198.51.100.7 port 60211\nDec 17 02:13:01 lighthouse CRON[825]: (root) CMD (run-parts /etc/cron.hourly)\nDec 17 02:14:22 lighthouse sshd[830]: Failed password for test from 203.0.113.45 port 51201\nDec 17 02:14:25 lighthouse sshd[831]: Failed password for guest from 203.0.113.45 port 51207\nDec 17 02:15:50 lighthouse sshd[840]: Failed password for keeper from 198.51.100.7 port 60290\nDec 17 02:16:33 lighthouse sshd[845]: Failed password for oracle from 203.0.113.45 port 51260\nDec 17 02:20:02 lighthouse sshd[850]: Connection closed by 198.51.100.7 port 60301\nDec 17 02:31:47 lighthouse sshd[861]: Failed password for keeper from 198.51.100.7 port 60388\nDec 17 03:02:10 lighthouse sshd[870]: Accepted publickey for keeper from 192.0.2.10 port 40501\n","keep":true},{"dir":"~/forge"},{"dir":"~/reports"},{"start":"cron"}],"objectives":[{"text":"In ~/forge/watch.sh, keep the count in a variable using $(grep -c ...)","type":"matches","path":"~/forge/watch.sh","pattern":"^\\s*\\w+=\\$\\(\\s*grep\\b"},{"text":"Run it: ~/reports/failed.txt says exactly: Failed logins: 10","type":"matches","path":"~/reports/failed.txt","pattern":"^\\s*Failed logins: 10\\s*$"},{"text":"Schedule watch.sh to run every 5 minutes with crontab","type":"cron","pattern":"^\\s*\\*/5\\s+\\*\\s+\\*\\s+\\*\\s+\\*\\s+\\S*watch\\.sh"}],"hints":["$( ) runs a command and hands back its output: `COUNT=$(grep -c \"Failed password\" /var/log/nimbus-auth.log)`","Next line: `echo \"Failed logins: $COUNT\" > ~/reports/failed.txt`. Save, chmod +x, run it, then `cat ~/reports/failed.txt`","`crontab -e` opens your schedule. Add: `*/5 * * * * ~/forge/watch.sh` (five fields: minute hour day month weekday). Save and exit. Check with `crontab -l`."],"debrief":"Attackers love cron too: a hidden crontab line is a classic way to keep a backdoor alive. Defenders check crontab -l for every user (and /etc/cron.d) when hunting for persistence."}],"lessons":{"1":{"title":"Talking to a computer","scenes":[{"say":"A computer is like a huge library. Linux is the librarian: it keeps every file on the right shelf and runs every program. Most cloud servers on the internet run Linux.","see":{"type":"concept","art":"os"}},{"say":"Servers have no mouse and no screen with icons. Instead you type commands in a terminal. It's like texting the computer, and it texts back.","see":{"type":"term","lines":[["$","whoami"],["o","rookie"],["$","hostname"],["o","lighthouse"]]},"try":"whoami"},{"say":"pwd means \"Where am I?\". Files live in folders inside folders, like a tree. pwd tells you which branch you're standing on.","see":{"type":"tree","nodes":["/","/etc","/home","/home/rookie","/home/rookie/welcome.txt","/tmp"],"walk":["/","/home","/home/rookie"]},"try":"pwd"},{"say":"ls means \"What's here?\". cat means \"Read it to me\". Those two, plus pwd, are how every investigation starts.","see":{"type":"term","lines":[["$","ls"],["o","welcome.txt"],["$","cat welcome.txt"],["o","Welcome to the Night Watch, rookie."]]},"try":"cat welcome.txt"}],"quiz":{"q":"You want to see what's written inside notes.txt. Which command?","options":["ls notes.txt","cat notes.txt","pwd notes.txt"],"answer":1,"why":"cat prints what's inside a file. ls only lists names, pwd only shows where you are."}},"2":{"title":"Folders, paths and secret files","scenes":[{"say":"Folders sit inside folders, like boxes inside boxes. The biggest box, holding everything, is called / (say it \"root\"). A path is the list of boxes you open to reach something: /home/rookie/cargo.","see":{"type":"tree","nodes":["/","/etc","/home","/home/rookie","/home/rookie/cargo","/home/rookie/cargo/manifest.txt","/srv","/tmp"]}},{"say":"cd means \"walk into this folder\". cd .. means \"step back out one folder\". The squiggle ~ is a shortcut for your home folder.","see":{"type":"tree","nodes":["/","/home","/home/rookie","/home/rookie/cargo","/home/rookie/cargo/manifest.txt"],"walk":["/home/rookie","/home/rookie/cargo","/home/rookie"],"cmds":["cd ~","cd cargo","cd .."]},"try":"cd cargo"},{"say":"A file whose name starts with a dot is hidden. Plain ls skips it. ls -a shows ALL files, even the hiding ones.","see":{"type":"tree","nodes":["/home/rookie/cargo","/home/rookie/cargo/crate14.txt","/home/rookie/cargo/manifest.txt","/home/rookie/cargo/.stowaway"],"reveal":true},"try":"ls -a"},{"say":"Watch the difference. Hackers love hiding files with a dot, so security people always use ls -a.","see":{"type":"term","lines":[["$","ls"],["o","crate14.txt  manifest.txt"],["$","ls -a"],["o",".  ..  .stowaway  crate14.txt  manifest.txt"]]}}],"quiz":{"q":"Which file will plain ls NOT show?","options":["notes.txt",".secret","report.log"],"answer":1,"why":"Names starting with a dot are hidden. You need ls -a to see them."}},"3":{"title":"Making folders and files","scenes":[{"say":"mkdir means \"make directory\". Directory is the grown-up word for folder. It makes a new empty box.","see":{"type":"files","action":"mkdir","from":"home","file":"kit"},"try":"mkdir kit"},{"say":"touch makes a new empty file, like putting a blank page into the box.","see":{"type":"files","action":"touch","from":"kit","file":"log.txt"},"try":"touch kit/log.txt"},{"say":"Then use ls to check your work. Checking is a good habit: computers do exactly what you type, not what you meant.","see":{"type":"term","lines":[["$","mkdir kit"],["$","touch kit/log.txt"],["$","ls kit"],["o","log.txt"]]}}],"quiz":{"q":"You need a new folder called photos. Which command?","options":["touch photos","mkdir photos","cat photos"],"answer":1,"why":"mkdir makes folders. touch makes empty files."}},"4":{"title":"Writing into files","scenes":[{"say":"echo is a parrot. Whatever you tell it, it says back on the screen.","see":{"type":"term","lines":[["$","echo hello harbor"],["o","hello harbor"]]},"try":"echo hello"},{"say":"The arrow > grabs what echo says and pours it into a file. Careful: > empties the file first! Everything that was there is gone.","see":{"type":"page","mode":">","before":["old note 1","old note 2"],"add":"on duty","file":"log.txt"}},{"say":"Two arrows >> are gentler. They add your words to the end, and the old words stay.","see":{"type":"page","mode":">>","before":["on duty"],"add":"all clear","file":"log.txt"}},{"say":"Remember it like this: one arrow wipes, two arrows add. A hacker trying to hide can use > to wipe a log file clean.","see":{"type":"list","items":[["ok","echo \"hi\" > file   wipes, then writes"],["ok","echo \"hi\" >> file  adds to the end"],["warn","Mixing them up can erase a log by accident"]]}}],"quiz":{"q":"Your log has 5 lines. You want a 6th line and keep the first 5.","options":[">",">>","echo only"],"answer":1,"why":">> appends. > would wipe the 5 lines first."}},"5":{"title":"Copy, move and delete","scenes":[{"say":"cp is a photocopier. The original stays where it was, and a copy appears in the new place.","see":{"type":"files","action":"copy","from":"inbound","to":"kit","file":"report.txt"},"try":"cp report.txt ~/kit/"},{"say":"mv is a moving truck. The file leaves its old home and arrives in the new one. mv can also rename a file.","see":{"type":"files","action":"move","from":"inbound","to":"kit","file":"report.txt"},"try":"mv old.txt new.txt"},{"say":"rm is a shredder. There is NO recycle bin in Linux. Once it's gone, it's gone. Read your command twice before pressing Enter.","see":{"type":"files","action":"delete","from":"inbound","file":"junk.tmp"},"try":"rm junk.tmp"},{"say":"Detectives never touch the original evidence. They copy it first and study the copy. Cyber investigators do the same.","see":{"type":"list","items":[["ok","cp: copy evidence to a safe place"],["ok","Study the copy, not the original"],["warn","rm on evidence = evidence lost forever"]]}}],"quiz":{"q":"You find a file a hacker left behind. What do you do first?","options":["rm it right away","cp it somewhere safe","rename it with mv"],"answer":1,"why":"Keep a copy as evidence first. Then you can clean up."}},"6":{"title":"Logs, grep and pipes","scenes":[{"say":"A log is a diary the computer writes by itself. Every time someone tries to log in, it writes a line: the time, the name they tried, and their address.","see":{"type":"concept","art":"log"}},{"say":"An IP address is like a house address for a computer, for example 203.0.113.45. It tells you where the knocking came from.","see":{"type":"list","items":[["ok","192.0.2.10   Accepted  (a friend with a key)"],["warn","203.0.113.45 Failed    (wrong password)"],["warn","203.0.113.45 Failed    (wrong again!)"]]}},{"say":"grep is a highlighter. It reads the whole file and keeps only the lines with your word in them.","see":{"type":"pipe","input":["02:11 Failed admin 203.0.113.45","02:13 CRON hourly job","02:12 Failed keeper 198.51.100.7","01:58 Accepted keeper 192.0.2.10","02:14 Failed test 203.0.113.45"],"stages":[{"label":"grep Failed","keep":"Failed"}]},"try":"grep Failed /var/log/nimbus-auth.log"},{"say":"The pipe | is a conveyor belt. What one command makes rides into the next one. wc -l counts lines at the end of the belt.","see":{"type":"pipe","input":["02:11 Failed admin 203.0.113.45","02:13 CRON hourly job","02:12 Failed keeper 198.51.100.7","01:58 Accepted keeper 192.0.2.10","02:14 Failed test 203.0.113.45"],"stages":[{"label":"grep Failed","keep":"Failed"},{"label":"wc -l","count":true}]},"try":"grep Failed file | wc -l"},{"say":"Lots of wrong passwords from one address, very fast, is not a person who forgot. It's a robot guessing passwords. This is called a brute-force attack.","see":{"type":"list","items":[["warn","Many Failed lines"],["warn","Same IP address"],["warn","Seconds apart"],["ok","= brute-force attack: block that IP"]]}}],"quiz":{"q":"200 failed logins from one IP in one minute most likely means…","options":["Someone forgot their password","A robot is guessing passwords","The server is broken"],"answer":1,"why":"No human types 200 passwords a minute. That's an automated brute-force attack."}},"7":{"title":"Finding lost things","scenes":[{"say":"find is a metal detector. It walks through a folder, every folder inside it, and every folder inside those, looking for what you asked.","see":{"type":"tree","nodes":["/srv/vault","/srv/vault/archive","/srv/vault/archive/2024","/srv/vault/archive/2024/notes.txt","/srv/vault/archive/2025","/srv/vault/archive/2025/q3","/srv/vault/archive/2025/q3/inventory.csv","/srv/vault/archive/2025/q3/misc","/srv/vault/archive/2025/q3/misc/lighthouse.key","/srv/vault/tools","/srv/vault/tools/readme.md"],"scan":true,"found":"/srv/vault/archive/2025/q3/misc/lighthouse.key"},"try":"find /srv/vault -name \"*.key\""},{"say":"The star * is a wildcard. It means \"anything at all\". So *.key means \"any name that ends with .key\".","see":{"type":"list","items":[["ok","*.key   matches lighthouse.key, door.key"],["ok","*.txt   matches notes.txt, log.txt"],["warn","*.key does NOT match key.txt"]]}},{"say":"find prints the full path. Copy it, and cat it to read the file.","see":{"type":"term","lines":[["$","find /srv/vault -name \"*.key\""],["o","/srv/vault/archive/2025/q3/misc/lighthouse.key"]]}},{"say":"Attackers hunt for key files to steal. Defenders run the same search first, and lock or remove keys left lying around.","see":{"type":"concept","art":"key"}}],"quiz":{"q":"Which names does *.txt match?","options":["Only a file named txt","Any name ending in .txt","Every file"],"answer":1,"why":"* means anything, then .txt must be at the end."}},"8":{"title":"Permissions: who can do what","scenes":[{"say":"Every file has a lock with three groups of people: You (the owner), your group (your team), and everyone else.","see":{"type":"perm","start":"000"}},{"say":"Each group can have three powers: read (look at it), write (change it), and run (x, start it like a program).","see":{"type":"perm","start":"000","target":"644"}},{"say":"Powers are numbers. Read is 4, write is 2, run is 1. Add them up! Read + write = 6. So 600 means: you read and write, nobody else gets anything.","see":{"type":"perm","start":"644","target":"600"},"try":"chmod 600 ~/.ssh/id_rsa"},{"say":"Your turn. Tap the boxes to give and take powers. Try to make 640: you read and write, your group reads, everyone else gets nothing.","see":{"type":"perm","start":"644","goal":"640","interactive":true}}],"quiz":{"q":"chmod 600 secret.txt means…","options":["Everyone can read it","Only the owner can read and write it","Nobody can open it"],"answer":1,"why":"6 = read + write for the owner. 0 and 0 = nothing for group and everyone else."}},"9":{"title":"Scripts: recipes for the computer","scenes":[{"say":"A script is a recipe: a list of commands written in a file. The computer follows the steps from top to bottom, like a robot chef.","see":{"type":"concept","art":"robot"}},{"say":"But Linux won't run a file unless it has the run power (x). chmod +x gives it.","see":{"type":"perm","start":"644","target":"755"},"try":"chmod +x beacon.sh"},{"say":"./ means \"the file right here in this folder\". Watch: without x it is refused, with x it runs.","see":{"type":"term","lines":[["$","./beacon.sh"],["e","bash: ./beacon.sh: Permission denied"],["$","chmod +x beacon.sh"],["$","./beacon.sh"],["o","Beacon is lit. The harbor is safe tonight."]]}},{"say":"Bad people trick others into running scripts. Before you run any script from the internet, read it first with cat.","see":{"type":"list","items":[["ok","cat script.sh   read the recipe first"],["ok","Understand every line"],["warn","Never run unknown scripts with sudo"]]}}],"quiz":{"q":"Before running a script you downloaded, you should…","options":["Run it fast with sudo","Read it with cat first","chmod 777 it"],"answer":1,"why":"Reading it first shows you what it will do. A script can delete or steal things."}},"10":{"title":"Root, sudo and spotting intruders","scenes":[{"say":"root is the boss account. It has a master key that opens every door. Its user number (ID) is 0.","see":{"type":"concept","art":"key"}},{"say":"sudo means \"let me borrow the master key for just this one command\". Use it carefully: with the master key, mistakes are big.","see":{"type":"term","lines":[["$","rm /tmp/.cache/miner.sh"],["e","rm: cannot remove '/tmp/.cache/miner.sh': Permission denied"],["$","sudo rm /tmp/.cache/miner.sh"],["o",""]]},"try":"sudo rm file"},{"say":"The file /etc/passwd lists every account and its ID. Only root should be number 0. Another 0 means someone made a secret boss account. That's an intruder!","see":{"type":"users","list":[["root",0],["daemon",1],["rookie",1000],["keeper",1001],["svc-backup",0]],"spot":"svc-backup"},"try":"cat /etc/passwd"},{"say":"Three signs of a break-in: strange accounts, programs hiding in /tmp, and locks made looser (permissions). Find them, fix them, then find how they got in.","see":{"type":"list","items":[["warn","A second account with ID 0"],["warn","A hidden program in /tmp/.cache"],["warn","/etc/shadow readable by everyone"],["ok","Fix: remove, lock, then investigate"]]}}],"quiz":{"q":"Which /etc/passwd line is suspicious?","options":["root:x:0:0:root:/root:/bin/bash","rookie:x:1000:1000::/home/rookie:/bin/bash","helper:x:0:0::/root:/bin/bash"],"answer":2,"why":"helper has ID 0, the boss ID. Only root should have it."}},"11":{"title":"Addresses: how computers find each other","scenes":[{"say":"Every house on a street has an address so the mail carrier can find it. Every computer on a network has an address too, called an IP address. It looks like four numbers with dots: 172.17.0.2","see":{"type":"concept","art":"street"}},{"say":"There is one magic address: 127.0.0.1, nicknamed localhost. It always means \"me, this same computer\". A letter sent there never leaves the house.","see":{"type":"concept","art":"loop"}},{"say":"ip addr shows your network cards, called interfaces. lo is the loopback one (localhost). eth0 is the one connected to the street.","see":{"type":"term","lines":[["$","ip addr"],["o","1: lo: \u003cLOOPBACK,UP>"],["o","    inet 127.0.0.1/8 scope host lo"],["o","2: eth0: \u003cBROADCAST,UP>"],["o","    inet 172.17.0.2/16 scope global eth0"]]},"try":"ip addr"},{"say":"Short version: hostname -I prints just your street address.","see":{"type":"term","lines":[["$","hostname -I"],["o","172.17.0.2"]]},"try":"hostname -I"}],"quiz":{"q":"You send a message to 127.0.0.1. Where does it go?","options":["To the internet","Back to your own computer","To the router"],"answer":1,"why":"127.0.0.1 (localhost) always means \"this computer\". It never leaves the machine."}},"12":{"title":"Names and numbers: the phone book","scenes":[{"say":"People remember names like vault.nimbus.local. Computers need numbers. So the computer looks the name up, like finding a friend in a phone book.","see":{"type":"lookup","name":"vault.nimbus.local","book":[["127.0.0.1","localhost"],["10.13.37.10","vault.nimbus.local"],["10.13.37.20","beacon.nimbus.local"]]}},{"say":"The first phone book a Linux computer checks is the file /etc/hosts. If the name is not there, it asks a DNS server: a giant phone book for the whole internet.","see":{"type":"list","items":[["ok","1. Look in /etc/hosts (your own little book)"],["ok","2. Ask DNS (the internet's big book)"],["ok","3. Use the number it finds"]]}},{"say":"Changing /etc/hosts needs root. But sudo echo \"...\" >> /etc/hosts fails! The >> belongs to YOUR shell, which is not root. sudo only powered up echo.","see":{"type":"term","lines":[["$","sudo echo \"10.13.37.30 tower.nimbus.local\" >> /etc/hosts"],["e","bash: /etc/hosts: Permission denied"]]}},{"say":"tee is a T-shaped pipe: it takes text in and writes it to a file. Put sudo on tee, and the writing is done as root. -a means add to the end.","see":{"type":"term","lines":[["$","echo \"10.13.37.30 tower.nimbus.local\" | sudo tee -a /etc/hosts"],["o","10.13.37.30 tower.nimbus.local"]]},"try":"echo \"...\" | sudo tee -a /etc/hosts"},{"say":"A hacker who changes your phone book can send you to a fake website that uses the real name. That is why investigators always check /etc/hosts.","see":{"type":"lookup","name":"bank.example","book":[["127.0.0.1","localhost"],["203.0.113.66","bank.example"]],"evil":true}}],"quiz":{"q":"Why does sudo echo \"x\" >> /etc/hosts fail?","options":["echo is broken","The >> is done by your normal shell, not by root","/etc/hosts does not exist"],"answer":1,"why":"sudo only powers up the echo command. The >> redirect is done by your own shell first, which is not root. Use sudo tee -a instead."}},"13":{"title":"Ports: doors with numbers","scenes":[{"say":"If an IP address is a building, ports are its doors. Each door has a number from 1 to 65535. A program waits behind a door for visitors.","see":{"type":"doors","doors":[[22,"ssh"],[80,"web"],[443,"secure web"],[3306,"database"]],"open":[]}},{"say":"Some doors are famous: 22 is SSH (remote login), 80 is web, 443 is secure web (https). 8080 is a popular extra web door.","see":{"type":"doors","doors":[[22,"ssh"],[80,"web"],[443,"https"],[8080,"web (extra)"]],"open":[22,80,443,8080]}},{"say":"ss -tln lists the doors that are open and waiting on your computer. t = TCP, l = listening, n = show numbers.","see":{"type":"term","lines":[["$","ss -tln"],["o","State   Local Address:Port"],["o","LISTEN  127.0.0.1:2222"],["o","LISTEN  127.0.0.1:8080"]]},"try":"ss -tln"},{"say":"curl knocks on a web door and shows what comes back. localhost:8080 means \"this computer, door 8080\".","see":{"type":"term","lines":[["$","curl localhost:8080"],["o","\u003ch1>Signal Tower\u003c/h1>"],["o","\u003cp>All ships: the message is in message.txt\u003c/p>"]]},"try":"curl localhost:8080/message.txt"}],"quiz":{"q":"What does localhost:8080 mean?","options":["Website number 8080 on the internet","Door 8080 on this same computer","8080 computers"],"answer":1,"why":"localhost is this computer, and 8080 is the port (door) number."}},"14":{"title":"Scanning: knocking on every door","scenes":[{"say":"nmap is a door-knocker. It knocks on many doors very fast and writes down which ones open.","see":{"type":"doors","doors":[[22,""],[80,""],[2222,"ssh?"],[8080,"web"],[31337,"???"]],"open":[2222,8080,31337],"scan":true,"spot":31337},"try":"nmap localhost"},{"say":"Normally nmap knocks on the 1000 most common doors. nmap -p- knocks on all 65535, so nothing can hide on a weird number.","see":{"type":"term","lines":[["$","nmap -p- localhost"],["o","PORT      STATE SERVICE"],["o","2222/tcp  open  EtherNetIP-1"],["o","8080/tcp  open  http-proxy"],["o","31337/tcp open  Elite"]]}},{"say":"nc (netcat) opens a door and lets you hear what the program behind it says. Many programs say hello with a little banner. nc then waits for you to talk back: press Ctrl+C to hang up.","see":{"type":"term","lines":[["$","nc localhost 2222"],["o","SSH-2.0-NimbusGate_1.0"]]},"try":"nc localhost 31337"},{"say":"Important rule: knocking on doors of computers you do not own, without permission, can be against the law. Practice only on your own machines and labs like this one.","see":{"type":"list","items":[["ok","Your own computer or lab"],["ok","Written permission from the owner"],["warn","Anyone else's computer = not allowed"]]}}],"quiz":{"q":"Is it OK to nmap your school's or a company's server for practice?","options":["Yes, scanning is harmless","Only with written permission from the owner","Yes, if you do it at night"],"answer":1,"why":"Scanning other people's systems without permission can be illegal. Get written permission, or practice in your own lab."}},"15":{"title":"Processes and persistence","scenes":[{"say":"Every running program is a process with an ID number, called a PID. ps aux lists them all: who runs it, its PID, and the command.","see":{"type":"term","lines":[["$","ps aux | grep python"],["o","www-data 1201 python3 -m http.server 8080"],["o","root     1377 python3 /var/tmp/.sys/updater.py"]]},"try":"ps aux"},{"say":"sudo ss -tlnp shows which process is behind each open door. Now you know which program the strange signal comes from.","see":{"type":"term","lines":[["$","sudo ss -tlnp"],["o","LISTEN 127.0.0.1:31337 users:((\"python3\",pid=1377))"]]},"try":"sudo ss -tlnp"},{"say":"kill PID stops a process. But some bad programs have a guard dog (a watchdog) that starts them again. Staying alive like that is called persistence.","see":{"type":"concept","art":"watchdog"}},{"say":"So the order matters: first remove what brings it back (the file), then stop the running copy, then check the door is closed.","see":{"type":"list","items":[["ok","1. sudo rm the program file"],["ok","2. sudo kill the PID"],["ok","3. ss -tln: the door is gone"],["warn","Kill first = it comes back"]]}}],"quiz":{"q":"You kill a bad process and it comes back 1 second later. Why?","options":["kill is broken","Something restarts it (persistence)","The computer is too fast"],"answer":1,"why":"A watchdog, scheduled job or startup service brings it back. Remove that first, then kill the process."}},"16":{"title":"Variables: labelled boxes","scenes":[{"say":"A variable is a box with a name label. You put a value inside, and later you ask for the box by name. SHIP=Nimbus puts the word Nimbus into a box called SHIP.","see":{"type":"run","lines":["SHIP=\"Nimbus\"","echo \"Hello from the $SHIP\""],"steps":[{"line":0,"vars":{"SHIP":"Nimbus"}},{"line":1,"out":"Hello from the Nimbus"}]}},{"say":"No spaces around the = sign! With spaces, bash thinks SHIP is a command and gets confused.","see":{"type":"term","lines":[["$","SHIP = \"Nimbus\""],["e","SHIP: command not found"],["$","SHIP=\"Nimbus\""],["$","echo $SHIP"],["o","Nimbus"]]},"try":"SHIP=\"Nimbus\""},{"say":"To write a script, open the editor: nano. Type the lines, Ctrl+O saves, Ctrl+X leaves. In the phone game, use the Save and Exit buttons.","see":{"type":"list","items":[["ok","nano ~/forge/hello.sh   open (or make) the file"],["ok","Ctrl+O   save"],["ok","Ctrl+X   exit"],["ok","chmod +x   give it the run power"]]},"try":"nano ~/forge/hello.sh"},{"say":"Change the value once, and every line that uses the box changes too. That is why scripts keep settings in variables at the top.","see":{"type":"run","lines":["SHIP=\"Aurora\"","echo \"Hello from the $SHIP\"","echo \"$SHIP is docked\""],"steps":[{"line":0,"vars":{"SHIP":"Aurora"}},{"line":1,"out":"Hello from the Aurora"},{"line":2,"out":"Aurora is docked"}]}}],"quiz":{"q":"Which line stores Nimbus in a variable correctly?","options":["SHIP = Nimbus","SHIP=\"Nimbus\"","$SHIP=\"Nimbus\""],"answer":1,"why":"No spaces around =, and no $ when you fill the box. Use $ only when you read it: $SHIP."}},"17":{"title":"Arguments: giving the script a word","scenes":[{"say":"When you run a script, extra words after its name are arguments. Inside the script, the first one is $1, the second is $2. $# counts them.","see":{"type":"run","args":"hail.sh Ada","lines":["echo \"Ahoy, $1!\""],"steps":[{"line":0,"vars":{"$1":"Ada"},"out":"Ahoy, Ada!"}]},"try":"~/forge/hail.sh Ada"},{"say":"Same script, different word, different result. One tool, many ships.","see":{"type":"run","args":"hail.sh Mo","lines":["echo \"Ahoy, $1!\""],"steps":[{"line":0,"vars":{"$1":"Mo"},"out":"Ahoy, Mo!"}]}},{"say":"Real commands work exactly like this. In grep Failed auth.log, Failed is $1 and auth.log is $2 for grep.","see":{"type":"term","lines":[["$","grep Failed auth.log"],["o","(grep gets $1 = Failed, $2 = auth.log)"]]}}],"quiz":{"q":"You run: ./hail.sh Ada Mo. What is $2?","options":["Ada","Mo","hail.sh"],"answer":1,"why":"$1 is the first word after the script name (Ada), $2 is the second (Mo)."}},"18":{"title":"If: teaching a script to decide","scenes":[{"say":"if asks a yes/no question. [ -f \"$1\" ] means: is $1 a file? If yes, do the then part. If no, do the else part. fi closes the if (it is if backwards).","see":{"type":"run","args":"check.sh /etc/passwd","lines":["if [ -f \"$1\" ]; then","  echo found","else","  echo missing","fi"],"steps":[{"line":0,"vars":{"$1":"/etc/passwd","answer":"yes"}},{"line":1,"out":"found"},{"line":4}]}},{"say":"Now with a file that is not there: the question answers no, so the else part runs.","see":{"type":"run","args":"check.sh /etc/dragons","lines":["if [ -f \"$1\" ]; then","  echo found","else","  echo missing","fi"],"steps":[{"line":0,"vars":{"$1":"/etc/dragons","answer":"no"}},{"line":3,"out":"missing"},{"line":4}]}},{"say":"Some useful questions. The spaces inside [ ] are required: [-f x] does not work.","see":{"type":"list","items":[["ok","[ -f FILE ]   is it a file?"],["ok","[ -d DIR ]   is it a folder?"],["ok","[ \"$A\" = \"$B\" ]   are two words the same?"],["ok","[ $N -gt 5 ]   is the number greater than 5?"],["warn","[-f x]   missing spaces = error"]]}}],"quiz":{"q":"How do you end an if block in bash?","options":["end","fi","done"],"answer":1,"why":"if ... then ... else ... fi. done ends loops, not ifs."}},"19":{"title":"Loops: doing it again and again","scenes":[{"say":"A for loop repeats the same steps for every item in a list. Each time round, $f holds the next item.","see":{"type":"run","lines":["for f in app1.log app2.log app3.log; do","  echo \"saving $f\"","done"],"steps":[{"line":0,"vars":{"f":"app1.log"}},{"line":1,"out":"saving app1.log"},{"line":0,"vars":{"f":"app2.log"}},{"line":1,"out":"saving app2.log"},{"line":0,"vars":{"f":"app3.log"}},{"line":1,"out":"saving app3.log"},{"line":2}]}},{"say":"A star pattern makes the list for you: /srv/forge/logs/*.log becomes every .log file in that folder.","see":{"type":"term","lines":[["$","echo /srv/forge/logs/*.log"],["o","/srv/forge/logs/app1.log /srv/forge/logs/app2.log /srv/forge/logs/app3.log"]]},"try":"echo /srv/forge/logs/*.log"},{"say":"A backup robot: make the folder, then copy each file. Put \"$f\" in quotes so names with spaces do not break.","see":{"type":"run","lines":["mkdir -p ~/backup","for f in /srv/forge/logs/*.log; do","  cp \"$f\" ~/backup/","done"],"steps":[{"line":0},{"line":1,"vars":{"f":"…/app1.log"}},{"line":2,"out":"copied app1.log"},{"line":1,"vars":{"f":"…/app2.log"}},{"line":2,"out":"copied app2.log"},{"line":1,"vars":{"f":"…/app3.log"}},{"line":2,"out":"copied app3.log"},{"line":3}]}}],"quiz":{"q":"What closes a for loop?","options":["fi","done","end"],"answer":1,"why":"for ... do ... done. (fi closes an if.)"}},"20":{"title":"Robots on a schedule: $( ) and cron","scenes":[{"say":"$( ) runs a command and hands its answer back, so you can keep it in a variable.","see":{"type":"run","lines":["COUNT=$(grep -c \"Failed password\" /var/log/nimbus-auth.log)","echo \"Failed logins: $COUNT\""],"steps":[{"line":0,"vars":{"COUNT":"10"}},{"line":1,"out":"Failed logins: 10"}]}},{"say":"cron is the harbor's alarm clock. It runs your scripts at set times, even while you sleep. crontab -e opens your list of alarms.","see":{"type":"concept","art":"clock"},"try":"crontab -e"},{"say":"Each line has five time fields, then the command. */5 in the first field means every 5 minutes. A star means every.","see":{"type":"list","items":[["ok","minute  hour  day  month  weekday  command"],["ok","*/5     *     *    *      *        ~/forge/watch.sh"],["ok","0       3     *    *      *        = every night at 3:00"],["ok","crontab -l   shows your list"]]}},{"say":"Hackers hide robots in cron too, to come back after you clean up. Checking crontab -l is part of every intrusion hunt.","see":{"type":"term","lines":[["$","crontab -l"],["o","*/5 * * * * ~/forge/watch.sh"],["e","@reboot /tmp/.x/miner.sh   \u003c- not ours!"]]}}],"quiz":{"q":"What does */5 * * * * mean in crontab?","options":["Every 5 hours","Every 5 minutes","At 5 o'clock"],"answer":1,"why":"The first field is minutes. */5 there means every 5 minutes, and the stars mean every hour, day, month and weekday."}}}};
 const MS = DATA.missions;
 const HOME = '/home/rookie';
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const LEVELS = [[0,'Deckhand'],[150,'Watchkeeper'],[400,'Lamplighter'],[700,'Harbor guard'],[950,'Lighthouse keeper'],[1300,'Signal keeper'],[1650,'Harbor captain']];
+const LEVELS = [[0,'Deckhand'],[150,'Watchkeeper'],[400,'Lamplighter'],[700,'Harbor guard'],[950,'Lighthouse keeper'],[1300,'Signal keeper'],[1650,'Harbor captain'],[2050,'Forge master'],[2450,'Harbor admiral']];
 const KEY = 'port-nimbus-v1';
 
 /* ---------- filesystem ---------- */
@@ -540,12 +584,29 @@ function checkObj(o){
     case 'exec': return !!n && n.t === 'f' && (parseInt(n.m[0], 10) & 1) === 1;
     case 'matches': return !!n && n.t === 'f' && new RegExp(o.pattern, 'mi').test(n.c);
     case 'port_closed': return !svcAt(o.port);
+    case 'output': return outputOk(o);
+    case 'cron': return new RegExp(o.pattern, 'mi').test(S.cron || '');
   }
   return false;
 }
 
+// Runs a mission's test command quietly. Cached until the script changes.
+const OUTC = new Map();
+function outputOk(o){
+  const f = get(xp(o.run.split(' ')[0]));
+  if (!f || f.t !== 'f') return false;
+  const key = o.run + '\0' + f.m + '\0' + f.c;
+  if (OUTC.has(key)) return OUTC.get(key);
+  const keep = cwd; let r; cwd = HOME; STEPS = 0;
+  try { r = runSrc(o.run, newScope(['bash']), {sudo:false}); } catch (e) { r = {out:''}; } finally { cwd = keep; }
+  const tidy = t => strip(t || '').trim().replace(/\s+/g, ' ').toLowerCase();
+  const ok = tidy(r.out) === tidy(o.expect);
+  OUTC.set(key, ok);
+  return ok;
+}
+
 /* ---------- state ---------- */
-let S = {xp:0, done:{}, met:{}, cur:1, days:[], hint:{}, setup:{}, sound:true, hist:[], at:0, seen:{}, learned:{}, quiz:{}, procs:[], pid:1200};
+let S = {xp:0, done:{}, met:{}, cur:1, days:[], hint:{}, setup:{}, sound:true, hist:[], at:0, seen:{}, learned:{}, quiz:{}, procs:[], pid:1200, cron:null};
 const mission = id => MS.find(m => m.id === id);
 const unlocked = id => id === 1 || !!S.done[id-1] || !!S.done[id];
 const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
@@ -588,12 +649,13 @@ function print(text, cls){
   out.scrollTop = out.scrollHeight;
 }
 const strip = s => s.replace(/[\x01\x02\x03]/g, '');
+let pending = '';
 function echoPrompt(line){
   const div = document.createElement('div'); div.className = 'p';
-  div.innerHTML = 'rookie@lighthouse:<b>' + esc(pretty(cwd)) + '</b>$ <span style="color:var(--tink)">' + esc(line) + '</span>';
+  div.innerHTML = (pending ? '&gt;' : 'rookie@lighthouse:<b>' + esc(pretty(cwd)) + '</b>$') + ' <span style="color:var(--tink)">' + esc(line) + '</span>';
   out.appendChild(div);
 }
-function setPrompt(){ $('prompt').innerHTML = 'rookie@lighthouse:<b>' + esc(pretty(cwd)) + '</b>$'; }
+function setPrompt(){ $('prompt').innerHTML = pending ? '&gt;' : 'rookie@lighthouse:<b>' + esc(pretty(cwd)) + '</b>$'; }
 
 /* ---------- services and names ---------- */
 const SVCNAME = {22:'ssh', 80:'http', 443:'https', 2222:'EtherNetIP-1', 8080:'http-proxy', 31337:'Elite'};
@@ -632,29 +694,138 @@ function resolve(h){
 }
 const IPADDR = '1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN group default qlen 1000\n    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00\n    inet 127.0.0.1/8 scope host lo\n       valid_lft forever preferred_lft forever\n2: eth0@if7: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP group default\n    link/ether 02:42:ac:11:00:02 brd ff:ff:ff:ff:ff:ff link-netnsid 0\n    inet 172.17.0.2/16 brd 172.17.255.255 scope global eth0\n       valid_lft forever preferred_lft forever\n';
 
-/* ---------- shell parsing ---------- */
-function tokenize(line){
-  const toks = []; let cur = '', q = null, has = false;
-  const push = () => { if (has) toks.push({v:cur}); cur = ''; has = false; };
-  for (let i = 0; i < line.length; i++){
-    const c = line[i];
-    if (q){ if (c === q) q = null; else cur += c; continue; }
-    if (c === '"' || c === "'"){ q = c; has = true; continue; }
-    if (c === '\\' && i + 1 < line.length){ cur += line[++i]; has = true; continue; }
-    if (c === ' ' || c === '\t'){ push(); continue; }
-    if (c === '|' && line[i+1] === '|'){ push(); toks.push({op:'||'}); i++; continue; }
-    if (c === '|'){ push(); toks.push({op:'|'}); continue; }
-    if (c === '&' && line[i+1] === '&'){ push(); toks.push({op:'&&'}); i++; continue; }
-    if (c === ';'){ push(); toks.push({op:';'}); continue; }
-    if (c === '>' && line[i+1] === '>'){ push(); toks.push({op:'>>'}); i++; continue; }
-    if (c === '>'){ push(); toks.push({op:'>'}); continue; }
-    if (c === '2' && line[i+1] === '>' && !has){ i++; if (line[i+1] === '&' && line[i+2] === '1'){ i += 2; } else { toks.push({op:'2>'}); } continue; }
-    cur += c; has = true;
+/* ---------- shell: a small bash ----------
+   Words keep their quotes until they run, so "$X", '$X' and $X behave like bash.
+   Supports: variables, $1 $# $@ $?, $( ), $(( )), if/elif/else, for, while/until,
+   break/continue/exit, export, pipes, && || ;, < > >> 2> 2>&1, globs and line continuation. */
+const SYN = tok => ({syn:tok});
+function skipParen(src, j){ // src[j] === '(' ; returns the index just after the matching ')'
+  let d = 0;
+  for (; j < src.length; j++){
+    const c = src[j];
+    if (c === '\\'){ j++; continue; }
+    if (c === "'"){ j = src.indexOf("'", j + 1); if (j < 0) return -1; continue; }
+    if (c === '"'){ j++; while (j < src.length && src[j] !== '"'){ if (src[j] === '\\') j++; j++; } if (j >= src.length) return -1; continue; }
+    if (c === '(') d++;
+    else if (c === ')'){ d--; if (!d) return j + 1; }
   }
-  if (q) return {err:'bash: unexpected end of line: missing closing quote ' + q};
+  return -1;
+}
+function lex(src){
+  const toks = []; let i = 0, cur = '', has = false;
+  const push = () => { if (has) toks.push({w:cur}); cur = ''; has = false; };
+  const op = (o, n) => { push(); toks.push({op:o}); i += n; };
+  while (i < src.length){
+    const c = src[i];
+    if (c === '\\' && src[i+1] === '\n'){ i += 2; continue; }
+    if (c === '\\'){ cur += src.slice(i, i + 2); has = true; i += 2; continue; }
+    if (c === "'"){ const j = src.indexOf("'", i + 1); if (j < 0) return {eof:true}; cur += src.slice(i, j + 1); has = true; i = j + 1; continue; }
+    if (c === '"'){
+      let j = i + 1;
+      while (j < src.length && src[j] !== '"'){
+        if (src[j] === '\\'){ j += 2; continue; }
+        if (src[j] === '$' && src[j+1] === '('){ j = skipParen(src, j + 1); if (j < 0) return {eof:true}; continue; }
+        j++;
+      }
+      if (j >= src.length) return {eof:true};
+      cur += src.slice(i, j + 1); has = true; i = j + 1; continue;
+    }
+    if (c === '$' && src[i+1] === '('){ const j = skipParen(src, i + 1); if (j < 0) return {eof:true}; cur += src.slice(i, j); has = true; i = j; continue; }
+    if (c === '`'){ const j = src.indexOf('`', i + 1); if (j < 0) return {eof:true}; cur += src.slice(i, j + 1); has = true; i = j + 1; continue; }
+    if (c === '#' && !has){ while (i < src.length && src[i] !== '\n') i++; continue; }
+    if (c === ' ' || c === '\t' || c === '\r'){ push(); i++; continue; }
+    if (c === '\n'){ op('\n', 1); continue; }
+    if (!has && src.startsWith('2>&1', i)){ op('2>&1', 4); continue; }
+    if (!has && src.startsWith('2>', i)){ op('2>', 2); continue; }
+    if (src.startsWith('&>', i)){ op('&>', 2); continue; }
+    if (src.startsWith('&&', i)){ op('&&', 2); continue; }
+    if (src.startsWith('||', i)){ op('||', 2); continue; }
+    if (src.startsWith('>>', i)){ op('>>', 2); continue; }
+    if (c === '>' || c === '<' || c === '|' || c === ';' || c === '&'){ op(c, 1); continue; }
+    cur += c; has = true; i++;
+  }
   push();
   return toks;
 }
+const KEYWORDS = ['then','fi','do','done','else','elif'];
+function parse(toks){
+  let p = 0;
+  const peek = () => toks[p];
+  const isW = (t, w) => t && t.w === w;
+  const isOp = (t, ...o) => t && t.op !== undefined && o.includes(t.op);
+  const name = t => !t ? 'end of file' : t.op !== undefined ? (t.op === '\n' ? 'newline' : t.op) : t.w;
+  const expect = w => { if (!isW(peek(), w)) throw SYN(name(peek())); p++; };
+  const nl = () => { while (isOp(peek(), '\n')) p++; };
+  function list(stops){
+    const items = [];
+    for (;;){
+      while (isOp(peek(), '\n', ';')) p++;
+      const t = peek();
+      if (!t || (t.w !== undefined && stops.includes(t.w))) break;
+      items.push(andor());
+      const s = peek();
+      if (isOp(s, ';', '\n', '&')){ p++; continue; }
+      if (!s) break;
+      throw SYN(name(s));
+    }
+    return {type:'list', items};
+  }
+  function andor(){
+    const parts = [{n:pipe(), op:null}];
+    while (isOp(peek(), '&&', '||')){ const op = toks[p++].op; nl(); parts.push({n:pipe(), op}); }
+    return parts.length === 1 ? parts[0].n : {type:'andor', parts};
+  }
+  function pipe(){
+    let neg = false; if (isW(peek(), '!')){ neg = true; p++; }
+    const cmds = [command()];
+    while (isOp(peek(), '|')){ p++; nl(); cmds.push(command()); }
+    return {type:'pipe', cmds, neg};
+  }
+  function command(){
+    const t = peek();
+    if (!t || t.op !== undefined) throw SYN(name(t));
+    if (t.w === 'if'){
+      p++; const clauses = []; let elseB = null;
+      const cond = list(['then']); expect('then'); clauses.push({cond, body:list(['elif','else','fi'])});
+      for (;;){
+        if (isW(peek(), 'elif')){ p++; const c = list(['then']); expect('then'); clauses.push({cond:c, body:list(['elif','else','fi'])}); }
+        else if (isW(peek(), 'else')){ p++; elseB = list(['fi']); expect('fi'); break; }
+        else { expect('fi'); break; }
+      }
+      return {type:'if', clauses, elseB};
+    }
+    if (t.w === 'for'){
+      p++; const v = peek();
+      if (!v || v.w === undefined || !/^[A-Za-z_]\w*$/.test(v.w)) throw SYN(name(v));
+      p++; let words = null; nl();
+      if (isW(peek(), 'in')){ p++; words = []; while (peek() && peek().w !== undefined) words.push(toks[p++].w); }
+      if (isOp(peek(), ';', '\n')) p++;
+      nl(); expect('do'); const body = list(['done']); expect('done');
+      return {type:'for', v:v.w, words, body};
+    }
+    if (t.w === 'while' || t.w === 'until'){
+      p++; const cond = list(['do']); expect('do'); const body = list(['done']); expect('done');
+      return {type:'while', until:t.w === 'until', cond, body};
+    }
+    if (KEYWORDS.includes(t.w)) throw SYN(t.w);
+    const words = [], redirs = [], assigns = [];
+    while (peek() && !isOp(peek(), '\n', ';', '&', '&&', '||', '|')){
+      const x = toks[p++];
+      if (x.op !== undefined){
+        if (x.op === '2>&1'){ redirs.push({op:'2>&1'}); continue; }
+        const f = peek(); if (!f || f.w === undefined) throw SYN(name(f));
+        p++; redirs.push({op:x.op, w:f.w}); continue;
+      }
+      if (!words.length && /^[A-Za-z_]\w*=/.test(x.w)) assigns.push(x.w); else words.push(x.w);
+    }
+    return {type:'simple', words, redirs, assigns};
+  }
+  const ast = list([]);
+  if (p < toks.length) throw SYN(name(peek()));
+  return ast;
+}
+
+/* expansion */
 function globExpand(arg){
   if (!/[*?]/.test(arg)) return [arg];
   const abs = norm(arg), dir = parentOf(abs), pat = baseName(abs);
@@ -664,51 +835,256 @@ function globExpand(arg){
   const hits = Object.keys(n.ch).filter(k => (pat.startsWith('.') || !k.startsWith('.')) && re.test(k)).sort().map(k => prefix + k);
   return hits.length ? hits : [arg];
 }
-function globRe(pat, flags=''){ return new RegExp('^' + pat.replace(/[.+^${}()|\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.') + '$', flags); }
-
-let depth = 0;
-function run(line, ctx={sudo:false}){
-  const toks = tokenize(line);
-  if (toks.err) return {out:'', err:toks.err, code:2};
-  let res = {out:'', err:'', code:0}, all = {out:'', err:''}, seg = [], lastOp = ';';
-  const flush = () => {
-    if (!seg.length) return;
-    if (lastOp === '&&' && res.code !== 0) { seg = []; return; }
-    if (lastOp === '||' && res.code === 0) { seg = []; return; }
-    res = pipeline(seg, ctx); all.out += res.out; all.err += res.err; seg = [];
+function globRe(pat, flags = ''){ return new RegExp('^' + pat.replace(/[.+^${}()|\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.') + '$', flags); }
+const TOP = {vars:{}, exp:new Set(), args:['bash'], last:0, top:true};
+function newScope(args){
+  const vars = {}; for (const k of TOP.exp) vars[k] = TOP.vars[k];
+  return {vars, exp:new Set(TOP.exp), args, last:0};
+}
+function getVar(sc, k){
+  if (k in sc.vars) return sc.vars[k];
+  const env = {HOME, USER:'rookie', LOGNAME:'rookie', PWD:cwd, SHELL:'/bin/bash', HOSTNAME:'lighthouse', PATH:'/usr/local/bin:/usr/bin:/bin', RANDOM:String(Math.floor(Math.random() * 32768))};
+  return env[k] ?? '';
+}
+function special(sc, k){
+  if (/^\d$/.test(k)) return sc.args[+k] ?? '';
+  if (k === '#') return String(Math.max(0, sc.args.length - 1));
+  if (k === '?') return String(sc.last);
+  if (k === '$') return '412';
+  if (k === '@' || k === '*') return sc.args.slice(1).join(' ');
+  return null;
+}
+let SUBERR = '';
+function cmdSub(src, sc, ctx){
+  // A subshell: its variables and cd do not leak out. The inner commands reset SUBERR, so keep ours.
+  const sub = {vars:Object.assign({}, sc.vars), exp:new Set(sc.exp), args:sc.args, last:sc.last};
+  const keepErr = SUBERR, keepCwd = cwd;
+  let r; try { r = runSrc(src, sub, ctx); } finally { cwd = keepCwd; }
+  SUBERR = keepErr + (r.err || ''); sc.subcode = r.code;
+  return strip(r.out || '').replace(/\n+$/, '');
+}
+function arith(expr, sc){
+  const e = expr.replace(/\$\{?(\w+)\}?/g, (m, k) => special(sc, k) ?? getVar(sc, k))
+    .replace(/[A-Za-z_]\w*/g, k => String(parseInt(getVar(sc, k), 10) || 0));
+  if (!/^[\d\s+\-*/%()<>=!&|]*$/.test(e)) return {err:'bash: ' + expr + ': syntax error in expression'};
+  try { const v = Function('"use strict";return (' + (e.trim() || '0') + ')')(); return {v:String(Math.trunc(Number(v)) || 0)}; }
+  catch (x) { return {err:'bash: ' + expr + ': syntax error in expression'}; }
+}
+// $... at raw[i]; returns [value, nextIndex, isArgList]
+function dollar(raw, i, sc, ctx){
+  const n = raw[i+1];
+  if (raw.startsWith('$((', i)){
+    const j = skipParen(raw, i + 1); if (j < 0) return ['$', i + 1];
+    const r = arith(raw.slice(i + 3, j - 2), sc); if (r.err){ SUBERR += r.err + '\n'; return ['', j]; }
+    return [r.v, j];
+  }
+  if (n === '('){ const j = skipParen(raw, i + 1); if (j < 0) return ['$', i + 1]; return [cmdSub(raw.slice(i + 2, j - 1), sc, ctx), j]; }
+  if (n === '{'){
+    const j = raw.indexOf('}', i); if (j < 0) return ['$', i + 1];
+    const body = raw.slice(i + 2, j);
+    if (body[0] === '#') return [String((special(sc, body.slice(1)) ?? getVar(sc, body.slice(1))).length), j + 1];
+    const m = body.match(/^(\w+|[#?@*$])(?::?-(.*))?$/);
+    if (!m) { SUBERR += 'bash: ${' + body + '}: bad substitution\n'; return ['', j + 1]; }
+    const v = special(sc, m[1]) ?? getVar(sc, m[1]);
+    return [v === '' && m[2] !== undefined ? m[2] : v, j + 1, m[1] === '@'];
+  }
+  if (n && /[\d#?$@*]/.test(n)) return [special(sc, n), i + 2, n === '@'];
+  const m = raw.slice(i + 1).match(/^[A-Za-z_]\w*/);
+  if (m) return [getVar(sc, m[0]), i + 1 + m[0].length];
+  return ['$', i + 1];
+}
+function expandWord(raw, sc, ctx, split = true){
+  const out = []; let f = null;
+  const add = (t, q) => { if (!f) f = {s:'', glob:false}; f.s += t; if (!q && /[*?]/.test(t)) f.glob = true; };
+  const addSplit = t => {
+    if (!split){ add(t, true); return; }
+    t.split(/[ \t\n]+/).forEach((part, k) => { if (k > 0 && f){ out.push(f); f = null; } if (part) add(part, false); });
   };
-  for (const t of toks){
-    if (t.op === '&&' || t.op === ';' || t.op === '||'){ flush(); lastOp = t.op; }
-    else seg.push(t);
-  }
-  flush();
-  return {out:all.out, err:all.err, code:res.code};
-}
-function pipeline(toks, ctx){
-  const cmds = [[]];
-  for (const t of toks){ if (t.op === '|') cmds.push([]); else cmds[cmds.length-1].push(t); }
-  let stdin = '', err = '', code = 0, finalOut = '';
-  for (let i = 0; i < cmds.length; i++){
-    const c = cmds[i]; let args = [], redir = null, errNull = false;
-    for (let j = 0; j < c.length; j++){
-      if (c[j].op === '>' || c[j].op === '>>'){ const f = c[j+1]; if (!f || f.op) return {out:'', err:'bash: syntax error near unexpected token `newline\'\n', code:2}; redir = {op:c[j].op, path:f.v}; j++; }
-      else if (c[j].op === '2>'){ j++; errNull = true; }
-      else args.push(...globExpand(c[j].v));
+  for (let i = 0; i < raw.length;){
+    const c = raw[i];
+    if (c === "'"){ const j = raw.indexOf("'", i + 1); add(raw.slice(i + 1, j), true); i = j + 1; continue; }
+    if (c === '"'){
+      add('', true); i++;
+      while (i < raw.length && raw[i] !== '"'){
+        const d = raw[i];
+        if (d === '\\' && '$`"\\\n'.includes(raw[i+1])){ add(raw[i+1], true); i += 2; continue; }
+        if (d === '$'){
+          const [v, ni, isArgs] = dollar(raw, i, sc, ctx);
+          if (isArgs && split){ sc.args.slice(1).forEach((a, k) => { if (k > 0){ out.push(f); f = null; } add(a, true); }); }
+          else add(v, true);
+          i = ni; continue;
+        }
+        if (d === '`'){ const j = raw.indexOf('`', i + 1); add(cmdSub(raw.slice(i + 1, j), sc, ctx), true); i = j + 1; continue; }
+        add(d, true); i++;
+      }
+      i++; continue;
     }
-    if (!args.length){ if (redir) args = [':']; else continue; }
-    const r = exec(args, stdin, ctx);
-    if (!errNull) err += r.err || '';
-    code = r.code || 0;
-    let o = r.out || '';
-    if (redir){
-      const w = writeFile(redir.path, strip(o), redir.op === '>>', ctx);
-      if (w){ err += w; code = 1; }
-      o = '';
-    }
-    if (i < cmds.length - 1) stdin = strip(o); else finalOut = o;
+    if (c === '\\'){ add(raw[i+1] ?? '', true); i += 2; continue; }
+    if (c === '$'){ const [v, ni] = dollar(raw, i, sc, ctx); if (v === '$') add('$', true); else addSplit(v); i = ni; continue; }
+    if (c === '`'){ const j = raw.indexOf('`', i + 1); addSplit(cmdSub(raw.slice(i + 1, j), sc, ctx)); i = j + 1; continue; }
+    if (c === '~' && i === 0 && (raw.length === 1 || raw[1] === '/')){ add(HOME, true); i++; continue; }
+    add(c, false); i++;
   }
-  return {out:finalOut, err, code};
+  if (f) out.push(f);
+  const res = [];
+  for (const x of out) res.push(...(split && x.glob ? globExpand(x.s) : [x.s]));
+  return res;
 }
+const expandOne = (raw, sc, ctx) => expandWord(raw, sc, ctx, false).join(' ');
+
+/* running */
+let STEPS = 0;
+const LIMIT = {limit:true};
+function setVar(sc, k, v){ sc.vars[k] = v; if (sc.top) TOP.vars[k] = v; }
+function builtin(a, sc, ctx, stdin){
+  const [cmd, ...rest] = a;
+  switch (cmd){
+    case 'export':
+      if (!rest.length) return O(Object.keys(sc.vars).filter(k => sc.exp.has(k)).map(k => 'declare -x ' + k + '="' + sc.vars[k] + '"').join('\n') + '\n');
+      for (const x of rest){ const k = x.split('=')[0]; if (x.includes('=')) setVar(sc, k, x.slice(k.length + 1)); sc.exp.add(k); if (sc.top) TOP.exp.add(k); }
+      return O('');
+    case 'unset': rest.forEach(k => { delete sc.vars[k]; sc.exp.delete(k); }); return O('');
+    case 'local': case 'declare': case 'readonly':
+      rest.filter(x => !x.startsWith('-')).forEach(x => { const k = x.split('=')[0]; setVar(sc, k, x.includes('=') ? x.slice(k.length + 1) : (sc.vars[k] ?? '')); });
+      return O('');
+    case 'exit': case 'logout':
+      if (sc.top) return C.exit();
+      sc.exit = true; return {out:'', err:'', code:rest.length ? (parseInt(rest[0], 10) & 255) : sc.last};
+    case 'return': sc.exit = true; return {out:'', err:'', code:parseInt(rest[0], 10) || 0};
+    case 'break': case 'continue': sc.brk = cmd; return O('');
+    case 'shift': { const n = parseInt(rest[0], 10) || 1; sc.args = [sc.args[0], ...sc.args.slice(1 + n)]; return O(''); }
+    case 'set': return O('');
+    case 'read': {
+      const names = rest.filter((x, k) => !x.startsWith('-') && rest[k-1] !== '-p');
+      if (!stdin) return E('read: this sim cannot stop a script to wait for typing. Give the script arguments instead: ./script.sh Ada, then use $1.', 1);
+      const words = stdin.split('\n')[0].trim().split(/\s+/);
+      names.forEach((k, idx) => setVar(sc, k, idx === names.length - 1 ? words.slice(idx).join(' ') : (words[idx] || '')));
+      return O('');
+    }
+    case 'source': case '.': {
+      const n = rest[0] && get(norm(rest[0]));
+      if (!n || n.t !== 'f') return E('bash: ' + (rest[0] || '') + ': No such file or directory', 1);
+      return runSrc(n.c, sc, ctx);
+    }
+  }
+  return null;
+}
+function evalSimple(n, sc, ctx, stdin){
+  if (++STEPS > 5000) throw LIMIT;
+  SUBERR = ''; sc.subcode = undefined;
+  const a = []; for (const w of n.words) a.push(...expandWord(w, sc, ctx));
+  if (!a.length){
+    for (const x of n.assigns){ const k = x.split('=')[0]; setVar(sc, k, expandOne(x.slice(k.length + 1), sc, ctx)); }
+    let err = SUBERR, code = sc.subcode ?? 0;
+    for (const r of n.redirs) if (r.op === '>' || r.op === '>>'){ const w = writeFile(expandOne(r.w, sc, ctx), '', r.op === '>>', ctx); if (w){ err += w; code = 1; } }
+    return {out:'', err, code};
+  }
+  let input = stdin, outR = null, errR = null, merge = false, pre = SUBERR;
+  for (const r of n.redirs){
+    if (r.op === '2>&1'){ merge = true; continue; }
+    const t = expandOne(r.w, sc, ctx);
+    if (r.op === '<'){
+      const f = get(norm(t));
+      if (!f) return E('bash: ' + t + ': No such file or directory', 1);
+      if (f.t === 'd') return E('bash: ' + t + ': Is a directory', 1);
+      if (!can(f, 4, ctx)) return E('bash: ' + t + ': Permission denied', 1);
+      input = f.c;
+    } else if (r.op === '2>') errR = t;
+    else if (r.op === '&>'){ outR = {path:t, append:false}; merge = true; }
+    else outR = {path:t, append:r.op === '>>'};
+  }
+  let r = builtin(a, sc, ctx, input);
+  if (!r) r = exec(a, input, ctx, sc);
+  let o = r.out || '', e = pre + (r.err || ''), code = r.code || 0;
+  if (merge){ o += e; e = ''; }
+  if (errR !== null){ if (errR !== '/dev/null'){ const w = writeFile(errR, e, false, ctx); e = w || ''; } else e = ''; }
+  if (outR){
+    if (outR.path !== '/dev/null'){ const w = writeFile(outR.path, strip(o), outR.append, ctx); if (w){ e += w; code = 1; } }
+    o = '';
+  }
+  return {out:o, err:e, code};
+}
+function evalNode(n, sc, ctx, stdin = ''){
+  let out = '', err = '', code = 0;
+  const take = r => { out += r.out || ''; err += r.err || ''; code = r.code || 0; sc.last = code; };
+  switch (n.type){
+    case 'list':
+      for (const it of n.items){ take(evalNode(it, sc, ctx, stdin)); if (sc.exit || sc.brk) break; }
+      return {out, err, code};
+    case 'andor':
+      for (const {n:part, op} of n.parts){
+        if (op === '&&' && code !== 0) continue;
+        if (op === '||' && code === 0) continue;
+        take(evalNode(part, sc, ctx, stdin)); if (sc.exit || sc.brk) break;
+      }
+      return {out, err, code};
+    case 'pipe': {
+      let input = stdin;
+      n.cmds.forEach((c, k) => {
+        const r = evalNode(c, sc, ctx, input);
+        err += r.err || ''; code = r.code || 0;
+        if (k < n.cmds.length - 1) input = strip(r.out || ''); else out = r.out || '';
+      });
+      if (n.neg) code = code ? 0 : 1;
+      sc.last = code;
+      return {out, err, code};
+    }
+    case 'if':
+      for (const cl of n.clauses){
+        const c = evalNode(cl.cond, sc, ctx, stdin); out += c.out || ''; err += c.err || '';
+        if (sc.exit) return {out, err, code:c.code};
+        if ((c.code || 0) === 0){ take(evalNode(cl.body, sc, ctx, stdin)); return {out, err, code}; }
+      }
+      if (n.elseB) take(evalNode(n.elseB, sc, ctx, stdin));
+      return {out, err, code};
+    case 'for': {
+      const items = n.words ? n.words.flatMap(w => expandWord(w, sc, ctx)) : sc.args.slice(1);
+      for (const it of items){
+        setVar(sc, n.v, it); take(evalNode(n.body, sc, ctx, stdin));
+        if (sc.brk === 'continue') sc.brk = null;
+        if (sc.brk === 'break'){ sc.brk = null; break; }
+        if (sc.exit) break;
+      }
+      return {out, err, code};
+    }
+    case 'while': {
+      let rounds = 0;
+      for (;;){
+        const c = evalNode(n.cond, sc, ctx, stdin); out += c.out || ''; err += c.err || '';
+        if (((c.code || 0) === 0) === n.until || sc.exit) break;
+        if (++rounds > 1000){ err += 'sim: loop stopped after 1000 rounds. (A real shell would keep going. Press Ctrl+C there.)\n'; break; }
+        take(evalNode(n.body, sc, ctx, stdin));
+        if (sc.brk === 'continue') sc.brk = null;
+        if (sc.brk === 'break'){ sc.brk = null; break; }
+        if (sc.exit) break;
+      }
+      return {out, err, code};
+    }
+    case 'simple': { const r = evalSimple(n, sc, ctx, stdin); sc.last = r.code; return r; }
+  }
+  return {out, err, code};
+}
+// Runs bash source. label names the script in syntax errors.
+function runSrc(src, sc, ctx, label = 'bash'){
+  const toks = lex(src);
+  const bad = tok => ({out:'', err:label + ': syntax error near unexpected token `' + tok + "'\n", code:2});
+  if (toks.eof) return {out:'', err:label + ': unexpected end of file (a quote or $( was not closed)\n', code:2, incomplete:true};
+  let ast;
+  try { ast = parse(toks); }
+  catch (e){
+    if (!e.syn) throw e;
+    if (e.syn === 'end of file') return {out:'', err:label + ': syntax error: unexpected end of file (missing fi, done or a closing quote?)\n', code:2, incomplete:true};
+    return bad(e.syn);
+  }
+  return evalNode(ast, sc, ctx);
+}
+let depth = 0;
+function run(line, ctx = {sudo:false}){
+  STEPS = 0;
+  try { return runSrc(line, TOP, ctx); }
+  catch (e){ if (e === LIMIT) return {out:'', err:'sim: stopped after 5000 commands. Is there a loop that never ends?\n', code:1}; throw e; }
+}
+
 function writeFile(path, text, append, ctx){
   const p = norm(path), n = get(p);
   if (n){
@@ -784,25 +1160,82 @@ const MAN = {
   nmap:['scan for open ports. -p- scans all 65535. Only scan what you own!','nmap localhost'],
   ps:['list running programs (processes). ps aux shows everyone\'s','ps aux'],
   kill:['stop a process by its PID number','sudo kill 1234'],
-  pgrep:['find a process ID by name. -a shows the full command','pgrep -a python']
+  pgrep:['find a process ID by name. -a shows the full command','pgrep -a python'],
+  nano:['a simple text editor. Ctrl+O saves, Ctrl+X exits','nano ~/forge/hello.sh'],
+  crontab:['your schedule of automatic jobs. -e edit, -l list, -r remove','crontab -e'],
+  test:['ask a yes/no question. Same as [ ... ]','test -f /etc/passwd && echo yes'],
+  '[':['ask a yes/no question: [ -f file ], [ "$a" = "$b" ], [ $n -gt 3 ]. Spaces matter!','[ -d ~/forge ] && echo yes'],
+  printf:['print with a format. %s = text, %d = number, \\n = new line','printf "%s has %d logs\\n" app 3'],
+  basename:['the last part of a path','basename /srv/forge/logs/app1.log'],
+  seq:['count: seq 1 5 prints 1 to 5','for n in $(seq 1 3); do echo $n; done'],
+  export:['share a variable with scripts you run','export SHIP=Nimbus'],
+  env:['list shared (exported) variables','env']
 };
 
 const C = {
   ':': () => O(''),
-  help: () => O('Commands this console knows:\n  look around   pwd  ls  cd  cat  head  tail\n  make/change   touch  mkdir  echo  tee  cp  mv  rm  rmdir\n  search        grep  find  wc  sort  uniq  cut\n  security      whoami  id  chmod  chown  sudo\n  scripts       ./file  bash file\n  network       ip  hostname -I  ping  getent  curl  nc  ss  netstat  nmap\n  processes     ps aux  pgrep  kill\n  game          mission  learn  hint  submit <answer>  man <cmd>  clear  history\nPipes |, redirects > >>, && and ; all work. Tab completes names. Up arrow repeats commands.\n'),
+  help: () => O('Commands this console knows:\n  look around   pwd  ls  cd  cat  head  tail\n  make/change   touch  mkdir  echo  tee  cp  mv  rm  rmdir\n  search        grep  find  wc  sort  uniq  cut\n  security      whoami  id  chmod  chown  sudo\n  scripts       ./file  bash file  nano file  crontab -e\n  bash          VAR=value  $VAR  $1  $(cmd)  if  for  while  [ -f file ]\n  network       ip  hostname -I  ping  getent  curl  nc  ss  netstat  nmap\n  processes     ps aux  pgrep  kill\n  game          mission  learn  hint  submit <answer>  man <cmd>  clear  history\nPipes |, redirects > >>, && and ; all work. Tab completes names. Up arrow repeats commands.\n'),
   man: (a) => { const k = a[0]; if (!k) return E('What manual page do you want?\nFor example, try \'man ls\'.'); const m = MAN[k] || MAN[k.replace(/^\.\//,'./script')]; if (!m) return E('No manual entry for ' + k); return O(k + ': ' + m[0] + '\n  example: ' + m[1] + '\n'); },
   pwd: () => O(cwd + '\n'),
   whoami: (a, i, ctx) => O((ctx.sudo ? 'root' : 'rookie') + '\n'),
   id: (a, i, ctx) => O(ctx.sudo ? 'uid=0(root) gid=0(root) groups=0(root)\n' : 'uid=1000(rookie) gid=1000(rookie) groups=1000(rookie),27(sudo)\n'),
   hostname: (a) => O(a.includes('-I') ? '172.17.0.2 \n' : a.includes('-i') ? '172.17.0.2\n' : 'lighthouse\n'),
   uname: (a) => O(a.includes('-a') ? 'Linux lighthouse 6.8.0-nimbus #1 SMP x86_64 GNU/Linux\n' : 'Linux\n'),
-  date: () => O(new Date().toString().replace(/ GMT.*/, '') + '\n'),
+  date: (a) => {
+    const d = new Date(), f = a.find(x => x.startsWith('+'));
+    if (!f) return O(d.toString().replace(/ GMT.*/, '') + '\n');
+    const p = n => String(n).padStart(2, '0'), m = {Y:d.getFullYear(), m:p(d.getMonth() + 1), d:p(d.getDate()), H:p(d.getHours()), M:p(d.getMinutes()), S:p(d.getSeconds())};
+    m.F = m.Y + '-' + m.m + '-' + m.d; m.T = m.H + ':' + m.M + ':' + m.S;
+    return O(f.slice(1).replace(/%([YmdHMSFT%])/g, (x, k) => k === '%' ? '%' : m[k]) + '\n');
+  },
+  test: (a, i, ctx) => testRes('test', testArgs(a, ctx)),
+  '[': (a, i, ctx) => a[a.length - 1] !== ']' ? E("bash: [: missing `]'", 2) : testRes('[', testArgs(a.slice(0, -1), ctx)),
+  '[[': (a, i, ctx) => a[a.length - 1] !== ']]' ? E("bash: syntax error in conditional expression: missing `]]'", 2) : testRes('[[', testArgs(a.slice(0, -1), ctx)),
+  true: () => O(''),
+  false: () => ({out:'', err:'', code:1}),
+  sleep: () => O(''),
+  basename: (a) => { if (!a[0]) return E('basename: missing operand'); let b = a[0].replace(/\/+$/, ''); b = b.slice(b.lastIndexOf('/') + 1) || '/'; if (a[1] && b.endsWith(a[1]) && b !== a[1]) b = b.slice(0, -a[1].length); return O(b + '\n'); },
+  dirname: (a) => { if (!a[0]) return E('dirname: missing operand'); const p = a[0].replace(/\/+$/, ''), k = p.lastIndexOf('/'); return O((k < 0 ? '.' : k === 0 ? '/' : p.slice(0, k)) + '\n'); },
+  seq: (a) => {
+    const n = a.map(Number); if (!n.length || n.some(isNaN)) return E('seq: invalid argument');
+    const [x0, st, x1] = n.length === 1 ? [1, 1, n[0]] : n.length === 2 ? [n[0], 1, n[1]] : n;
+    if (!st) return E('seq: invalid Zero increment value');
+    const o = []; for (let x = x0; st > 0 ? x <= x1 : x >= x1; x += st){ o.push(x); if (o.length >= 10000) break; }
+    return O(o.join('\n') + (o.length ? '\n' : ''));
+  },
+  printf: (a) => {
+    if (!a.length) return E('printf: usage: printf format [arguments]', 2);
+    const [fmt, ...args] = a; let o = '', k = 0;
+    do {
+      o += fmt.replace(/%([-0-9]*)([sdif%])/g, (m, w, t) => {
+        if (t === '%') return '%';
+        let v = args[k++] ?? ''; if (t !== 's') v = String(parseInt(v, 10) || 0);
+        return !w ? v : w.startsWith('-') ? v.padEnd(+w.slice(1)) : v.padStart(+w);
+      });
+    } while (k < args.length && /%[-0-9]*[sdif]/.test(fmt));
+    return O(o.replace(/\\n/g, '\n').replace(/\\t/g, '\t'));
+  },
+  env: (a, i, ctx, sc) => O(['HOME=' + HOME, 'USER=rookie', 'SHELL=/bin/bash', 'PWD=' + cwd, 'PATH=/usr/local/bin:/usr/bin:/bin'].concat([...sc.exp].map(k => k + '=' + (sc.vars[k] ?? ''))).join('\n') + '\n'),
+  printenv: (a, i, ctx, sc) => a[0] ? O(getVar(sc, a[0]) + '\n') : C.env(a, i, ctx, sc),
+  crontab: (a, stdin, ctx) => {
+    if (ctx.sudo) return E('crontab: this sim keeps one schedule: rookie\'s. Run crontab without sudo.');
+    if (a.includes('-l')) return S.cron && S.cron.trim() ? O(S.cron.endsWith('\n') ? S.cron : S.cron + '\n') : E('no crontab for rookie', 1);
+    if (a.includes('-r')){ S.cron = null; return O(''); }
+    if (a.includes('-e')) return openEditor(null, ctx, true);
+    const f = a.find(x => x === '-' || !x.startsWith('-'));
+    const text = f === '-' ? stdin : f ? (get(norm(f)) || {}).c : null;
+    if (f && text == null) return E(f + ': No such file or directory');
+    if (text == null) return E('usage: crontab -l  (show)   crontab -e  (edit)   crontab -r  (remove)   crontab FILE  (install)', 1);
+    const bad = cronError(text); if (bad) return E(bad + '\nerrors in crontab file, can\'t install.', 1);
+    S.cron = text; return O('');
+  },
   clear: () => { out.innerHTML = ''; return O(''); },
   history: () => O(S.hist.map((h, i) => String(i + 1).padStart(4) + '  ' + h).join('\n') + '\n'),
   exit: () => O('The night watch never sleeps. (In the real Docker lab, exit leaves the container.)\n'),
   logout: (a,i,c) => C.exit(a,i,c),
-  nano: (a) => O('Text editors are not in this sim. Use echo "text" > file instead.\nIn the real Docker lab, nano ' + (a[0]||'file') + ' works.\n'),
-  vim: (a,i,c) => C.nano(a,i,c), vi: (a,i,c) => C.nano(a,i,c),
+  nano: (a, i, ctx) => { const f = a.find(x => !x.startsWith('-') && !x.startsWith('+')); return f ? openEditor(f, ctx) : E('nano: give a file name, like: nano ~/forge/hello.sh'); },
+  vim: (a, i, ctx) => { const r = C.nano(a, i, ctx); if (!r.err) print('(This sim opens its simple editor. Real vim: press i to type, then Esc and :wq to save and quit.)', 's'); return r; },
+  vi: (a, i, c) => C.vim(a, i, c),
   cd: (a, i, ctx) => {
     const p = norm(a[0] || '~'), n = get(p);
     if (!n) return E('bash: cd: ' + a[0] + ': No such file or directory');
@@ -845,7 +1278,12 @@ const C = {
     return {out:o, err:e, code:e ? 1 : 0};
   },
   less: (a,i,c) => C.cat(a,i,c), more: (a,i,c) => C.cat(a,i,c),
-  echo: (args) => { let n = false; if (args[0] === '-n'){ n = true; args = args.slice(1); } if (args[0] === '-e') args = args.slice(1); return O(args.join(' ').replace(/\$USER/g,'rookie').replace(/\$HOME/g, HOME) + (n ? '' : '\n')); },
+  echo: (args) => {
+    let n = false, e = false;
+    while (/^-[neE]+$/.test(args[0] || '')){ if (args[0].includes('n')) n = true; if (args[0].includes('e')) e = true; args = args.slice(1); }
+    let t = args.join(' '); if (e) t = t.replace(/\\n/g, '\n').replace(/\\t/g, '\t');
+    return O(t + (n ? '' : '\n'));
+  },
   touch: (args, i, ctx) => {
     let e = '';
     for (const p of args){
@@ -1020,7 +1458,12 @@ const C = {
     return exec(args, stdin, {sudo:true});
   },
   su: () => E('This sim runs sudo one command at a time. Put sudo in front of each command.'),
-  bash: (args, stdin, ctx) => { if (!args.length) return E('This sim has no nested shell. Try: bash script.sh'); return runScript(args[0], ctx, false); },
+  bash: (args, stdin, ctx) => {
+    if (!args.length) return E('This sim has no nested shell. Try: bash script.sh');
+    if (args[0] === '-c') return runSrc(args[1] || '', newScope(['bash', ...args.slice(2)]), ctx);
+    const a = args.filter(x => !/^-[xenu]+$/.test(x));
+    return runScript(a[0], ctx, false, a.slice(1));
+  },
   sh: (a, s, c) => C.bash(a, s, c),
   submit: (args) => submit(args.join(' ')),
   learn: (a) => {
@@ -1190,31 +1633,122 @@ function copyMove(args, ctx, move){
   }
   return {out:'', err:e, code:e ? 1 : 0};
 }
-function runScript(path, ctx, needExec){
-  const a = norm(path), n = get(a);
-  const label = needExec ? 'bash: ' + path : 'bash: ' + path;
+function runScript(path, ctx, needExec, args = []){
+  const n = get(norm(path)), label = 'bash: ' + path;
   if (!n) return E(label + ': No such file or directory', 127);
   if (n.t === 'd') return E(label + ': Is a directory', 126);
   if (needExec && !can(n, 1, ctx)) return E(label + ': Permission denied', 126);
   if (!can(n, 4, ctx)) return E(label + ': Permission denied', 126);
-  if (depth > 3) return E('bash: too much script nesting', 1);
-  depth++;
-  let o = '', e = '', code = 0;
-  try {
-    for (const l of n.c.split('\n')){ const t = l.trim(); if (!t || t.startsWith('#')) continue; const r = run(t, ctx); o += r.out; e += r.err; code = r.code; }
-  } finally { depth--; }
-  return {out:o, err:e, code};
+  if (/^#!.*python/.test(n.c)) return E(path + ': this sim only runs bash scripts. (The real Docker lab runs Python too.)', 126);
+  if (depth > 8) return E('bash: too much script nesting', 1);
+  const keep = cwd; depth++;
+  try { return runSrc(n.c, newScope([path, ...args]), ctx, path); }
+  finally { depth--; cwd = keep; }
 }
-function exec(args, stdin, ctx){
+function exec(args, stdin, ctx, sc){
   const [name, ...rest] = args;
-  if (name.includes('/')) return runScript(name, ctx, true);
+  if (name.includes('/')) return runScript(name, ctx, true, rest);
   const fn = C[name];
   if (!fn){
-    const tip = name.endsWith('.sh') ? '\nTip: to run a script in this folder, type ./' + name : '\nType help to see the commands this console knows.';
-    return E(name + ': command not found' + tip, 127);
+    const tip = name.endsWith('.sh') ? '\nTip: to run a script in this folder, type ./' + name
+      : rest[0] === '=' || /^=/.test(rest[0] || '') ? '\nTip: no spaces around = when you fill a variable: ' + name + '="value"'
+      : name.startsWith('[') ? '\nTip: [ needs spaces around it: [ -f "$1" ]'
+      : '\nType help to see the commands this console knows.';
+    return E('bash: ' + name + ': command not found' + tip, 127);
   }
-  return fn(rest, stdin, ctx);
+  return fn(rest, stdin, ctx, sc || TOP);
 }
+function testArgs(a, ctx){
+  if (a[0] === '!'){ const r = testArgs(a.slice(1), ctx); return r.err ? r : {ok:!r.ok}; }
+  const o = a.indexOf('-o'), n = a.indexOf('-a');
+  if (o > 0){ const x = testArgs(a.slice(0, o), ctx), y = testArgs(a.slice(o + 1), ctx); return x.err || y.err ? (x.err ? x : y) : {ok:x.ok || y.ok}; }
+  if (n > 0 && a.length > 3){ const x = testArgs(a.slice(0, n), ctx), y = testArgs(a.slice(n + 1), ctx); return x.err || y.err ? (x.err ? x : y) : {ok:x.ok && y.ok}; }
+  if (!a.length) return {ok:false};
+  if (a.length === 1) return {ok:a[0] !== ''};
+  if (a.length === 2){
+    const [op, x] = a, f = x ? get(norm(x)) : null;
+    switch (op){
+      case '-z': return {ok:x === ''};
+      case '-n': return {ok:x !== ''};
+      case '-e': return {ok:!!f};
+      case '-f': return {ok:!!f && f.t === 'f'};
+      case '-d': return {ok:!!f && f.t === 'd'};
+      case '-s': return {ok:!!f && f.t === 'f' && f.c.length > 0};
+      case '-r': return {ok:!!f && can(f, 4, ctx)};
+      case '-w': return {ok:!!f && can(f, 2, ctx)};
+      case '-x': return {ok:!!f && can(f, 1, ctx)};
+    }
+    return {err:op + ': unary operator expected'};
+  }
+  if (a.length === 3){
+    const [x, op, y] = a;
+    if (op === '=' || op === '==') return {ok:x === y};
+    if (op === '!=') return {ok:x !== y};
+    const cmp = {'-eq':(p, q) => p === q, '-ne':(p, q) => p !== q, '-lt':(p, q) => p < q, '-le':(p, q) => p <= q, '-gt':(p, q) => p > q, '-ge':(p, q) => p >= q}[op];
+    if (cmp){ if (!/^-?\d+$/.test(x) || !/^-?\d+$/.test(y)) return {err:(/^-?\d+$/.test(x) ? y : x) + ': integer expression expected'}; return {ok:cmp(+x, +y)}; }
+    return {err:op + ': binary operator expected'};
+  }
+  return {err:'too many arguments'};
+}
+const testRes = (who, r) => r.err ? E('bash: ' + who + ': ' + r.err, 2) : {out:'', err:'', code:r.ok ? 0 : 1};
+function cronError(text){
+  const lines = text.split('\n');
+  for (let i = 0; i < lines.length; i++){
+    const l = lines[i].trim();
+    if (!l || l.startsWith('#') || /^[A-Z_]+=/.test(l)) continue;
+    if (/^@(reboot|yearly|annually|monthly|weekly|daily|hourly)\s+\S/.test(l)) continue;
+    const f = l.split(/\s+/);
+    const names = ['minute', 'hour', 'day-of-month', 'month', 'day-of-week'];
+    if (f.length < 6) return '"-":' + (i + 1) + ': bad ' + (names[f.length - 1] || 'command') + (f.length === 5 ? ' (the command is missing)' : '');
+    for (let k = 0; k < 5; k++) if (!/^(\*|\d+(-\d+)?)(\/\d+)?(,(\*|\d+(-\d+)?)(\/\d+)?)*$/.test(f[k])) return '"-":' + (i + 1) + ': bad ' + names[k];
+  }
+  return '';
+}
+
+/* ---------- editor (nano) ---------- */
+let ED = null;
+function openEditor(path, ctx, cron){
+  let text = '', fresh = false;
+  if (cron) text = S.cron || '# m h  dom mon dow   command\n';
+  else {
+    const p = norm(path), n = get(p);
+    if (n && n.t === 'd') return E('nano: ' + path + ' is a directory');
+    if (!n){ const dir = get(parentOf(p)); if (!dir || dir.t !== 'd') return E('nano: ' + path + ': No such file or directory (make the folder first: mkdir -p ' + pretty(parentOf(p)) + ')'); fresh = true; }
+    else if (!can(n, 4, ctx)) return E('nano: ' + path + ': Permission denied');
+    text = n ? n.c : '';
+  }
+  ED = {path, ctx, cron:!!cron, orig:text, start:text};
+  $('edname').textContent = cron ? 'crontab for rookie' : pretty(norm(path));
+  $('edtext').value = text; $('edask').hidden = true;
+  $('edmsg').textContent = fresh ? '[ New File ]' : cron ? '[ Your schedule. One job per line. ]' : '[ Read ' + text.split('\n').length + ' lines ]';
+  $('editor').classList.add('show'); document.body.classList.add('editing');
+  setTimeout(() => { const t = $('edtext'); t.focus(); t.setSelectionRange(t.value.length, t.value.length); }, 30);
+  return O('');
+}
+function edSave(){
+  const t = $('edtext').value;
+  if (ED.cron){
+    const bad = cronError(t);
+    if (bad){ $('edmsg').textContent = '[ ' + bad + ': errors in crontab file, not installed. Fix the line and save again. ]'; buzz(); return false; }
+    S.cron = t;
+  } else {
+    const w = writeFile(ED.path, t, false, ED.ctx);
+    if (w){ $('edmsg').textContent = '[ Error writing ' + ED.path + ': Permission denied' + (ED.ctx.sudo ? '' : '. Files owned by root need: sudo nano') + ' ]'; buzz(); return false; }
+  }
+  ED.orig = t; $('edask').hidden = true;
+  $('edmsg').textContent = '[ Wrote ' + t.split('\n').length + ' lines ]';
+  autoCheck(); save();
+  return true;
+}
+function edClose(){
+  if (!ED) return;
+  const changedCron = ED.cron && ED.orig !== ED.start;
+  if (ED.cron) print(changedCron ? 'crontab: installing new crontab' : 'crontab: no changes made to crontab', 's');
+  ED = null; $('editor').classList.remove('show'); document.body.classList.remove('editing');
+  out.scrollTop = out.scrollHeight;
+  if (!phone()) input.focus();
+}
+function edExit(){ if ($('edtext').value !== ED.orig){ $('edask').hidden = false; $('edmsg').textContent = 'Save modified buffer?'; $('edyes').focus(); } else edClose(); }
 
 /* ---------- game logic ---------- */
 function submit(ans){
@@ -1398,9 +1932,15 @@ $('form').addEventListener('submit', ev => {
   ev.preventDefault();
   const line = input.value; input.value = ''; hIdx = -1;
   echoPrompt(line);
-  if (line.trim()){
-    S.hist.push(line); if (S.hist.length > 200) S.hist.shift();
-    let r; try { r = run(line); } catch (e) { r = {out:'', err:'sim error: ' + e.message + '\n'}; }
+  if (line.trim() || pending){
+    if (line.trim()){ S.hist.push(line); if (S.hist.length > 200) S.hist.shift(); }
+    const src = pending + line;
+    let r; try { r = run(src); } catch (e) { r = {out:'', err:'sim error: ' + e.message + '\n'}; }
+    if (r.incomplete){
+      if (!pending) print('(bash is waiting for the rest. Type the next line, or press Ctrl+C to cancel.)', 's');
+      pending = src + '\n'; setPrompt(); out.scrollTop = out.scrollHeight; return;
+    }
+    pending = '';
     print(r.out.replace(/\n$/, ''));
     print(r.err.replace(/\n$/, ''), 'e');
     autoCheck(); setPrompt(); save();
@@ -1411,7 +1951,7 @@ input.addEventListener('keydown', ev => {
   if (ev.key === 'ArrowUp'){ ev.preventDefault(); histUp(); }
   else if (ev.key === 'ArrowDown'){ ev.preventDefault(); if (hIdx < 0) return; hIdx++; if (hIdx >= S.hist.length){ hIdx = -1; input.value = ''; } else input.value = S.hist[hIdx]; }
   else if (ev.key === 'l' && ev.ctrlKey){ ev.preventDefault(); out.innerHTML = ''; }
-  else if (ev.key === 'c' && ev.ctrlKey && !window.getSelection().toString()){ ev.preventDefault(); echoPrompt(input.value + '^C'); input.value = ''; }
+  else if (ev.key === 'c' && ev.ctrlKey && !window.getSelection().toString()){ ev.preventDefault(); echoPrompt(input.value + '^C'); input.value = ''; pending = ''; setPrompt(); }
   else if (ev.key === 'Tab'){ ev.preventDefault(); complete(); }
 });
 function complete(){
@@ -1434,7 +1974,7 @@ out.addEventListener('click', () => { if (!window.getSelection().toString()) inp
 $('pier').addEventListener('click', ev => { const b = ev.target.closest('.lan'); if (!b) return; const id = +b.dataset.id; if (!unlocked(id)){ toast('Finish mission ' + (id - 1) + ' to light this lantern.', true); return; } go(id); });
 $('chips').addEventListener('click', ev => { const b = ev.target.closest('[data-man]'); if (!b) return; const k = b.dataset.man.split(' ')[0]; const key = MAN[k] ? k : null; echoPrompt('man ' + (key || k)); const r = key ? C.man([key]) : O(manExtra(b.dataset.man)); print(r.out.replace(/\n$/, '')); print(r.err.replace(/\n$/, ''), 'e'); input.focus({preventScroll:true}); });
 function manExtra(k){
-  const X = {'>':'> sends output into a file and REPLACES its contents.\n  example: echo "on duty" > log.txt','>>':'>> ADDS output to the end of a file.\n  example: echo "all clear" >> log.txt','|':'| (pipe) sends one command\'s output into the next command.\n  example: grep Failed log | wc -l','rwx':'Permissions come in three sets: owner, group, others.\n  r = read (4), w = write (2), x = execute (1). 640 = owner rw, group r, others nothing.','-name':'find -name matches file names. Use quotes with wildcards.\n  example: find / -name "*.key"','-type':'find -type f finds files, -type d finds directories.\n  example: find /srv -type d','/etc/passwd':'/etc/passwd lists every account: name:x:UID:GID:description:home:shell\n  UID 0 means root powers. Only root should have it.','ls -a':'ls -a shows hidden files (names starting with a dot).\n  example: ls -a','ls -l':'ls -l shows permissions, owner, size and date.\n  example: ls -l ~/.ssh','grep -c':'grep -c counts matching lines instead of printing them.\n  example: grep -c "Failed" /var/log/nimbus-auth.log','wc -l':'wc -l counts lines.\n  example: cat file | wc -l','chmod +x':'chmod +x makes a file executable so you can run it.\n  example: chmod +x beacon.sh','./script':'./name runs an executable file in the current folder.\n  example: ./beacon.sh','/etc/hosts':'/etc/hosts is the computer\'s own small phone book: an address, then names.\n  example: cat /etc/hosts','port':'A port is a numbered door on a computer. Programs wait behind ports.\n  22 = ssh, 80 = web, 443 = secure web, 8080 = extra web','persistence':'Persistence = something keeps bringing a program back after you stop it.\n  Remove what restarts it first, then kill the process.','hostname -I':'hostname -I prints your IP addresses.\n  example: hostname -I','ip addr':'ip addr lists network cards and their addresses.\n  example: ip addr'};
+  const X = {'>':'> sends output into a file and REPLACES its contents.\n  example: echo "on duty" > log.txt','>>':'>> ADDS output to the end of a file.\n  example: echo "all clear" >> log.txt','|':'| (pipe) sends one command\'s output into the next command.\n  example: grep Failed log | wc -l','rwx':'Permissions come in three sets: owner, group, others.\n  r = read (4), w = write (2), x = execute (1). 640 = owner rw, group r, others nothing.','-name':'find -name matches file names. Use quotes with wildcards.\n  example: find / -name "*.key"','-type':'find -type f finds files, -type d finds directories.\n  example: find /srv -type d','/etc/passwd':'/etc/passwd lists every account: name:x:UID:GID:description:home:shell\n  UID 0 means root powers. Only root should have it.','ls -a':'ls -a shows hidden files (names starting with a dot).\n  example: ls -a','ls -l':'ls -l shows permissions, owner, size and date.\n  example: ls -l ~/.ssh','grep -c':'grep -c counts matching lines instead of printing them.\n  example: grep -c "Failed" /var/log/nimbus-auth.log','wc -l':'wc -l counts lines.\n  example: cat file | wc -l','chmod +x':'chmod +x makes a file executable so you can run it.\n  example: chmod +x beacon.sh','./script':'./name runs an executable file in the current folder.\n  example: ./beacon.sh','/etc/hosts':'/etc/hosts is the computer\'s own small phone book: an address, then names.\n  example: cat /etc/hosts','port':'A port is a numbered door on a computer. Programs wait behind ports.\n  22 = ssh, 80 = web, 443 = secure web, 8080 = extra web','persistence':'Persistence = something keeps bringing a program back after you stop it.\n  Remove what restarts it first, then kill the process.','hostname -I':'hostname -I prints your IP addresses.\n  example: hostname -I','ip addr':'ip addr lists network cards and their addresses.\n  example: ip addr','variables':'A variable is a named box. Fill it with NAME=value (no spaces), read it with $NAME.\n  example: SHIP="Nimbus"; echo "Hello from the $SHIP"','$NAME':'$NAME reads the box called NAME. Put it in double quotes: "$NAME".\n  example: echo "Hello from the $SHIP"','$1':'$1 is the first word typed after the script name, $2 the second. $# counts them.\n  example: ./hail.sh Ada   (inside: $1 = Ada)','$#':'$# is how many arguments the script got.\n  example: echo "You gave me $# words"','arguments':'Arguments are the words after a command. Inside a script: $1, $2, ... and $@ for all.\n  example: ./hail.sh Ada Mo','if':'if asks a question, then runs one part or the other. End it with fi.\n  example: if [ -f "$1" ]; then echo found; else echo missing; fi','then':'then starts the part that runs when the if question answers yes.\n  example: if [ -f x ]; then echo yes; fi','else':'else starts the part that runs when the answer is no.\n  example: if [ -f x ]; then echo yes; else echo no; fi','fi':'fi ends an if block (if backwards).','[ -f FILE ]':'[ -f FILE ] is yes when FILE exists and is a file. -d checks for a folder. Spaces matter!\n  example: [ -f /etc/passwd ] && echo found','for':'for repeats the steps between do and done once for each item.\n  example: for f in *.log; do echo "$f"; done','in':'in comes before the list a for loop walks through.\n  example: for n in 1 2 3; do echo $n; done','do':'do starts the steps inside a loop.','done':'done ends a loop.','$( )':'$(command) runs the command and gives back its output.\n  example: COUNT=$(grep -c Failed /var/log/nimbus-auth.log)','cron':'cron runs scripts on a schedule. Five time fields, then the command:\n  minute hour day month weekday   */5 * * * * = every 5 minutes','crontab -e':'crontab -e opens your schedule in the editor. crontab -l lists it.\n  example line: */5 * * * * ~/forge/watch.sh','chmod +x':'chmod +x makes a file executable so you can run it.\n  example: chmod +x beacon.sh'};
   return (X[k] || 'Try: man ' + k.split(' ')[0]) + '\n';
 }
 $('hintbtn').addEventListener('click', () => { const h = revealHint(); if (h) print('Hint: ' + h, 's'); });
@@ -1446,7 +1986,7 @@ $('focus').addEventListener('click', () => { if (timer){ clearInterval(timer); t
 $('donenext').addEventListener('click', () => { $('done').classList.remove('show'); const n = mission(S.cur + 1); if (n) go(n.id); input.focus({preventScroll:true}); });
 $('donebreak').addEventListener('click', () => { $('done').classList.remove('show'); startTimer(2, 'break'); toast('Break started. Look away from the screen.'); });
 $('done').addEventListener('click', ev => { if (ev.target.id === 'done') $('done').classList.remove('show'); });
-addEventListener('keydown', ev => { if (ev.key !== 'Escape') return; if (L) closeLesson(); else $('done').classList.remove('show'); });
+addEventListener('keydown', ev => { if (ev.key !== 'Escape' || ED) return; if (L) closeLesson(); else $('done').classList.remove('show'); });
 
 /* ---------- lessons ---------- */
 const LS = DATA.lessons || {};
@@ -1464,6 +2004,7 @@ const ICON = {
   run: '<svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg>'
 };
 const ART = {
+  clock: '<svg class="art" viewBox="0 0 560 300"><ellipse cx="170" cy="274" rx="110" ry="9" fill="#000" opacity=".35"/><circle cx="170" cy="150" r="104" fill="#f6e9c9"/><circle cx="170" cy="150" r="90" fill="#fbf8ef" stroke="#e7c98a" stroke-width="4"/><g stroke="#5d4a2a" stroke-width="4" stroke-linecap="round"><path d="M170 72v12M170 216v12M92 150h12M236 150h12"/></g><path d="M170 150V98" stroke="#2b1d06" stroke-width="7" stroke-linecap="round"/><path d="M170 150l38 22" stroke="#ff7a59" stroke-width="5" stroke-linecap="round"/><circle cx="170" cy="150" r="7" fill="#2b1d06"/><path d="M96 58l-30-24M244 58l30-24" stroke="#e7c98a" stroke-width="10" stroke-linecap="round"/><g class="st"><rect x="320" y="40" width="210" height="44" rx="12" fill="#173f36" stroke="#8be3b0" stroke-width="2"/><text x="425" y="68" text-anchor="middle" font-family="IBM Plex Mono" font-size="15" fill="#f6e9c9">02:00 watch.sh</text></g><g class="st"><rect x="320" y="102" width="210" height="44" rx="12" fill="#173f36" stroke="#8be3b0" stroke-width="2"/><text x="425" y="130" text-anchor="middle" font-family="IBM Plex Mono" font-size="15" fill="#f6e9c9">02:05 watch.sh</text></g><g class="st"><rect x="320" y="164" width="210" height="44" rx="12" fill="#173f36" stroke="#8be3b0" stroke-width="2"/><text x="425" y="192" text-anchor="middle" font-family="IBM Plex Mono" font-size="15" fill="#f6e9c9">02:10 watch.sh</text></g><g class="st"><text x="425" y="246" text-anchor="middle" font-size="17" font-weight="700" fill="#8be3b0">…while you sleep</text></g></svg>',
   street: '<svg class="art" viewBox="0 0 560 300"><rect x="0" y="236" width="560" height="44" fill="#22343a"/><path d="M0 258h560" stroke="#f6e9c9" stroke-width="3" stroke-dasharray="18 14" opacity=".5"/><g><path d="M20 132 L90 82 L160 132Z" fill="#ff7a59"/><rect x="30" y="132" width="120" height="104" fill="#3d5b61"/><rect x="115" y="132" width="35" height="104" fill="#2b4247"/><rect x="72" y="176" width="36" height="60" rx="3" fill="#e7c98a"/><rect x="42" y="150" width="24" height="20" fill="#f6e9c9"/></g><g><path d="M210 132 L280 82 L350 132Z" fill="#8be3b0"/><rect x="220" y="132" width="120" height="104" fill="#3d5b61"/><rect x="305" y="132" width="35" height="104" fill="#2b4247"/><rect x="262" y="176" width="36" height="60" rx="3" fill="#e7c98a"/><rect x="232" y="150" width="24" height="20" fill="#f6e9c9"/></g><g><path d="M400 132 L470 82 L540 132Z" fill="#e7c98a"/><rect x="410" y="132" width="120" height="104" fill="#3d5b61"/><rect x="495" y="132" width="35" height="104" fill="#2b4247"/><rect x="452" y="176" width="36" height="60" rx="3" fill="#e7c98a"/><rect x="422" y="150" width="24" height="20" fill="#f6e9c9"/></g><g font-family="IBM Plex Mono" font-size="16" font-weight="600" text-anchor="middle" fill="#2b1d06"><g class="st"><rect x="30" y="34" width="120" height="30" rx="6" fill="#f6e9c9"/><text x="90" y="55">172.17.0.2</text></g><g class="st"><rect x="220" y="34" width="120" height="30" rx="6" fill="#f6e9c9"/><text x="280" y="55">172.17.0.3</text></g><g class="st"><rect x="410" y="34" width="120" height="30" rx="6" fill="#f6e9c9"/><text x="470" y="55">172.17.0.4</text></g></g></svg>',
   loop: '<svg class="art" viewBox="0 0 560 300"><ellipse cx="280" cy="262" rx="120" ry="9" fill="#000" opacity=".35"/><path d="M210 150 L280 100 L350 150Z" fill="#ff7a59"/><rect x="220" y="150" width="120" height="105" fill="#3d5b61"/><rect x="305" y="150" width="35" height="105" fill="#2b4247"/><rect x="262" y="195" width="36" height="60" rx="3" fill="#e7c98a"/><rect x="232" y="168" width="24" height="20" fill="#f6e9c9"/><g class="st"><rect x="390" y="170" width="76" height="50" rx="4" fill="#fbf8ef"/><path d="M390 170 L428 198 L466 170" stroke="#c9d3d1" stroke-width="3" fill="none"/><text x="428" y="242" text-anchor="middle" font-family="IBM Plex Mono" font-size="14" fill="#f6e9c9">To: 127.0.0.1</text></g><g class="st"><path d="M466 176 C 540 70, 380 20, 300 92" stroke="#8be3b0" stroke-width="4" fill="none" stroke-dasharray="10 8"/><path d="M292 80 L298 100 L314 88Z" fill="#8be3b0"/></g><g class="st"><rect x="24" y="40" width="176" height="46" rx="12" fill="#8be3b0"/><text x="112" y="70" text-anchor="middle" font-size="18" font-weight="700" fill="#06231a">127.0.0.1 = me</text></g></svg>',
   watchdog: '<svg class="art" viewBox="0 0 560 300"><ellipse cx="280" cy="272" rx="250" ry="9" fill="#000" opacity=".35"/><rect x="30" y="80" width="180" height="84" rx="12" fill="#3d5b61"/><text x="120" y="118" text-anchor="middle" font-family="IBM Plex Mono" font-size="17" fill="#f6e9c9">updater.py</text><text x="120" y="144" text-anchor="middle" font-family="IBM Plex Mono" font-size="14" fill="#a9c0bd">PID 1377</text><g class="st"><path d="M44 90 L196 154 M196 90 L44 154" stroke="#ff7a59" stroke-width="8" stroke-linecap="round"/><text x="120" y="196" text-anchor="middle" font-family="IBM Plex Mono" font-size="15" fill="#ff7a59">sudo kill 1377</text></g><g class="st"><path d="M262 214 q-30 -10 -24 -40" stroke="#e7c98a" stroke-width="7" fill="none" stroke-linecap="round"/><ellipse cx="300" cy="214" rx="46" ry="24" fill="#e7c98a"/><rect x="266" y="226" width="10" height="34" rx="4" fill="#c9a560"/><rect x="318" y="226" width="10" height="34" rx="4" fill="#c9a560"/><circle cx="344" cy="186" r="24" fill="#e7c98a"/><path d="M332 166 l-8 -18 l18 10z M352 164 l8 -18 l4 20z" fill="#c9a560"/><circle cx="352" cy="182" r="4" fill="#071a1e"/><circle cx="368" cy="192" r="5" fill="#071a1e"/><text x="300" y="286" text-anchor="middle" font-size="16" font-weight="700" fill="#f6e9c9">watchdog</text></g><g class="st"><path d="M372 168 L420 130" stroke="#8be3b0" stroke-width="4"/><path d="M414 124 L428 124 L420 138Z" fill="#8be3b0"/><rect x="380" y="40" width="160" height="84" rx="12" fill="#173f36" stroke="#8be3b0" stroke-width="3"/><text x="460" y="78" text-anchor="middle" font-family="IBM Plex Mono" font-size="17" fill="#f6e9c9">updater.py</text><text x="460" y="104" text-anchor="middle" font-family="IBM Plex Mono" font-size="14" fill="#a9c0bd">PID 1402</text><text x="460" y="150" text-anchor="middle" font-size="17" font-weight="700" fill="#ff7a59">back again!</text></g></svg>',
@@ -1697,6 +2238,27 @@ const R = {
       }
     }
   },
+  async run(st, p, live){
+    if (p.args) pillOn(st, '$ ./' + p.args);
+    const wrap = mk('div', 'runv'), code = mk('div', 'rcode'), side = mk('div', 'rside'); wrap.append(code, side); st.append(wrap);
+    const rows = p.lines.map((l, i) => { const r = mk('div', 'rl'); r.append(mk('i', null, String(i + 1)), mk('code', null, l)); code.append(r); return r; });
+    const vb = mk('div', 'rvars'), vl = mk('div'), ob = mk('div', 'rout'), ol = mk('pre');
+    vb.append(mk('h5', null, 'Boxes (variables)'), vl); ob.append(mk('h5', null, 'Screen'), ol); side.append(vb, ob);
+    const boxes = {};
+    await wait(700);
+    for (const step of p.steps){
+      if (!live()) return;
+      rows.forEach((r, i) => r.classList.toggle('on', i === step.line));
+      for (const [k, v] of Object.entries(step.vars || {})){
+        let b = boxes[k];
+        if (!b){ b = boxes[k] = mk('span', 'rbox'); b.append(mk('b', null, k), mk('span')); vl.append(b); }
+        b.lastChild.textContent = v; b.classList.remove('flash'); void b.offsetWidth; b.classList.add('flash');
+      }
+      if (step.out){ ol.textContent += step.out + '\n'; chime(); }
+      await wait(1150);
+    }
+    if (live()) rows.forEach(r => r.classList.remove('on'));
+  },
   async concept(st, p, live){
     st.insertAdjacentHTML('beforeend', ART[p.art] || '');
     const svg = st.querySelector('svg.art'), steps = [...svg.querySelectorAll('.st')], key = svg.querySelector('.keyg');
@@ -1805,6 +2367,30 @@ function setView(v){
 }
 $('tabbar').addEventListener('click', ev => { const b = ev.target.closest('[data-view]'); if (b) setView(b.dataset.view); });
 $('gototerm').addEventListener('click', () => { setView('term'); input.focus({preventScroll:true}); });
+$('editor').addEventListener('pointerdown', ev => { if (ev.target.closest('.edkeys button')) ev.preventDefault(); });
+$('editor').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-ed]'); if (!b || !ED) return;
+  const k = b.dataset.ed, t = $('edtext');
+  if (k === 'save') edSave();
+  else if (k === 'exit') edExit();
+  else if (k === 'yes'){ if (edSave()) edClose(); }
+  else if (k === 'no') edClose();
+  else if (k === 'cancel'){ $('edask').hidden = true; $('edmsg').textContent = ''; t.focus(); }
+  else { const ins = k === 'tab' ? '  ' : k; const a = t.selectionStart, z = t.selectionEnd; t.setRangeText(ins, a, z, 'end'); t.focus(); }
+});
+$('edtext').addEventListener('keydown', ev => {
+  const k = ev.key.toLowerCase();
+  if (ev.ctrlKey && (k === 'o' || k === 's')){ ev.preventDefault(); edSave(); }
+  else if (ev.ctrlKey && k === 'x'){ ev.preventDefault(); edExit(); }
+  else if (ev.key === 'Tab' && !ev.shiftKey){ ev.preventDefault(); ev.target.setRangeText('  ', ev.target.selectionStart, ev.target.selectionEnd, 'end'); }
+});
+$('editor').addEventListener('keydown', ev => {
+  if ($('edask').hidden) return;
+  const k = ev.key.toLowerCase();
+  if (k === 'y'){ ev.preventDefault(); if (edSave()) edClose(); }
+  else if (k === 'n'){ ev.preventDefault(); edClose(); }
+  else if (k === 'escape' || (ev.ctrlKey && k === 'c')){ ev.preventDefault(); $('edask').hidden = true; $('edmsg').textContent = ''; $('edtext').focus(); }
+});
 $('keys').addEventListener('pointerdown', ev => { if (ev.target.closest('button')) ev.preventDefault(); });
 $('keys').addEventListener('click', ev => {
   const b = ev.target.closest('[data-k]'); if (!b) return;
@@ -1812,6 +2398,7 @@ $('keys').addEventListener('click', ev => {
   if (k === 'TAB') complete();
   else if (k === 'UP') histUp();
   else if (k.startsWith('RUN:')){ input.value = k.slice(4); $('form').requestSubmit(); }
+  else if (k === 'CTRLC'){ echoPrompt(input.value + '^C'); input.value = ''; pending = ''; setPrompt(); }
   else {
     const a = input.selectionStart ?? input.value.length, z = input.selectionEnd ?? a;
     input.value = input.value.slice(0, a) + k + input.value.slice(z);
