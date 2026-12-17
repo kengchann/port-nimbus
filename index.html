@@ -308,17 +308,28 @@ section.next h2{font:700 24px/1.1 "Chakra Petch",sans-serif;margin:8px 0 12px}
 .quiz p{margin:4px 0 0;font-size:17px}
 @media(max-width:560px){.prow{grid-template-columns:minmax(0,1fr) repeat(3,minmax(0,1fr)) 34px}.prow > span{font-size:13px}.cell{min-height:52px}}
 /* phone */
-.tabbar,.keys,.tgoals,.gototerm{display:none}
+.tabbar,.keys,.ktabs,.tgoals,.gototerm{display:none}
 .keys{gap:6px;overflow-x:auto;padding:6px 10px;background:var(--term);border-top:1px solid #1d3236;scrollbar-width:none}
 .keys::-webkit-scrollbar{display:none}
 .keys button{flex:none;min-width:44px;min-height:42px;padding:0 10px;border-radius:8px;border:1px solid #29444a;background:#132629;color:var(--tink);font:15px "IBM Plex Mono",monospace}
 .keys button.word{font-family:"IBM Plex Sans",sans-serif;font-weight:600}
+.keys button.long{max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.keys button.name{color:var(--cream)}
+.keys button.run{background:#1d3a40;border-color:var(--mint);color:var(--mint)}
+.keys .empty{align-self:center;color:var(--dim);font-size:13px;white-space:nowrap;padding:0 4px}
+.ktabs{gap:4px;padding:6px 10px 0;background:var(--term);border-top:1px solid #1d3236}
+.ktabs button{flex:1;min-height:32px;border-radius:7px;border:1px solid #29444a;background:transparent;color:var(--dim);font:600 13px "IBM Plex Sans",sans-serif}
+.ktabs button[aria-selected=true]{background:#1d3a40;color:var(--cream);border-color:var(--coral)}
+.ktabs + .keys{border-top:0}
+#out .p .pcmd{cursor:pointer;border-radius:4px}
+#out .p .pcmd:hover{text-decoration:underline dotted}
+#out .p .pcmd.picked{background:#1d3a40}
 .keys button:active{background:var(--coral);color:#1a0b06}
 .tgoals{padding:8px 12px;background:#0c252b;border-bottom:1px solid #29444a;font-size:14px;line-height:1.4}
 .tgoals p{margin:0}
 .tgoals p+p{margin-top:3px}
 .tgoals .ok{color:var(--mint);text-decoration:line-through;text-decoration-color:#4f8d76}
-@media(pointer:coarse){.keys{display:flex}}
+@media(pointer:coarse){.keys,.ktabs{display:flex}}
 @media(max-width:700px){
   header.top{padding-block:10px}
   header.top h1{font-size:26px}
@@ -332,7 +343,7 @@ section.next h2{font:700 24px/1.1 "Chakra Petch",sans-serif;margin:8px 0 12px}
   .term{height:calc(100dvh - 92px);min-height:340px;border-radius:12px}
   .tbar{display:none}
   .tgoals{display:block}
-  .keys{display:flex}
+  .keys,.ktabs{display:flex}
   .gototerm{display:block;width:100%}
   .brief{padding:16px 14px}
   .row .btn{flex:1 1 auto}
@@ -432,25 +443,13 @@ section.next h2{font:700 24px/1.1 "Chakra Petch",sans-serif;margin:8px 0 12px}
     <div class="tbar"><i></i><i></i><i></i><b>rookie@lighthouse: night watch console</b></div>
     <div class="tgoals" id="tgoals"></div>
     <div id="out" role="log" aria-live="polite"></div>
-    <div class="keys" id="keys" aria-label="Extra keys">
-      <button type="button" data-k="TAB" class="word">Tab</button>
-      <button type="button" data-k="UP" aria-label="Previous command">↑</button>
-      <button type="button" data-k="|">|</button>
-      <button type="button" data-k=" > ">&gt;</button>
-      <button type="button" data-k=" >> ">&gt;&gt;</button>
-      <button type="button" data-k="~/">~/</button>
-      <button type="button" data-k="/">/</button>
-      <button type="button" data-k="-">-</button>
-      <button type="button" data-k=".">.</button>
-      <button type="button" data-k="*">*</button>
-      <button type="button" data-k='"'>"</button>
-      <button type="button" data-k="$">$</button>
-      <button type="button" data-k="; ">;</button>
-      <button type="button" data-k="CTRLC" class="word">Ctrl+C</button>
-      <button type="button" data-k="sudo " class="word">sudo</button>
-      <button type="button" data-k="RUN:hint" class="word">hint</button>
-      <button type="button" data-k="RUN:ls -la" class="word">ls -la</button>
+    <div class="ktabs" id="ktabs" role="tablist" aria-label="Key sets">
+      <button type="button" role="tab" data-set="keys" aria-selected="true">Keys</button>
+      <button type="button" role="tab" data-set="edit" aria-selected="false">Move</button>
+      <button type="button" role="tab" data-set="words" aria-selected="false">Words</button>
+      <button type="button" role="tab" data-set="recent" aria-selected="false">Recent</button>
     </div>
+    <div class="keys" id="keys" aria-label="Extra keys"></div>
     <form class="inrow" id="form" autocomplete="off">
       <label for="cmd" id="prompt">rookie@lighthouse:<b>~</b>$</label>
       <input id="cmd" name="cmd" type="text" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" enterkeyhint="send" aria-label="Type a command">
@@ -756,7 +755,7 @@ function sshdCheck(text, f){
 const b64r = n => { const a = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'; let s = ''; for (let i = 0; i < n; i++) s += a[Math.floor(Math.random() * 64)]; return s; };
 
 /* ---------- state ---------- */
-let S = {xp:0, done:{}, met:{}, cur:1, days:[], hint:{}, setup:{}, sound:true, hist:[], at:0, seen:{}, learned:{}, quiz:{}, procs:[], pid:1200, cron:null, aws:null, lect:{}, wrong:{}, score:{}, rev:{}};
+let S = {xp:0, done:{}, met:{}, cur:1, days:[], hint:{}, setup:{}, sound:true, hist:[], at:0, seen:{}, learned:{}, quiz:{}, procs:[], pid:1200, cron:null, aws:null, lect:{}, wrong:{}, score:{}, rev:{}, keyset:'keys'};
 const mission = id => MS.find(m => m.id === id);
 const unlocked = id => id === 1 || !!S.done[id-1] || !!S.done[id];
 const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
@@ -802,7 +801,7 @@ const strip = s => s.replace(/[\x01\x02\x03]/g, '');
 let pending = '';
 function echoPrompt(line){
   const div = document.createElement('div'); div.className = 'p';
-  div.innerHTML = (pending ? '&gt;' : 'rookie@lighthouse:<b>' + esc(pretty(cwd)) + '</b>$') + ' <span style="color:var(--tink)">' + esc(line) + '</span>';
+  div.innerHTML = (pending ? '&gt;' : 'rookie@lighthouse:<b>' + esc(pretty(cwd)) + '</b>$') + ' <span class="pcmd" style="color:var(--tink)">' + esc(line) + '</span>';
   out.appendChild(div);
 }
 function setPrompt(){ $('prompt').innerHTML = pending ? '&gt;' : 'rookie@lighthouse:<b>' + esc(pretty(cwd)) + '</b>$'; }
@@ -2005,7 +2004,7 @@ const MAN = {
 
 const C = {
   ':': () => O(''),
-  help: () => O('Commands this console knows:\n  look around   pwd  ls  cd  cat  head  tail\n  make/change   touch  mkdir  echo  tee  cp  mv  rm  rmdir\n  search        grep  find  wc  sort  uniq  cut  awk\n  security      whoami  id  chmod  chown  sudo\n  scripts       ./file  bash file  nano file  crontab -e\n  bash          VAR=value  $VAR  $1  $(cmd)  if  for  while  [ -f file ]\n  cloud         aws sts get-caller-identity  aws s3 ls  aws iam list-users  aws help\n  network       ip  hostname -I  ping  getent  curl  nc  ss  netstat  nmap\n  processes     ps aux  pgrep  kill\n  game          mission  learn  hint  submit <answer>  score  man <cmd>  clear  history\nPipes |, redirects > >>, && and ; all work. Tab completes names. Up arrow repeats commands.\n'),
+  help: () => O('Commands this console knows:\n  look around   pwd  ls  cd  cat  head  tail\n  make/change   touch  mkdir  echo  tee  cp  mv  rm  rmdir\n  search        grep  find  wc  sort  uniq  cut  awk\n  security      whoami  id  chmod  chown  sudo\n  scripts       ./file  bash file  nano file  crontab -e\n  bash          VAR=value  $VAR  $1  $(cmd)  if  for  while  [ -f file ]\n  cloud         aws sts get-caller-identity  aws s3 ls  aws iam list-users  aws help\n  network       ip  hostname -I  ping  getent  curl  nc  ss  netstat  nmap\n  processes     ps aux  pgrep  kill\n  game          mission  learn  hint  submit <answer>  score  man <cmd>  clear  history\nPipes |, redirects > >>, && and ; all work. Tab completes names. Up arrow repeats commands.\nTap a command you ran before (in the terminal) to use it again. On a phone, the Keys, Move, Words and Recent tabs above the keyboard help you type.\n'),
   man: (a) => { const k = a[0]; if (!k) return E('What manual page do you want?\nFor example, try \'man ls\'.'); const m = MAN[k] || MAN[k.replace(/^\.\//,'./script')]; if (!m) return E('No manual entry for ' + k); return O(k + ': ' + m[0] + '\n  example: ' + m[1] + '\n'); },
   pwd: () => O(cwd + '\n'),
   whoami: (a, i, ctx) => O((ctx.sudo ? 'root' : 'rookie') + '\n'),
@@ -2838,7 +2837,7 @@ function renderPath(){
     return '<button type="button" data-chap="' + c.id + '" class="' + (c.id === cur ? 'now' : '') + '"' + (open ? '' : ' disabled') + '><b>' + esc(c.title) + (doneCh[i] ? ' ✓' : '') + '</b><p>' + esc(c.about) + '</p><p>' + (open ? d + ' of ' + ms.length + ' missions done' : 'Opens after chapter ' + i) + '</p></button>';
   }).join('') + DATA.upcoming.map(u => '<div><b>' + esc(u.title) + '</b><p>' + esc(u.about) + '</p><p>Coming soon</p></div>').join('');
 }
-function renderAll(){ renderRev(); renderTop(); renderPier(); renderBrief(); renderPath(); renderLessons(); renderLectures(); setPrompt(); }
+function renderAll(){ renderRev(); renderKeys(); renderTop(); renderPier(); renderBrief(); renderPath(); renderLessons(); renderLectures(); setPrompt(); }
 
 /* ---------- toasts, timer ---------- */
 function toast(msg, warm){
@@ -2994,11 +2993,12 @@ $('form').addEventListener('submit', ev => {
     print(r.err.replace(/\n$/, ''), 'e');
     autoCheck(); setPrompt(); save();
   }
+  renderKeys();
   out.scrollTop = out.scrollHeight;
 });
 input.addEventListener('keydown', ev => {
   if (ev.key === 'ArrowUp'){ ev.preventDefault(); histUp(); }
-  else if (ev.key === 'ArrowDown'){ ev.preventDefault(); if (hIdx < 0) return; hIdx++; if (hIdx >= S.hist.length){ hIdx = -1; input.value = ''; } else input.value = S.hist[hIdx]; }
+  else if (ev.key === 'ArrowDown'){ ev.preventDefault(); histDown(); }
   else if (ev.key === 'l' && ev.ctrlKey){ ev.preventDefault(); out.innerHTML = ''; }
   else if (ev.key === 'c' && ev.ctrlKey && !window.getSelection().toString()){ ev.preventDefault(); echoPrompt(input.value + '^C'); input.value = ''; pending = ''; setPrompt(); }
   else if (ev.key === 'Tab'){ ev.preventDefault(); complete(); }
@@ -3019,7 +3019,15 @@ function complete(){
     else { echoPrompt(v); print(cands.map(c => c.replace(/\/$/, '')).join('  ')); }
   }
 }
-out.addEventListener('click', () => { if (!window.getSelection().toString()) input.focus({preventScroll:true}); });
+out.addEventListener('click', ev => {
+  if (window.getSelection().toString()) return;
+  const pc = ev.target.closest('.p .pcmd'), t = pc ? pc.textContent.replace(/\^C$/, '') : '';
+  if (t.trim() && !pending){
+    input.value = t; input.setSelectionRange(t.length, t.length); hIdx = -1;
+    pc.classList.add('picked'); setTimeout(() => pc.classList.remove('picked'), 600);
+  }
+  input.focus({preventScroll:true});
+});
 $('pier').addEventListener('click', ev => { const b = ev.target.closest('.lan'); if (!b) return; const id = +b.dataset.id; if (!unlocked(id)){ toast('Finish mission ' + (id - 1) + ' to light this lantern.', true); return; } go(id); });
 $('chips').addEventListener('click', ev => { const b = ev.target.closest('[data-man]'); if (!b) return; const k = b.dataset.man.split(' ')[0]; const key = MAN[k] && !MANX[b.dataset.man] ? k : null; echoPrompt('man ' + (key || k)); const r = key ? C.man([key]) : O(manExtra(b.dataset.man)); print(r.out.replace(/\n$/, '')); print(r.err.replace(/\n$/, ''), 'e'); input.focus({preventScroll:true}); });
 const MANX = {'ss -tlnp':'ss -tlnp lists listening TCP doors with numbers and the program behind each (add sudo to see root programs).\n  example: sudo ss -tlnp','/etc/inetd.conf':'/etc/inetd.conf tells the old "super server" which services to start when someone knocks. # at the start of a line switches it off.\n  example: sudo nano /etc/inetd.conf','attack surface':'Attack surface = every way in: open ports, running programs, accounts, settings.\n  Fewer of them, fewer chances for an attacker.','/etc/ssh/sshd_config':'/etc/ssh/sshd_config holds the SSH server settings, one per line: Keyword value. The FIRST match wins.\n  example: sudo nano /etc/ssh/sshd_config','PermitRootLogin':'PermitRootLogin no stops root logging in over SSH. People log in as themselves, then use sudo.','PasswordAuthentication':'PasswordAuthentication no means keys only: password-guessing bots get nowhere.','sudo sshd -t':'sudo sshd -t tests the SSH settings. No output = no mistakes. Always test before reloading.\n  example: sudo sshd -t','~/.ssh/authorized_keys':'~/.ssh/authorized_keys lists the public keys allowed to log in as you, one per line. Unknown line = back door.\n  example: cat ~/.ssh/authorized_keys','chmod 700':'chmod 700 = only the owner can open, read and change. SSH insists on it for ~/.ssh.\n  example: chmod 700 ~/.ssh','public and private keys':'A key pair: the public key (.pub) is a padlock you can hand out, the private key opens it and never leaves you.\n  example: ssh-keygen -t ed25519','ufw default deny incoming':'Default deny: every door is closed unless a rule opens it.\n  example: sudo ufw default deny incoming','ufw allow':'ufw allow PORT/tcp opens one door in the firewall.\n  example: sudo ufw allow 443/tcp','ufw delete':'ufw delete removes a rule. Write the rule the same way you added it, or use its number from ufw status numbered.\n  example: sudo ufw delete allow 23/tcp','ufw show added':'ufw show added lists the saved rules, even while the firewall is off.\n  example: sudo ufw show added','find -perm -4000':'find -perm -4000 finds SUID files (the 4 in front). 2>/dev/null hides the permission errors.\n  example: find / -perm -4000 -type f 2>/dev/null','SUID':'SUID (the s in -rwsr-xr-x) = the program runs with its OWNER\'s power. Owned by root = root power for anyone who runs it.\n  remove it: sudo chmod u-s FILE','find -perm -o+w':'find -perm -o+w finds files that every user (others) can write to.\n  example: find /etc -perm -o+w -type f','unattended upgrades':'unattended-upgrades installs security fixes by itself every day. Switch: /etc/apt/apt.conf.d/20auto-upgrades\n  APT::Periodic::Unattended-Upgrade "1";','>':'> sends output into a file and REPLACES its contents.\n  example: echo "on duty" > log.txt','>>':'>> ADDS output to the end of a file.\n  example: echo "all clear" >> log.txt','|':'| (pipe) sends one command\'s output into the next command.\n  example: grep Failed log | wc -l','rwx':'Permissions come in three sets: owner, group, others.\n  r = read (4), w = write (2), x = execute (1). 640 = owner rw, group r, others nothing.','-name':'find -name matches file names. Use quotes with wildcards.\n  example: find / -name "*.key"','-type':'find -type f finds files, -type d finds directories.\n  example: find /srv -type d','/etc/passwd':'/etc/passwd lists every account: name:x:UID:GID:description:home:shell\n  UID 0 means root powers. Only root should have it.','ls -a':'ls -a shows hidden files (names starting with a dot).\n  example: ls -a','ls -l':'ls -l shows permissions, owner, size and date.\n  example: ls -l ~/.ssh','grep -c':'grep -c counts matching lines instead of printing them.\n  example: grep -c "Failed" /var/log/nimbus-auth.log','wc -l':'wc -l counts lines.\n  example: cat file | wc -l','chmod +x':'chmod +x makes a file executable so you can run it.\n  example: chmod +x beacon.sh','./script':'./name runs an executable file in the current folder.\n  example: ./beacon.sh','/etc/hosts':'/etc/hosts is the computer\'s own small phone book: an address, then names.\n  example: cat /etc/hosts','port':'A port is a numbered door on a computer. Programs wait behind ports.\n  22 = ssh, 80 = web, 443 = secure web, 8080 = extra web','persistence':'Persistence = something keeps bringing a program back after you stop it.\n  Remove what restarts it first, then kill the process.','hostname -I':'hostname -I prints your IP addresses.\n  example: hostname -I','ip addr':'ip addr lists network cards and their addresses.\n  example: ip addr','variables':'A variable is a named box. Fill it with NAME=value (no spaces), read it with $NAME.\n  example: SHIP="Nimbus"; echo "Hello from the $SHIP"','$NAME':'$NAME reads the box called NAME. Put it in double quotes: "$NAME".\n  example: echo "Hello from the $SHIP"','$1':'$1 is the first word typed after the script name, $2 the second. $# counts them.\n  example: ./hail.sh Ada   (inside: $1 = Ada)','$#':'$# is how many arguments the script got.\n  example: echo "You gave me $# words"','arguments':'Arguments are the words after a command. Inside a script: $1, $2, ... and $@ for all.\n  example: ./hail.sh Ada Mo','if':'if asks a question, then runs one part or the other. End it with fi.\n  example: if [ -f "$1" ]; then echo found; else echo missing; fi','then':'then starts the part that runs when the if question answers yes.\n  example: if [ -f x ]; then echo yes; fi','else':'else starts the part that runs when the answer is no.\n  example: if [ -f x ]; then echo yes; else echo no; fi','fi':'fi ends an if block (if backwards).','[ -f FILE ]':'[ -f FILE ] is yes when FILE exists and is a file. -d checks for a folder. Spaces matter!\n  example: [ -f /etc/passwd ] && echo found','for':'for repeats the steps between do and done once for each item.\n  example: for f in *.log; do echo "$f"; done','in':'in comes before the list a for loop walks through.\n  example: for n in 1 2 3; do echo $n; done','do':'do starts the steps inside a loop.','done':'done ends a loop.','$( )':'$(command) runs the command and gives back its output.\n  example: COUNT=$(grep -c Failed /var/log/nimbus-auth.log)','cron':'cron runs scripts on a schedule. Five time fields, then the command:\n  minute hour day month weekday   */5 * * * * = every 5 minutes','crontab -e':'crontab -e opens your schedule in the editor. crontab -l lists it.\n  example line: */5 * * * * ~/forge/watch.sh','chmod +x':'chmod +x makes a file executable so you can run it.\n  example: chmod +x beacon.sh'};
@@ -3647,6 +3655,7 @@ renderInstall();
 /* ---------- phone ---------- */
 const phone = () => matchMedia('(max-width: 700px)').matches;
 function histUp(){ if (!S.hist.length) return; hIdx = hIdx < 0 ? S.hist.length - 1 : Math.max(0, hIdx - 1); input.value = S.hist[hIdx]; }
+function histDown(){ if (hIdx < 0) return; hIdx++; if (hIdx >= S.hist.length){ hIdx = -1; input.value = ''; } else input.value = S.hist[hIdx]; }
 function setView(v){
   document.querySelector('main').dataset.view = v;
   document.querySelectorAll('#tabbar button').forEach(b => b.setAttribute('aria-selected', b.dataset.view === v));
@@ -3681,19 +3690,88 @@ $('editor').addEventListener('keydown', ev => {
   else if (k === 'n'){ ev.preventDefault(); edClose(); }
   else if (k === 'escape' || (ev.ctrlKey && k === 'c')){ ev.preventDefault(); $('edask').hidden = true; $('edmsg').textContent = ''; $('edtext').focus(); }
 });
-$('keys').addEventListener('pointerdown', ev => { if (ev.target.closest('button')) ev.preventDefault(); });
+/* ---------- phone typing helpers: four key sets ---------- */
+// [value, label, class]. A value is text to insert, or one of the action names handled in keyAction().
+const KEYSETS = {
+  keys: [['TAB', 'Tab', 'word'], ['UP', '↑'], ['|'], [' > ', '>'], [' >> ', '>>'], ['~/'], ['/'], ['-'], ['--'], ['.'], ['*'],
+    ['"'], ["'"], ['$'], ['; ', ';'], [' && ', '&&'], ['='], ['{'], ['}'], ['['], [']'], ['('], [')'], ['#'], [':'], [','], ['\\'], ['_'], ['sudo ', 'sudo', 'word'], ['RUN:hint', 'hint', 'word'], ['CTRLC', 'Ctrl+C', 'word']],
+  edit: [['HOME', '⇤ Start', 'word'], ['WLEFT', '◂ word', 'word'], ['LEFT', '◂'], ['RIGHT', '▸'], ['WRIGHT', 'word ▸', 'word'], ['END', 'End ⇥', 'word'],
+    ['DELWORD', '⌫ word', 'word'], ['CLEAR', 'Clear', 'word'], ['UP', '↑'], ['DOWN', '↓'], ['TAB', 'Tab', 'word'], ['CTRLC', 'Ctrl+C', 'word'], ['ENTER', 'Run ⏎', 'word run']]
+};
+const KEYLABEL = {UP:'Previous command', DOWN:'Next command', LEFT:'Cursor left', RIGHT:'Cursor right', WLEFT:'Back one word', WRIGHT:'Forward one word',
+  HOME:'Start of line', END:'End of line', DELWORD:'Delete the word before the cursor', CLEAR:'Clear the line', ENTER:'Run the command'};
+const COMMON = ['sudo', 'ls -la', 'cd', 'cat', 'grep', 'find', 'nano', 'chmod', 'echo', 'mkdir', '| grep', '| wc -l', '| sort', '2>/dev/null', '--help', 'aws', '--query', '--output text', 'submit'];
+function wordKeys(){
+  const m = mission(S.cur), seen = new Set(), keys = [];
+  const add = (w, cls) => { if (w && !seen.has(w)){ seen.add(w); keys.push(['W:' + w, w, cls]); } };
+  // names in this folder first: they are the hardest to type
+  const here = get(cwd);
+  if (here && here.t === 'd') Object.keys(here.ch).sort().slice(0, 16).forEach(n => add(n + (here.ch[n].t === 'd' ? '/' : ''), 'long name'));
+  // this mission's commands (not the ideas, like "ARN")
+  for (const l of (m && m.learn) || []) if (C[l.split(' ')[0]] && !/[A-Z]{2}/.test(l)) add(l, 'long word');
+  COMMON.forEach(w => add(w, 'long word'));
+  return keys;
+}
+function recentKeys(){
+  const out = [], seen = new Set();
+  for (let i = S.hist.length - 1; i >= 0 && out.length < 12; i--){
+    const c = S.hist[i].trim(); if (!c || seen.has(c)) continue;
+    seen.add(c); out.push(['F:' + c, c, 'long word']);
+  }
+  return out;
+}
+function renderKeys(){
+  const set = KEYSETS[S.keyset] || S.keyset === 'words' || S.keyset === 'recent' ? S.keyset : 'keys';
+  document.querySelectorAll('#ktabs [data-set]').forEach(b => b.setAttribute('aria-selected', b.dataset.set === set));
+  const list = set === 'words' ? wordKeys() : set === 'recent' ? recentKeys() : KEYSETS[set];
+  $('keys').innerHTML = list.length ? list.map(([k, label, cls]) => '<button type="button" data-k="' + esc(k) + '"' + (cls ? ' class="' + cls + '"' : '')
+      + (KEYLABEL[k] ? ' aria-label="' + KEYLABEL[k] + '"' : '') + (k.startsWith('F:') ? ' title="' + esc(k.slice(2)) + '"' : '') + '>' + esc(label || k) + '</button>').join('')
+    : '<span class="empty">' + (set === 'recent' ? 'Commands you run show up here: tap one to use it again.' : 'Nothing here yet.') + '</span>';
+  $('keys').scrollLeft = 0;
+}
+// Put text at the cursor. Words get a space before (if needed) and after, so they never stick to the last word.
+function insertText(t, word){
+  const a = input.selectionStart ?? input.value.length, z = input.selectionEnd ?? a, v = input.value;
+  if (word){
+    if (a > 0 && !/[\s/~("'=]$/.test(v.slice(0, a))) t = ' ' + t;
+    if (!t.endsWith('/') && !/^\s/.test(v.slice(z))) t += ' ';
+  }
+  input.value = v.slice(0, a) + t + v.slice(z);
+  input.setSelectionRange(a + t.length, a + t.length);
+}
+function keyAction(k){
+  const v = input.value, a = input.selectionStart ?? v.length;
+  const to = n => { n = Math.max(0, Math.min(input.value.length, n)); input.setSelectionRange(n, n); };
+  switch (k){
+    case 'TAB': complete(); break;
+    case 'UP': histUp(); break;
+    case 'DOWN': histDown(); break;
+    case 'LEFT': to(a - 1); break;
+    case 'RIGHT': to(a + 1); break;
+    case 'HOME': to(0); break;
+    case 'END': to(v.length); break;
+    case 'WLEFT': { const m = v.slice(0, a).match(/\S+\s*$/); to(m ? a - m[0].length : 0); break; }
+    case 'WRIGHT': { const m = v.slice(a).match(/^\s*\S+/); to(m ? a + m[0].length : v.length); break; }
+    case 'DELWORD': { const m = v.slice(0, a).match(/\S+\s*$/), n = m ? a - m[0].length : 0; input.value = v.slice(0, n) + v.slice(a); to(n); break; }
+    case 'CLEAR': input.value = ''; hIdx = -1; break;
+    case 'ENTER': $('form').requestSubmit(); break;
+    case 'CTRLC': echoPrompt(input.value + '^C'); input.value = ''; pending = ''; setPrompt(); break;
+    default:
+      if (k.startsWith('RUN:')){ input.value = k.slice(4); $('form').requestSubmit(); }
+      else if (k.startsWith('F:')){ input.value = k.slice(2); to(input.value.length); hIdx = -1; }
+      else if (k.startsWith('W:')) insertText(k.slice(2), true);
+      else insertText(k, false);
+  }
+}
+for (const id of ['keys', 'ktabs']) $(id).addEventListener('pointerdown', ev => { if (ev.target.closest('button')) ev.preventDefault(); });
 $('keys').addEventListener('click', ev => {
   const b = ev.target.closest('[data-k]'); if (!b) return;
-  const k = b.dataset.k;
-  if (k === 'TAB') complete();
-  else if (k === 'UP') histUp();
-  else if (k.startsWith('RUN:')){ input.value = k.slice(4); $('form').requestSubmit(); }
-  else if (k === 'CTRLC'){ echoPrompt(input.value + '^C'); input.value = ''; pending = ''; setPrompt(); }
-  else {
-    const a = input.selectionStart ?? input.value.length, z = input.selectionEnd ?? a;
-    input.value = input.value.slice(0, a) + k + input.value.slice(z);
-    input.setSelectionRange(a + k.length, a + k.length);
-  }
+  keyAction(b.dataset.k);
+  input.focus({preventScroll:true});
+});
+$('ktabs').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-set]'); if (!b) return;
+  S.keyset = b.dataset.set; renderKeys(); save();
   input.focus({preventScroll:true});
 });
 input.addEventListener('focus', () => { if (phone()){ document.body.classList.add('typing'); setTimeout(() => { out.scrollTop = out.scrollHeight; }, 250); } });
